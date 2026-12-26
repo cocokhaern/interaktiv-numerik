@@ -178,10 +178,15 @@ canvas{display:block;width:100%}
 @media(min-width:860px){.trio{grid-template-columns:repeat(3,1fr)}}
 .signaux figcaption b{display:block;font-size:1.2rem}
 /* La liste des messages possibles : elle défile dans son cadre quand elle devient longue. */
-.messages{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:1px;max-height:276px;overflow-y:auto;padding:1px;border:1px solid var(--texte)}
-.messages div{padding:6px 4px;box-shadow:0 0 0 1px #1a142033;text-align:center;font-size:.95rem;line-height:1.3}
-.messages b{display:block;font-size:1.05rem;font-stretch:88%}
+/* Tous les messages sont visibles d'un coup, sans défilement : la surface double à chaque bit.
+   Les cases gardent donc la même taille, quel que soit leur nombre. */
+.messages{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;padding:1px}
+.messages.serres{grid-template-columns:repeat(8,1fr)}
+.messages div{padding:5px 1px;box-shadow:0 0 0 1px #1a142066;text-align:center;font-size:.85rem;font-stretch:85%;line-height:1.2}
+.messages b{display:block;font-size:.95rem}
 .messages .libre{color:#6b6570}
+@media(min-width:600px){.messages{grid-template-columns:repeat(8,1fr)}}
+@media(min-width:1000px){.messages,.messages.serres{grid-template-columns:repeat(16,1fr)}}
 .gros{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;font-weight:650;font-stretch:82%}
 .total{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;margin-block:24px}
 .total output{min-width:3ch;font-size:clamp(4.5rem,14vw,8rem);line-height:.95;font-weight:650;font-stretch:80%;letter-spacing:-.03em}
@@ -440,16 +445,14 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
     <h3>Pourquoi des paquets de huit&nbsp;?</h3>
     <p>Un bit seul ne dit que oui ou non. Pour en dire plus, on en groupe plusieurs. Chaque bit ajouté double le nombre de messages possibles.</p>
     <div class="deux marge">
-      <div class="pile">
-        <div class="champ"><label for="o-bits"><span>Bits dans le paquet</span><output id="o-bits-v" for="o-bits"></output></label><input type="range" id="o-bits" min="1" max="8" value="3"></div>
+      <div class="champ"><label for="o-bits"><span>Bits dans le paquet</span><output id="o-bits-v" for="o-bits"></output></label><input type="range" id="o-bits" min="1" max="8" value="3"></div>
+      <div>
         <p class="gros chiffres" id="o-total"></p>
         <p id="o-texte" aria-live="polite" style="min-height:3.2em"></p>
       </div>
-      <div>
-        <p class="nom" id="o-titre"></p>
-        <div class="messages chiffres" id="o-messages" tabindex="0" role="group" aria-labelledby="o-titre"></div>
-      </div>
     </div>
+    <p class="nom" id="o-titre"></p>
+    <div class="messages chiffres" id="o-messages" role="group" aria-labelledby="o-titre"></div>
     <p class="marge">Les premières machines groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
     <p>Le mot anglais <em>byte</em> vient aussi d’IBM, en 1956. L’ingénieur Werner Buchholz est parti de <em>bite</em>, une bouchée, et a changé une lettre pour qu’on ne le confonde pas avec <em>bit</em>.</p>
     <p class="cle">Ce paquet de huit bits s’appelle un octet. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
@@ -1529,7 +1532,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     ['Assez pour un chiffre de 0 à 9. Six places restent libres.', i => i < 10 ? i : undefined],
     ['Assez pour les 26 lettres, mais sans les minuscules.', i => i < 26 ? lettre(i) : undefined],
     ['Assez pour les majuscules, les minuscules et les chiffres, sans la ponctuation.', i => i < 26 ? lettre(i) : i < 52 ? lettre(i - 26).toLowerCase() : i < 62 ? i - 52 : undefined],
-    ['Assez pour écrire en anglais, ponctuation comprise.', i => i > 32 && i < 127 ? String.fromCharCode(i) : i === 32 ? 'espace' : 'commande'],
+    ['Assez pour écrire en anglais, ponctuation comprise. Les cases «\u00a0cmd\u00a0» sont des commandes, comme aller à la ligne.', i => i > 32 && i < 127 ? String.fromCharCode(i) : i === 32 ? 'espace' : 'cmd'],
     ['Un octet. Assez pour écrire en français avec ses accents, ou pour doser finement une lumière.', i => i],
   ];
   function afficher() {
@@ -1540,12 +1543,13 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     $('o-titre').textContent = `Les ${total} messages possibles`;
     $('o-messages').replaceChildren(...Array.from({ length: total }, (_, i) => {
       const d = document.createElement('div'), b = document.createElement('b'), s = sens(i);
-      b.textContent = bits(i, n);
+      // Au-delà de cinq bits, une case étroite peut couper le code en deux lignes, à cet endroit.
+      b.append(...(n > 5 ? [bits(i, n).slice(0, -4), document.createElement('wbr'), bits(i, n).slice(-4)] : [bits(i, n)]));
       d.append(b, s ?? 'libre');
       if (s === undefined) d.className = 'libre';
       return d;
     }));
-    $('o-messages').scrollTop = 0;
+    $('o-messages').classList.toggle('serres', n > 5);
   }
   $('o-bits').addEventListener('input', afficher);
   afficher();
