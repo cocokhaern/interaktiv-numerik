@@ -884,7 +884,9 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
     compte = null;
     afficher();
   });
-  $('i-valeur').addEventListener('change', () => { glisse = false; });
+  // « change » ne se déclenche pas si le curseur revient à sa valeur de départ :
+  // un nouvel appui ouvre donc aussi une nouvelle étape.
+  for (const type of ['change', 'pointerdown']) $('i-valeur').addEventListener(type, () => { glisse = false; });
   $('i-annuler').addEventListener('click', () => { image = passe.pop(); compte = null; afficher(); });
   $('i-origine').addEventListener('click', () => { passe.push(image); image = [...origine]; compte = null; afficher(); });
   $('i-chiffres').addEventListener('click', e => {
