@@ -22,7 +22,7 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 - Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
 - Chaque atelier a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
-- Une animation lancée par le visiteur peut s'interrompre. Les signaux de l'atelier des nombres tournent en permanence, sans bouton : c'est un choix du mainteneur. Toutes s'arrêtent hors de l'écran si elles tournent seules, et respectent `prefers-reduced-motion`.
+- Une animation lancée par le visiteur peut s'interrompre. Les signaux de l'atelier des nombres tournent en permanence, sans bouton : c'est un choix du mainteneur. Toutes s'arrêtent hors de l'écran si elles tournent seules, et respectent `prefers-reduced-motion` : les signaux avancent alors d'un bit à l'autre, sans mouvement continu, mais ne s'arrêtent pas.
 - Préfère une interaction qui fait comprendre une idée (retrouver la largeur d'une image) à un réglage pour le réglage. Si une image fixe suffit, garde-la fixe.
 - La compression, le son et les formes auront chacun leur atelier : ailleurs, une phrase suffit.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
