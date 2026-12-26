@@ -436,7 +436,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
     <p>Peu importe la matière, il suffit de deux états faciles à distinguer. Ces trois supports transmettent ou gardent ici le même message, 01010011.</p>
     <div class="signaux trio">
       <figure><canvas id="s-cuivre" role="img" aria-label="Un courant électrique passe ou s’arrête dans un fil de cuivre et transmet 01010011."></canvas><figcaption><b>Un fil de cuivre</b>Le courant passe, on note 1. Il s’arrête, on note 0.</figcaption></figure>
-      <figure><canvas id="s-fibre" role="img" aria-label="Un laser envoie des éclats dans une fibre de verre et transmet 01010011."></canvas><figcaption><b>Une fibre optique</b>Un laser clignote dans un fil de verre, des milliards de fois par seconde. Éclat, on note 1. Noir, on note 0.</figcaption></figure>
+      <figure><canvas id="s-fibre" role="img" aria-label="Un laser envoie des éclats dans une fibre de verre et transmet 01010011."></canvas><figcaption><b>Une fibre optique</b>Un laser clignote dans un fil de verre, des milliards de fois par seconde. La lumière rebondit contre les parois et ressort à l’autre bout. Éclat, on note 1. Noir, on note 0.</figcaption></figure>
       <figure><canvas id="s-disque" role="img" aria-label="Sous une tête de lecture défilent des grains magnétiques, orientés vers le nord ou vers le sud, qui gardent 01010011."></canvas><figcaption><b>Un disque dur</b>Des grains magnétiques sont orientés vers le nord ou vers le sud. Nord, on note 1. Sud, on note 0. Ils restent en place même sans courant.</figcaption></figure>
     </div>
     <p class="cle">Un signal à deux états, 0 ou 1, s’appelle un bit.</p>
@@ -1362,7 +1362,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
 
   function phare(t) {
     const { g, l, h } = toile(canevas[0]);
-    const avance = t * 6 % MORSE.length, allume = MORSE[Math.floor(avance)];
+    const avance = t * 5 % MORSE.length, allume = MORSE[Math.floor(avance)];
     const sol = h - 62, x = l * 0.24;
     g.fillStyle = '#0c3a40';
     g.fillRect(0, sol, l, h - sol);
@@ -1421,7 +1421,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
       g.fillStyle = '#fff';
       const long = 2 * (b - a + 44) + 152;
       for (let i = 0; i < 16; i++) {
-        let d = (i / 16 * long + (REDUIT.matches ? 0 : t * 70)) % long;
+        let d = (i / 16 * long + t * 70) % long;
         const L = b - a + 44;
         let px, py;
         if (d < L) [px, py] = [a - 22 + d, y - 38];
@@ -1440,35 +1440,59 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     ecrireMessage(g, avance, l, h, CUIVRE);
   }
 
+  /* La fibre est vue en coupe : un tube de verre droit, un laser à gauche, un capteur
+     à droite. Les bits avancent à la file. Un 1 est un éclat qui rebondit entre les
+     parois, un 0 est un vide. Quand un bit touche le capteur, il s'inscrit en bas. */
   function fibre(t) {
     const { g, l, h } = toile(canevas[2]);
+    const EN_ROUTE = 4; // nombre de bits présents dans la fibre
     const phase = t * RYTHME % 8;
-    const a = 50, b = l - 50, courbe = x => 78 + Math.sin((x - a) / (b - a) * Math.PI * 2) * 34;
-    const tracer = (de, vers, couleur, epaisseur) => {
-      g.strokeStyle = couleur;
-      g.lineWidth = epaisseur;
+    const a = 54, b = l - 54, haut = 54, bas = 98, large = (b - a) / EN_ROUTE;
+    g.fillStyle = '#2e2838';
+    g.fillRect(a, haut, b - a, bas - haut);
+    // Le trajet de la lumière est fixe : un zigzag. L'éclat n'en montre qu'un morceau, qui avance.
+    const rebond = (b - a) / 12;
+    const trajet = () => {
       g.beginPath();
-      for (let x = de; x <= vers; x += 2) g.lineTo(x, courbe(x));
+      for (let k = 0; k <= 12; k++) g.lineTo(a + k * rebond, k % 2 ? haut + 5 : bas - 5);
       g.stroke();
     };
-    tracer(a, b, '#ffffff30', 14);
-    tracer(a, b, ENCRE, 10);
-    tracer(a, b, '#ffffff22', 8);
-    // Chaque 1 est un éclat qui parcourt la fibre. Il arrive quand son bit s'inscrit.
-    const TRAJET = 2.4; // durée du trajet, comptée en bits
-    // Le message est écrit deux fois : la fin d'un tour croise ainsi le début du suivant.
-    [...LETTRE, ...LETTRE].forEach((bit, i) => {
-      if (!bit) return;
-      const tete = (phase - i + TRAJET) / TRAJET, queue = (phase - i - 0.7 + TRAJET) / TRAJET;
-      const x1 = a + Math.max(0, queue) * (b - a), x2 = a + Math.min(1, tete) * (b - a);
-      if (x2 > x1) tracer(x1, x2, LASER, 6);
-    });
-    const emis = Math.floor(phase + TRAJET) % 8, recu = Math.floor(phase);
-    for (const [x, on] of [[8, LETTRE[emis]], [l - 46, LETTRE[recu]]]) {
+    g.textAlign = 'center';
+    g.font = `650 17px ${POLICE}`;
+    // Le message est écrit trois fois : la fin d'un tour croise ainsi le début du suivant.
+    for (let i = 0; i < 24; i++) {
+      const bit = LETTRE[i % 8], tete = b + (phase - i) * large;
+      const x1 = Math.max(a, tete - large), x2 = Math.min(b, tete);
+      if (x2 <= x1) continue;
+      if (bit) {
+        g.save();
+        g.beginPath(); g.rect(x1, haut, x2 - x1, bas - haut); g.clip();
+        g.fillStyle = LASER + '59';
+        g.fillRect(x1, haut, x2 - x1, bas - haut);
+        g.strokeStyle = '#ffd9d6';
+        g.lineWidth = 3;
+        trajet();
+        g.restore();
+      }
+      const milieu = tete - large / 2;
+      if (milieu < a || milieu > b) continue;
+      g.fillStyle = bit ? '#fff' : '#ffffff8c';
+      g.fillText(bit, milieu, haut - 12);
+    }
+    // Les parois de verre, qui renvoient la lumière.
+    g.fillStyle = '#d6d5d3';
+    g.fillRect(a, haut - 2, b - a, 3);
+    g.fillRect(a, bas - 1, b - a, 3);
+    const emis = LETTRE[Math.floor(phase + EN_ROUTE) % 8], recu = LETTRE[Math.floor(phase)];
+    g.font = `600 15px ${POLICE}`;
+    for (const [x, on, nom, cote, bord] of [[14, emis, 'Laser', 'left', 14], [l - 54, recu, 'Capteur', 'right', l - 14]]) {
       g.fillStyle = '#d6d5d3';
-      g.fillRect(x, 58, 38, 40);
+      g.fillRect(x, haut - 6, 40, bas - haut + 12);
       g.fillStyle = on ? LASER : '#4a4152';
-      g.fillRect(x + 11, 70, 16, 16);
+      g.fillRect(x + 10, haut + 12, 20, 20);
+      g.fillStyle = '#fff';
+      g.textAlign = cote;
+      g.fillText(nom, bord, bas + 26);
     }
     ecrireMessage(g, phase, l, h, LASER);
   }
@@ -1507,27 +1531,23 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     ecrireMessage(g, phase, l, h, NORD);
   }
 
-  /* Si le système demande de réduire les animations, le phare se fige et les trois
-     signaux continuent, mais d'un bit à l'autre, sans rien faire glisser. */
-  const dessiner = () => {
-    const reduit = REDUIT.matches, t = reduit ? (Math.floor(temps * RYTHME) + 0.6) / RYTHME : temps;
-    phare(reduit ? 4.4 : t);
-    [cuivre, fibre, disque].forEach(f => f(t));
-  };
+  const dessiner = () => [phare, cuivre, fibre, disque].forEach(f => f(temps));
   function boucle(maintenant) {
     temps += Math.min(0.05, Math.max(0, (maintenant - avant) / 1000));
     avant = maintenant;
     dessiner();
     id = requestAnimationFrame(boucle);
   }
-  // Les signaux tournent en permanence. Ils ne s'arrêtent que hors de l'écran, pour la batterie.
+  /* Les signaux tournent en permanence et ne s'arrêtent que hors de l'écran, pour la
+     batterie. Ils ignorent le réglage « réduire les animations » du système : le mouvement
+     est ici l'explication, il reste lent et petit, et le phare fait moins de trois éclats
+     par seconde, seuil au-delà duquel un clignotement peut gêner. */
   function regler() {
     cancelAnimationFrame(id);
     if (!visibles.size) return dessiner();
     avant = performance.now();
     id = requestAnimationFrame(boucle);
   }
-  REDUIT.addEventListener('change', regler);
   const obs = new IntersectionObserver(entrees => {
     entrees.forEach(e => visibles[e.isIntersecting ? 'add' : 'delete'](e.target));
     regler();
