@@ -79,6 +79,7 @@ nav a[aria-current]{color:var(--safran);box-shadow:inset 0 -3px var(--safran)}
 /* ---------- Boutons et liens ---------- */
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .btn,.suite a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:1px solid var(--texte);background:transparent;color:var(--texte);font-weight:550;text-decoration:none}
+.renvoi{color:inherit;font-weight:600;text-underline-offset:4px}
 .suite a{background:var(--texte);color:var(--mur)}
 /* Seulement avec une souris : au doigt, l'état « survolé » resterait collé après l'appui. */
 @media(hover:hover){.btn:hover:not([aria-disabled=true]){background:var(--texte);color:var(--mur)}}
@@ -1563,6 +1564,13 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
 {
   const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   const lettre = i => String.fromCharCode(65 + i);
+  const suite = texte => `<a class="renvoi" href="#lettres">${texte} dans l’atelier des lettres.</a>`;
+  // Un signe visible, ou rien : l'atelier des lettres expliquera ce que cachent les cases vides.
+  const ouest = new TextDecoder('windows-1252');
+  const caractere = i => {
+    const c = ouest.decode(new Uint8Array([i]));
+    return i === 32 ? 'espace' : /[\p{C}\p{Z}]/u.test(c) ? '' : c;
+  };
   const LISTES = [ // pour n bits : le sens du message numéro i, ou rien s'il reste libre
     ['Oui ou non, allumé ou éteint.', i => ['non', 'oui'][i]],
     ['De quoi distinguer les quatre saisons.', i => ['printemps', 'été', 'automne', 'hiver'][i]],
@@ -1570,20 +1578,20 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     ['Assez pour un chiffre de 0 à 9. Six places restent libres.', i => i < 10 ? i : undefined],
     ['Assez pour les 26 lettres, mais sans les minuscules.', i => i < 26 ? lettre(i) : undefined],
     ['Assez pour les majuscules, les minuscules et les chiffres, sans la ponctuation.', i => i < 26 ? lettre(i) : i < 52 ? lettre(i - 26).toLowerCase() : i < 62 ? i - 52 : undefined],
-    ['Assez pour écrire en anglais, ponctuation comprise. Les cases «\u00a0cmd\u00a0» sont des commandes, comme aller à la ligne.', i => i > 32 && i < 127 ? String.fromCharCode(i) : i === 32 ? 'espace' : 'cmd'],
-    ['Un octet. Assez pour écrire en français avec ses accents, ou pour doser finement une lumière.', i => i],
+    [`Assez pour écrire en anglais, ponctuation comprise. C’est la célèbre table ASCII. À quoi servent ses cases vides\u00a0? ${suite('La réponse est')}`, caractere],
+    [`Un octet\u00a0! De quoi ajouter é, à ou ç. Mais tout le monde n’a pas mis les mêmes signes dans ces 128 places de plus, et cela a semé une belle pagaille. ${suite('L’histoire continue')}`, caractere],
   ];
   function afficher() {
     const n = +$('o-bits').value, total = 2 ** n, [texte, sens] = LISTES[n - 1];
     $('o-bits-v').textContent = n;
     $('o-total').textContent = `${Array(n).fill(2).join(' × ')} = ${total}`;
-    $('o-texte').textContent = texte;
+    $('o-texte').innerHTML = texte; // nos propres textes, dont deux contiennent un lien
     $('o-titre').textContent = `Les ${total} messages possibles`;
     $('o-messages').replaceChildren(...Array.from({ length: total }, (_, i) => {
       const d = document.createElement('div'), b = document.createElement('b'), s = sens(i);
       // Au-delà de cinq bits, une case étroite peut couper le code en deux lignes, à cet endroit.
       b.append(...(n > 5 ? [bits(i, n).slice(0, -4), document.createElement('wbr'), bits(i, n).slice(-4)] : [bits(i, n)]));
-      d.append(b, s ?? 'libre');
+      d.append(b, s === '' ? '\u00a0' : s ?? 'libre'); // l'espace insécable garde sa hauteur à une case vide
       if (s === undefined) d.className = 'libre';
       return d;
     }));
