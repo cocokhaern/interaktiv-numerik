@@ -451,11 +451,20 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
         <p id="o-texte" aria-live="polite" style="min-height:3.2em"></p>
       </div>
     </div>
-    <p class="nom" id="o-titre"></p>
+    <p class="nom" id="o-titre" style="margin-top:14px"></p>
     <div class="messages chiffres" id="o-messages" role="group" aria-labelledby="o-titre"></div>
     <p class="marge">Les premières machines groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
+    <p class="cle">Ce paquet de huit bits s’appelle un octet, ou <span lang="en">byte</span> en anglais. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
+    <p class="gros chiffres" style="margin-block:20px 24px">1 byte = 1 octet = 8 bits</p>
     <p>Le mot anglais <em>byte</em> vient aussi d’IBM, en 1956. L’ingénieur Werner Buchholz est parti de <em>bite</em>, une bouchée, et a changé une lettre pour qu’on ne le confonde pas avec <em>bit</em>.</p>
-    <p class="cle">Ce paquet de huit bits s’appelle un octet. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
+    <h4>Bit ou byte&nbsp;? Le piège des débits internet</h4>
+    <p>Une taille de fichier se compte en octets, mais un débit internet se compte en bits. Il faut donc diviser par huit. Une fibre annoncée à 1 Gbit/s, soit 1 000 Mbit/s, transporte au mieux 125 Mo par seconde. Un film de 5 Go demande alors 40 secondes, et non 5.</p>
+    <dl class="codes" style="margin-block:16px">
+      <dt>Mb ou Mbit</dt><dd>mégabit, un million de bits</dd>
+      <dt>MB</dt><dd><span lang="en">megabyte</span>, un million d’octets</dd>
+      <dt>Mo</dt><dd>mégaoctet, la même chose que MB, en français</dd>
+    </dl>
+    <p>Tout se joue sur une majuscule&nbsp;: petit b pour bit, grand B pour <span lang="en">byte</span>.</p>
   </div>
 
   <div class="bloc">
