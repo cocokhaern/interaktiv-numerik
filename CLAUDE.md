@@ -1,0 +1,36 @@
+# Interaktiv Numerik
+
+Site pédagogique pour adultes curieux, sans bagage technique. L'idée à faire passer : on représente toute information avec des nombres. Le binaire sert cette idée, il n'est pas le sujet ; ses détails vont dans un complément replié.
+
+## Données sensibles
+
+Ce dépôt est public et son historique aussi : ce qui est poussé doit être considéré comme définitivement exposé.
+
+- N'écris jamais d'adresse mail personnelle, de nom complet, de secret, de jeton, d'adresse de serveur ni de chemin local, que ce soit dans le code, les commits, les PR ou les captures.
+- Les commits utilisent une adresse `noreply`. Avant chaque push, contrôle les auteurs avec `git log --format='%ae %ce' origin/main..HEAD | sort -u`, et relis le diff.
+- Si une donnée sensible est déjà poussée, préviens tout de suite sans la recopier. Un secret doit être révoqué, car réécrire l'historique ne suffit pas.
+- Le site ne collecte rien : pas de compte, de mesure d'audience ni de requête réseau.
+
+## Choix techniques
+
+- Tout tient dans `index.html` (HTML, CSS, JavaScript natif, police en base64). Il s'ouvre d'un double-clic, hors ligne, et GitHub Pages le sert tel quel. N'ajoute donc ni build, ni dépendance, ni fichier chargé à côté.
+- La police occupe une seule ligne très longue au début du fichier : cherche avec `grep -n` et lis par plages, sans charger cette ligne.
+- Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
+- Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
+- Chaque atelier est une section avec sa propre ancre et son propre mur de couleur, défini par `--mur` et `--texte`.
+- Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
+
+## Textes
+
+Le site est en français et vouvoie le visiteur. Les phrases sont courtes et concrètes, et un mot technique est expliqué dès sa première apparition. Une simplification est permise si elle reste vraie.
+
+## Skills
+
+Utilise ceux qui correspondent au travail, s'ils sont disponibles : `frontend-design` pour un nouvel écran, `ux-copy` pour les textes, `accessibility-review` pour toute interaction nouvelle ou modifiée, `code-review` avant de livrer du code. Une petite correction n'a pas besoin de tous.
+
+## Avant de livrer
+
+- Essaie la page dans un vrai navigateur à 360 px et 1280 px de large : aucune erreur en console, aucun débordement horizontal, aucune requête réseau.
+- Vérifie les calculs aux limites (0 et 255), l'usage au clavier et l'annulation.
+- Passe par une branche et une PR. Fusionner dans `main` met le site en ligne : c'est le mainteneur qui le décide.
+- Dis ce que tu as vérifié et ce que tu n'as pas pu vérifier.
