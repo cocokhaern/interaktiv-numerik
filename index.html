@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interaktiv Numerik</title>
-<meta name="description" content="Quatre ateliers à manipuler pour comprendre comment un ordinateur représente les couleurs, les images et leurs fichiers avec des nombres.">
+<meta name="description" content="Cinq ateliers à manipuler pour comprendre comment un ordinateur représente les lettres, les couleurs, les images et leurs fichiers avec des nombres.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
 <!--
   Page autonome : HTML, CSS, JavaScript et police sont dans ce seul fichier.
@@ -29,6 +29,7 @@
   --safran:#f4ab25;
   --pierre:#d6d5d3;
   --petrole:#0c3a40;
+  --brique:#98301f;
   --blanc:#fff;
   --rouge:#ff5a52;
   --vert:#3fd873;
@@ -67,6 +68,7 @@ nav a[aria-current]{color:var(--safran);box-shadow:inset 0 -3px var(--safran)}
 @media(min-width:860px){.intro{grid-template-columns:7fr 5fr;gap:clamp(36px,5vw,72px);align-items:end}}
 .deux{display:grid;gap:28px}
 @media(min-width:860px){.deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,5vw,72px)}}
+#lettres{--mur:var(--brique);--texte:var(--blanc)}
 #pixel{--mur:var(--encre);--texte:var(--blanc)}
 #image{--mur:var(--pierre)}
 #fichier{--mur:var(--petrole);--texte:var(--blanc)}
@@ -159,6 +161,42 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
 .pose .ici{background:var(--safran)}
 #pose-texte{min-height:3em}
 
+.ecritures{display:grid;gap:1px;margin-top:28px;border-block:1px solid var(--texte);background:var(--texte)}
+.ecritures div{padding:14px 0;background:var(--mur)}
+.ecritures dt{font-weight:600}
+.ecritures dt+dd{font-size:1.9rem;line-height:1.25;font-weight:650;font-stretch:85%}
+.ecritures dd:last-child{font-size:1rem;line-height:1.4;max-width:42ch}
+@media(min-width:860px){.ecritures{grid-template-columns:repeat(3,1fr)}.ecritures div{padding:18px 24px}.ecritures div:first-child{padding-left:0}}
+
+/* ---------- Atelier des lettres ---------- */
+#lettres h3{margin-bottom:12px}
+.bloc{margin-top:clamp(40px,6vw,80px);padding-top:24px;border-top:1px solid var(--texte)}
+.ascii{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:1px;padding:1px;margin-top:20px}
+.ascii button{height:44px;padding:0;border:0;box-shadow:0 0 0 1px #ffffff59;background:var(--mur);font-size:1.2rem;font-weight:550}
+.ascii [aria-pressed=true]{background:var(--safran);color:var(--encre)}
+.ascii :focus-visible{outline-offset:-4px}
+.fiche{display:grid;gap:4px;min-height:9em;margin-top:18px;align-content:start}
+.fiche output{font-size:clamp(1.3rem,4.6vw,2rem);line-height:1.3;font-weight:650;font-stretch:85%;white-space:pre-line}
+.normes{display:grid;gap:24px}
+@media(min-width:860px){.normes{grid-template-columns:repeat(3,1fr);gap:48px}}
+.normes dt{font-size:1.35rem;font-weight:650}
+.essai{display:grid;gap:20px;margin-top:22px}
+@media(min-width:860px){.essai{grid-template-columns:repeat(3,1fr);gap:32px}}
+.essai label,.essai .nom{display:block;margin-bottom:6px;font-weight:550}
+.essai .vues{grid-template-columns:1fr 1.5fr 1fr}
+.essai .vues button{white-space:nowrap}
+.essai input{width:100%;height:46px;padding:0 12px;border:1px solid var(--texte);background:var(--blanc);color:var(--encre);font:600 1.25rem "Instrument Sans",system-ui,sans-serif}
+#c-lu{display:block;margin-top:28px;font-size:clamp(2.6rem,11vw,6rem);line-height:1.1;font-weight:650;font-stretch:85%;overflow-wrap:anywhere;min-height:1.1em}
+/* Une colonne par octet : une lettre écrite sur deux octets occupe deux colonnes,
+   et l'on voit juste en dessous comment la seconde table redécoupe ces octets. */
+.octets{display:grid;grid-auto-columns:minmax(38px,64px);gap:2px;overflow-x:auto;padding-block:4px;text-align:center;font-variant-numeric:tabular-nums}
+.octets b{padding:6px 0;border:1px solid var(--texte);font-size:1.5rem;font-weight:600;line-height:1.3}
+.octets .code{padding:4px 0;background:var(--texte);color:var(--mur);font-weight:600;font-stretch:80%;line-height:1.25}
+.octets .code small{display:block;font-size:.875rem;font-weight:500}
+.octets .large{background:var(--safran);border-color:var(--safran);color:var(--encre)}
+.octets .faux{background:var(--encre);border-color:var(--encre);color:var(--blanc)}
+#c-note{min-height:6.4em;margin-top:14px}
+
 /* ---------- Atelier du pixel ---------- */
 .ecran{display:grid;grid-template-columns:2fr 1fr;height:clamp(150px,30vw,360px);border:1px solid var(--blanc);overflow:hidden}
 .lampes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000;border-left:1px solid var(--blanc)}
@@ -234,8 +272,9 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
 
 <nav aria-label="Ateliers">
   <ul>
-    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#accueil" aria-label="Accueil"><svg viewBox="0 0 2 2" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1H0zM1 1h1v1H1z"/><path fill="none" stroke="currentColor" stroke-width=".12" d="M.06.06h1.88v1.88H.06z"/></svg></a></li>
     <li><a href="#nombres">Nombres</a></li>
+    <li><a href="#lettres">Lettres</a></li>
     <li><a href="#pixel">Pixel</a></li>
     <li><a href="#image">Image</a></li>
     <li><a href="#fichier">Fichier</a></li>
@@ -279,6 +318,11 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
     <button type="button" class="btn" id="n-plus">Ajouter 1</button>
     <button type="button" class="btn" id="n-hasard">Tirer au hasard</button>
   </div>
+  <dl class="ecritures chiffres">
+    <div><dt>Décimal</dt><dd id="n-dec"></dd><dd>Notre écriture, avec dix signes, de 0 à 9.</dd></div>
+    <div><dt>Binaire</dt><dd id="n-bin"></dd><dd>L’état des huit interrupteurs, avec deux signes. Chacun est un bit.</dd></div>
+    <div><dt>Hexadécimal</dt><dd id="n-hex"></dd><dd>Une écriture courte, avec seize signes&nbsp;: 0 à 9, puis A à F. Deux signes suffisent pour un octet.</dd></div>
+  </dl>
 
   <h3 style="margin-top:clamp(40px,5vw,64px)">Que veut dire ce nombre&nbsp;?</h3>
   <dl class="lectures">
@@ -306,6 +350,41 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
       </div>
     </div>
   </details>
+  <p class="suite"><a href="#lettres">Continuer avec les lettres</a></p>
+</section>
+
+<section class="salle" id="lettres" aria-labelledby="t-lettres">
+  <div class="intro">
+    <h2 id="t-lettres">Une lettre, c’est un numéro</h2>
+    <p>Pour écrire avec des nombres, il suffit de se mettre d’accord sur une table qui donne un numéro à chaque caractère. Encore faut-il que tout le monde utilise la même.</p>
+  </div>
+  <h3>La table ASCII, celle de départ</h3>
+  <p>Publiée en 1963 aux États-Unis, elle compte 128 numéros. Ceux qui ne sont pas affichés ici sont des commandes, comme «&nbsp;aller à la ligne&nbsp;». Touchez un caractère.</p>
+  <div class="ascii" id="c-table" role="group" aria-label="Caractères de la table ASCII, de 32 à 126"></div>
+  <div class="fiche" aria-live="polite"><output id="c-code"></output><p id="c-fiche"></p></div>
+
+  <div class="bloc">
+    <h3>Et les accents&nbsp;? Trois tables, trois réponses</h3>
+    <dl class="normes">
+      <div><dt>ASCII</dt><dd>128 numéros, pensés pour l’anglais. Il n’y a ni é, ni ç, ni œ.</dd></div>
+      <div><dt>Windows-1252, dite «&nbsp;ANSI&nbsp;»</dt><dd>256 numéros, donc toujours un octet par caractère. Elle ajoute les accents d’Europe de l’Ouest. D’autres pays avaient chacun leur table. Son surnom est trompeur&nbsp;: ce n’est pas une norme de l’institut ANSI.</dd></div>
+      <div><dt>UTF-8</dt><dd>Un à quatre octets par caractère, assez pour toutes les écritures du monde et les emojis. C’est la norme du web aujourd’hui.</dd></div>
+    </dl>
+  </div>
+
+  <div class="bloc">
+    <h3>Et si on lit avec la mauvaise table&nbsp;?</h3>
+    <p>Un fichier texte ne dit pas toujours quelle table a servi à l’écrire. Changez le mot ou les tables, et regardez le résultat.</p>
+    <div class="essai">
+      <div><label for="c-mot">Votre mot</label><input id="c-mot" type="text" maxlength="24" value="Château" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><span class="nom" id="c-n1">Écrit avec</span><div class="vues" id="c-ecrit" role="group" aria-labelledby="c-n1"></div></div>
+      <div><span class="nom" id="c-n2">Lu avec</span><div class="vues" id="c-lecture" role="group" aria-labelledby="c-n2"></div></div>
+    </div>
+    <output id="c-lu" for="c-mot"></output>
+    <p id="c-note" aria-live="polite"></p>
+    <div class="octets" id="c-octets" tabindex="0" role="img"></div>
+    <p>En haut, les lettres écrites. Au milieu, les octets du fichier, en décimal puis en hexadécimal. En bas, les lettres lues.</p>
+  </div>
   <p class="suite"><a href="#pixel">Continuer avec le pixel</a></p>
 </section>
 
@@ -325,7 +404,7 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
     <div class="canaux">
       <div class="nuancier" id="p-nuancier" role="group" aria-label="Couleurs à essayer"></div>
       <div id="p-canaux" class="canaux"></div>
-      <p>Essayez l’interrupteur de gauche, puis celui de droite. Le premier change beaucoup la couleur, le dernier est presque invisible&nbsp;: il ne vaut que 1.</p>
+      <p>Chaque lumière tient sur un octet. Essayez son interrupteur de gauche, puis celui de droite&nbsp;: le premier change beaucoup la couleur, le dernier presque rien.</p>
     </div>
   </div>
   <div class="defi">
@@ -422,20 +501,17 @@ details>div{display:grid;gap:20px;padding-bottom:28px}
     </div>
     <div class="bmp" id="f-relu" aria-hidden="true"></div>
   </div>
-  <div class="regles">
-    <h3>Pourquoi vos photos ne sont-elles pas en BMP&nbsp;?</h3>
-    <p>Trois octets par pixel, c’est simple mais lourd&nbsp;: une photo de 12 millions de pixels pèserait 36 millions d’octets. Les formats JPEG et PNG, bien plus courants, compressent ces nombres pour prendre moins de place. À l’ouverture, l’ordinateur fait le chemin inverse et reconstitue une grille de pixels.</p>
-  </div>
+  <p class="cle bloc">Une photo de 12 millions de pixels pèserait ainsi 36 millions d’octets. C’est pourquoi la plupart des images courantes, en JPEG ou en PNG, sont compressées. Un prochain atelier montrera comment.</p>
 </section>
 
 <section class="salle" id="suite" aria-labelledby="t-suite">
   <h2 id="t-suite">Et tout le reste&nbsp;? Des nombres aussi</h2>
   <dl class="autres">
-    <div><dt>Un texte</dt><dd class="chiffres">83, 97, 108, 117, 116</dd><dd>Chaque lettre a son numéro. Ici, vous venez de lire «&nbsp;Salut&nbsp;».</dd></div>
     <div><dt>Un son</dt><dd class="chiffres">44 100 mesures par seconde</dd><dd>Sur un CD, le son est la vibration de l’air, mesurée à toute vitesse et notée en nombres. Un fichier WAV les range en général telles quelles, comme le BMP le fait pour les pixels.</dd></div>
     <div><dt>Une forme</dt><dd class="chiffres">(0, 0), (4, 0), (2, 3)</dd><dd>Trois positions suffisent pour décrire un triangle. Pour le déplacer, on additionne.</dd></div>
+    <div><dt>Une image compressée</dt><dd class="chiffres">12 × bleu</dd><dd>Au lieu de répéter douze fois le même pixel, on note combien de fois il revient.</dd></div>
   </dl>
-  <p style="margin-top:36px">Les ateliers du son et des formes sont les prochains à construire.</p>
+  <p style="margin-top:36px">Ce sont les prochains ateliers à construire.</p>
 </section>
 </main>
 
@@ -451,6 +527,7 @@ const borner = v => Math.min(255, Math.max(0, v));
 const hasard = n => Math.floor(Math.random() * n);
 const POIDS = [128, 64, 32, 16, 8, 4, 2, 1];
 const bits = n => n.toString(2).padStart(8, '0');
+const hexa = n => n.toString(16).toUpperCase().padStart(2, '0');
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 /* Un bouton inactif reste atteignable au clavier : avec « disabled », le focus
@@ -467,6 +544,9 @@ function encreSur(r, v, b) {
   const luminance = 0.2126 * lin(r) + 0.7152 * lin(v) + 0.0722 * lin(b);
   return luminance > 0.179 ? '#000' : '#fff';
 }
+
+/* La table Windows-1252 : à chaque numéro de 0 à 255, son caractère. */
+const WINDOWS_1252 = [...new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i))];
 
 /* Crée huit interrupteurs dans « hote ». Quand on en bascule un, « surChange »
    reçoit le nouveau nombre. La fonction renvoyée met les interrupteurs à jour. */
@@ -672,18 +752,20 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
   points.innerHTML = '<i></i>'.repeat(256);
   const interrupteurs = creerInterrupteurs($('n-inter'), v => { n = v; afficher(); });
 
-  /* Les 256 premiers numéros d'Unicode. Certains désignent des commandes
-     invisibles (retour à la ligne...) et non une lettre. */
+  /* Au-delà de 127, on suit la table Windows-1252. Certains numéros désignent
+     des commandes invisibles (retour à la ligne...) et non une lettre. */
   function lire(n) {
+    const c = WINDOWS_1252[n];
     if (n === 32 || n === 160) return ['', 'C’est une espace, entre deux mots.'];
-    if (n < 32 || (n > 126 && n < 160) || n === 173) return ['', 'Ce numéro ne correspond à aucun caractère visible.'];
-    const c = String.fromCharCode(n);
-    return [c, `Dans la table des caractères, le numéro ${n} est «\u00a0${c}\u00a0».`];
+    if (/[\p{Cc}\u00ad]/u.test(c)) return ['', 'Ce numéro ne correspond à aucun caractère visible.'];
+    return [c, `Le numéro ${n} est «\u00a0${c}\u00a0» dans la table ${n < 128 ? 'ASCII' : 'Windows-1252'}.`];
   }
 
   function afficher() {
     interrupteurs(n);
-    $('n-total').textContent = n;
+    $('n-total').textContent = $('n-dec').textContent = n;
+    $('n-bin').textContent = bits(n);
+    $('n-hex').textContent = hexa(n);
     const allumes = POIDS.filter(p => n & p);
     $('n-somme').textContent = allumes.length > 1 ? `${allumes.join(' + ')} = ${n}`
       : allumes.length ? 'Un seul interrupteur est allumé.' : 'Tous les interrupteurs sont éteints.';
@@ -752,6 +834,157 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
   $('pose-suivant').addEventListener('click', () => aller(faites + 1));
   $('pose-tout').addEventListener('click', () => aller(9));
   $('pose-zero').addEventListener('click', () => aller(0));
+  afficher();
+}
+
+/* ---------- Atelier des lettres : la table ASCII ---------- */
+{
+  let n = 65;
+  const table = $('c-table');
+  const touches = Array.from({ length: 95 }, (_, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String.fromCharCode(k + 32);
+    if (k === 0) { b.textContent = '␣'; b.setAttribute('aria-label', 'espace'); }
+    b.addEventListener('click', () => { n = k + 32; afficher(); });
+    table.append(b);
+    return b;
+  });
+  /* Comme pour l'image : une seule touche dans l'ordre de Tab, puis les flèches. */
+  table.addEventListener('keydown', e => {
+    const colonnes = getComputedStyle(table).gridTemplateColumns.split(' ').length;
+    const pas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -colonnes, ArrowDown: colonnes }[e.key];
+    if (!pas) return;
+    e.preventDefault();
+    if (n + pas < 32 || n + pas > 126) return;
+    n += pas;
+    afficher();
+    touches[n - 32].focus();
+  });
+  const ligne = k => `${k === 32 ? 'espace' : String.fromCharCode(k)} = ${k} = ${bits(k)}`;
+  function afficher() {
+    touches.forEach((b, k) => {
+      b.setAttribute('aria-pressed', String(k + 32 === n));
+      b.tabIndex = k + 32 === n ? 0 : -1;
+    });
+    const lettre = /[a-z]/i.test(String.fromCharCode(n));
+    const chiffre = n >= 48 && n <= 57;
+    $('c-code').textContent = lettre ? `${ligne(n)}\n${ligne(n ^ 32)}` : ligne(n);
+    $('c-fiche').textContent = lettre ? 'Entre une majuscule et sa minuscule, un seul interrupteur change, celui qui vaut 32.'
+      : chiffre ? `Attention, le caractère «\u00a0${n - 48}\u00a0» n’est pas le nombre ${n - 48}\u00a0: c’est un signe, et il porte le numéro ${n}.`
+      : 'Les espaces et la ponctuation ont aussi leur numéro.';
+  }
+  afficher();
+}
+
+/* ---------- Atelier des lettres : écrire avec une table, lire avec une autre ---------- */
+{
+  const ERREUR = '\ufffd'; // « � », le signe officiel d'un octet illisible
+  const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const essayer = t => { try { return utf8.decode(t); } catch { return null; } };
+
+  /* Chaque table sait écrire un caractère (en octets) et lire le début d'une
+     suite d'octets. « lire » renvoie le caractère et le nombre d'octets consommés.
+     Un caractère absent de la table est remplacé par « ? », comme le font
+     beaucoup de logiciels : l'information est alors perdue. */
+  const INCONNU = [63];
+  const TABLES = {
+    'ASCII': {
+      ecrire: c => c.codePointAt(0) < 128 ? [c.codePointAt(0)] : INCONNU,
+      lire: o => [o[0] < 128 ? String.fromCharCode(o[0]) : ERREUR, 1],
+    },
+    'Windows-1252': {
+      ecrire: c => WINDOWS_1252.includes(c) ? [WINDOWS_1252.indexOf(c)] : INCONNU,
+      lire: o => [/\p{Cc}/u.test(WINDOWS_1252[o[0]]) ? ERREUR : WINDOWS_1252[o[0]], 1],
+    },
+    'UTF-8': {
+      ecrire: c => [...new TextEncoder().encode(c)],
+      lire: o => {
+        for (let n = 1; n <= Math.min(4, o.length); n++) {
+          const c = essayer(o.subarray(0, n));
+          if (c) return [c, n];
+        }
+        return [ERREUR, 1];
+      },
+    },
+  };
+  let ecrit = 'UTF-8', lu = 'Windows-1252';
+
+  const boutons = (hote, choisir) => Object.keys(TABLES).map(nom => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = nom;
+    b.addEventListener('click', () => { choisir(nom); afficher(); });
+    $(hote).append(b);
+    return b;
+  });
+  const choixEcrit = boutons('c-ecrit', nom => { ecrit = nom; });
+  const choixLu = boutons('c-lecture', nom => { lu = nom; });
+
+  function expliquer(lettres, texteLu) {
+    const cite = t => `«\u00a0${t}\u00a0»`;
+    const speciale = lettres.find(l => l.c.codePointAt(0) > 127);
+    if (!lettres.length) return 'Écrivez un mot pour voir ses octets.';
+    if (!speciale) return 'Aucun accent ici. Les 128 premiers numéros sont les mêmes dans les trois tables\u00a0: ce mot se lit bien partout. Ajoutez un accent pour voir.';
+    const { c, octets } = speciale;
+    const perdu = lettres.find(l => l.octets === INCONNU);
+    if (perdu) return `La table ${ecrit} ne connaît pas ${cite(perdu.c)}. Un «\u00a0?\u00a0» a pris sa place dans le fichier\u00a0: aucune table ne pourra retrouver la lettre.`;
+    if (ecrit === lu) return `La même table a servi pour écrire et pour lire\u00a0: le texte est intact. Ici, ${cite(c)} occupe ${pluriel(octets.length, 'octet')}.`;
+    if (lu === 'ASCII') return `${cite(c)} est noté avec un octet supérieur à 127. ASCII s’arrête à 127\u00a0: le signe ${ERREUR} marque chaque octet illisible.`;
+    if (lu === 'Windows-1252') return `En UTF-8, ${cite(c)} occupe ${octets.length} octets\u00a0: ${octets.join(', ')}. Windows-1252 croit que chaque octet est une lettre et lit ${cite(octets.map(o => TABLES[lu].lire([o])[0]).join(''))}. Les octets sont pourtant intacts\u00a0: relisez-les en UTF-8.`;
+    return texteLu.includes(ERREUR)
+      ? `En Windows-1252, ${cite(c)} est un seul octet, ${octets[0]}. En UTF-8, un octet supérieur à 127 ne va jamais seul\u00a0: le signe ${ERREUR} marque l’erreur.`
+      : 'Par hasard, ces octets forment aussi un texte valable en UTF-8, mais ce n’est pas celui que vous avez écrit.';
+  }
+
+  function afficher() {
+    // NFC : un « é » tapé comme « e » + accent devient un seul caractère.
+    const lettres = [...$('c-mot').value.normalize('NFC')].map(c => ({ c, octets: TABLES[ecrit].ecrire(c) }));
+    const fichier = Uint8Array.from(lettres.flatMap(l => l.octets));
+    const lues = [];
+    for (let i = 0; i < fichier.length;) {
+      const [c, n] = TABLES[lu].lire(fichier.subarray(i));
+      lues.push({ c, n });
+      i += n;
+    }
+    const texteLu = lues.map(l => l.c).join('');
+
+    const grille = $('c-octets');
+    grille.replaceChildren();
+    const poser = (balise, texte, rangee, colonne, n, classe) => {
+      const e = document.createElement(balise);
+      e.textContent = /^[ \u00a0]$/.test(texte) ? '␣' : texte; // une espace serait invisible
+      e.style.gridArea = `${rangee} / ${colonne} / auto / span ${n}`;
+      e.className = classe;
+      grille.append(e);
+      return e;
+    };
+    let col = 1;
+    for (const { c, octets } of lettres) {
+      const classe = octets.length > 1 ? 'large' : '';
+      poser('b', c, 1, col, octets.length, classe);
+      octets.forEach((o, k) => {
+        const petit = document.createElement('small');
+        petit.textContent = hexa(o);
+        poser('span', o, 2, col + k, 1, `code ${classe}`).append(petit);
+      });
+      col += octets.length;
+    }
+    col = 1;
+    const attendues = [];
+    for (const l of lettres) { attendues[col] = l.c; col += l.octets.length; }
+    col = 1;
+    for (const { c, n } of lues) {
+      poser('b', c, 3, col, n, c !== attendues[col] ? 'faux' : n > 1 ? 'large' : '');
+      col += n;
+    }
+    grille.setAttribute('aria-label', `${pluriel(fichier.length, 'octet')}\u00a0: ${[...fichier].join(', ')}`);
+    $('c-lu').textContent = texteLu;
+    $('c-note').textContent = expliquer(lettres, texteLu);
+    choixEcrit.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === ecrit)));
+    choixLu.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === lu)));
+  }
+  $('c-mot').addEventListener('input', afficher);
   afficher();
 }
 
@@ -1025,7 +1258,7 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
 
   /* --- 2. Découper le fichier en étapes de lecture --- */
   const etapes = [
-    [2, 'La signature', '66 et 77 sont les lettres «\u00a0B\u00a0» et «\u00a0M\u00a0». Un programme reconnaît ainsi un fichier BMP. Avant les pixels vient toujours ce mode d’emploi.'],
+    [2, 'La signature', '66 et 77 sont les lettres B et M de la table ASCII. Un programme reconnaît ainsi un fichier BMP. Avant les pixels vient toujours ce mode d’emploi.'],
     [4, 'La taille du fichier', 'Un octet s’arrête à 255. Pour un nombre plus grand, on en utilise plusieurs\u00a0: ', true],
     [4, 'Une réserve', 'Quatre octets laissés à zéro, prévus pour d’autres usages.'],
     [4, 'Le début des pixels', 'Longueur du mode d’emploi, en octets\u00a0: ', true],
@@ -1052,9 +1285,9 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
 
   /* --- 3. Lire : la même suite d'octets, interprétée selon les règles choisies --- */
   const VUES = {
-    dec: { ecrit: o => String(o), largeur: '28px', texte: 'Chaque octet s’écrit comme un nombre ordinaire, de 0 à 255.' },
-    hex: { ecrit: o => o.toString(16).toUpperCase().padStart(2, '0'), largeur: '24px', texte: 'Les mêmes nombres, écrits avec seize signes au lieu de dix\u00a0: 0 à 9, puis A à F. Deux signes suffisent toujours, de 00 à FF (255). C’est plus court à lire que le binaire.' },
-    bin: { ecrit: bits, largeur: '64px', texte: 'Les mêmes nombres, en interrupteurs. C’est la forme la plus proche de ce que la machine enregistre.' },
+    dec: { ecrit: o => String(o), largeur: '28px', texte: 'Tous les octets du fichier en décimal, de 0 à 255.' },
+    hex: { ecrit: hexa, largeur: '24px', texte: 'Les mêmes octets en hexadécimal, de 00 à FF. C’est la vue habituelle des outils qui ouvrent un fichier de l’intérieur.' },
+    bin: { ecrit: bits, largeur: '64px', texte: 'Les mêmes octets en binaire, la forme la plus proche de ce que la machine enregistre.' },
   };
   let pos = FIN, vue = 'dec', minuterie = 0;
   const bas = $('f-bas'), bgr = $('f-bgr'), ruban = $('f-ruban'), image = $('f-image');
