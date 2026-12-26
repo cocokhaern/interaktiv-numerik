@@ -18,6 +18,8 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
 - Chaque atelier est une section avec sa propre ancre et son propre mur de couleur, défini par `--mur` et `--texte`.
+- Le style est adulte et net, entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce.
+- L'hexadécimal n'est qu'une façon d'afficher les octets du fichier BMP, pas une leçon.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
 
 ## Textes
