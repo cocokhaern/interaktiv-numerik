@@ -880,7 +880,7 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
 
 /* ---------- Atelier des lettres : écrire avec une table, lire avec une autre ---------- */
 {
-  const ERREUR = '\ufffd'; // « � », le signe officiel d'un octet illisible
+  const ERREUR = String.fromCodePoint(0xfffd); // un losange avec « ? », signe officiel d'un octet illisible
   const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const essayer = t => { try { return utf8.decode(t); } catch { return null; } };
 
