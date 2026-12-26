@@ -166,9 +166,11 @@ select,textarea,.saisie{width:100%;min-height:48px;padding:8px 12px;border:1px s
 .appli code{display:inline-block;padding:1px 6px;border:1px solid currentColor;font:600 .95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .fenetre{border:1px solid var(--texte);background:var(--blanc);color:var(--encre)}
 .fenetre>p:first-child{padding:8px 14px;background:var(--encre);color:var(--blanc);font-weight:600;font-size:1rem;max-width:none}
-.fenetre dl{gap:0;padding:12px 14px;grid-template-columns:4.5em minmax(0,1fr);align-items:baseline;font-variant-numeric:tabular-nums}
-.fenetre dl>*{padding:5px 0}
-.fenetre dd{font-size:1.35rem;font-weight:600;font-stretch:85%}
+.cases{display:grid;gap:8px 14px;padding:14px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.cases label{font-weight:600}
+.cases input{width:100%;height:44px;padding:0 10px;border:1px solid var(--encre);border-radius:0;background:var(--blanc);color:var(--encre);font:600 1.35rem/1 "Instrument Sans",sans-serif;font-stretch:85%;font-variant-numeric:tabular-nums}
+.cases input[aria-invalid=true]{border:3px solid #b3261e;padding:0 8px}
+#n-saisie{min-height:4.6em;padding:0 14px 12px}
 canvas{display:block;width:100%}
 
 /* ---------- Atelier des nombres ---------- */
@@ -536,9 +538,9 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   <aside class="appli" aria-labelledby="a-nombres">
     <h3 id="a-nombres">Dans vos logiciels&nbsp;: la Calculatrice</h3>
     <div class="deux">
-      <div class="fenetre"><p>Mode Programmeur, avec votre nombre</p><dl id="n-calculatrice"></dl></div>
+      <div class="fenetre"><p>Mode Programmeur, avec votre nombre</p><div class="cases" id="n-calculatrice"></div><p class="etat" id="n-saisie" aria-live="polite"></p></div>
       <dl>
-        <div><dt>Windows</dt><dd>Ouvrez la Calculatrice, puis le menu ☰, et choisissez Programmeur. HEX, DEC, OCT et BIN affichent le même nombre. OCT est une écriture à huit signes, devenue rare.</dd></div>
+        <div><dt>Windows</dt><dd>Ouvrez la Calculatrice, puis le menu ☰, et choisissez Programmeur. HEX, DEC, OCT et BIN affichent le même nombre, comme ici. OCT est une écriture à huit signes, devenue rare.</dd></div>
         <div><dt>macOS</dt><dd>Ouvrez Calculatrice, cliquez sur la touche de choix du mode, puis sur Programmeur. Vous pouvez passer du décimal au binaire ou à l’hexadécimal.</dd></div>
       </dl>
     </div>
@@ -1570,6 +1572,46 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
   const changer = v => { n = v; afficher(); };
   const octet = creerInterrupteurs($('n-inter'), changer);
 
+  /* La Calculatrice : quatre écritures d'un seul nombre, n. Chaque case sait le lire
+     dans sa base et l'écrire. Taper dans l'une change n, puis afficher() refait les autres. */
+  let frappe = null; // la case où l'on est en train de taper
+  const cases = [
+    ['HEX', 16, /^[0-9a-f]+$/i, 'les chiffres de 0 à 9 et les lettres de A à F', v => v.toString(16).toUpperCase()],
+    ['DEC', 10, /^[0-9]+$/, 'les chiffres de 0 à 9', String],
+    ['OCT', 8, /^[0-7]+$/, 'les chiffres de 0 à 7', v => v.toString(8)],
+    // La Calculatrice groupe les bits par quatre : un groupe par signe hexadécimal.
+    ['BIN', 2, /^[01]+$/, 'les chiffres 0 et 1', v => bits(v).replace(/(....)/, '$1 ')],
+  ].map(([nom, base, valide, signes, ecrire]) => {
+    const label = document.createElement('label'), champ = document.createElement('input');
+    label.textContent = nom;
+    label.htmlFor = champ.id = `n-${nom.toLowerCase()}-saisie`;
+    champ.type = 'text';
+    champ.autocomplete = 'off';
+    champ.spellcheck = false;
+    champ.inputMode = base === 16 ? 'text' : 'numeric'; // le clavier du téléphone
+    champ.setAttribute('autocapitalize', 'characters');
+    champ.setAttribute('aria-describedby', 'n-saisie');
+    champ.addEventListener('input', () => {
+      const texte = champ.value.replace(/\s/g, ''), v = parseInt(texte, base);
+      const erreur = !texte ? 'La case est vide\u00a0: écrivez un nombre de 0 à 255.'
+        : !valide.test(texte) ? `${nom} n’accepte que ${signes}.`
+        : v > 255 ? `C’est trop pour un octet\u00a0: le maximum est ${ecrire(255)}, soit huit bits à 1.` : '';
+      if (erreur) { // le nombre ne change pas tant que la saisie n'est pas lisible
+        champ.setAttribute('aria-invalid', 'true');
+        $('n-saisie').textContent = erreur;
+        return;
+      }
+      champ.removeAttribute('aria-invalid');
+      frappe = champ;
+      changer(v);
+      frappe = null;
+    });
+    // En quittant la case, ou avec Entrée, on remet l'écriture au propre.
+    champ.addEventListener('change', () => afficher());
+    $('n-calculatrice').append(label, champ);
+    return { champ, ecrire };
+  });
+
   function afficher() {
     octet(n);
     $('n-total').textContent = $('n-dec').textContent = n;
@@ -1579,9 +1621,9 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
       : allumes.length ? 'Un seul interrupteur est allumé.' : 'Tous les interrupteurs sont éteints.';
     inactif('n-moins', n === 0);
     inactif('n-plus', n === 255);
-    // La Calculatrice groupe les bits par quatre : un groupe par signe hexadécimal.
-    $('n-calculatrice').innerHTML = [['HEX', hexa(n).replace(/^0(?=.)/, '')], ['DEC', n], ['OCT', n.toString(8)], ['BIN', bits(n).replace(/(....)/, '$1 ')]]
-      .map(([t, v]) => `<dt>${t}</dt><dd>${v}</dd>`).join('');
+    // La case en cours de frappe garde ce que le visiteur a tapé : la réécrire déplacerait son curseur.
+    for (const c of cases) if (c.champ !== frappe) { c.champ.value = c.ecrire(n); c.champ.removeAttribute('aria-invalid'); }
+    $('n-saisie').textContent = 'Écrivez dans n’importe quelle case, de 0 à 255\u00a0: les autres suivent.';
   }
   $('n-moins').addEventListener('click', () => changer(n - 1));
   $('n-plus').addEventListener('click', () => changer(n + 1));
