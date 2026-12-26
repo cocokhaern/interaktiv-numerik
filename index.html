@@ -1237,11 +1237,18 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     ctx.fillRect(0, 0, cote, cote);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const [taille, force, ecrire] = decimaux ? [0.27, decimaux, String] : [0.155, binaires, bits];
+    const [taille, force, ecrire] = decimaux ? [0.27, decimaux, String] : [0.145, binaires, bits];
     ctx.font = `600 ${t * taille}px "Instrument Sans", sans-serif`;
     /* Sans joint, on arrondit au point d'écran : les cases se touchent sans ligne parasite.
        Avec un joint, on n'arrondit plus : à chaque image du zoom, l'arrondi ferait
        trembler les cases d'un point, chacune à son tour. */
+    ctx.textRendering = 'geometricPrecision'; // des lettres à leur taille exacte, sans ajustement à chaque image
+    /* La police du site a des chiffres de largeurs différentes, et un canevas ne sait pas
+       demander les autres. On pose donc chaque chiffre dans une case fixe, large comme un 0 :
+       tous s'alignent, unités sous unités, comme dans une police à chasse fixe. */
+    const chasse = ctx.measureText('0').width, places = decimaux ? 3 : 8;
+    const poser = (texte, cx, y) => [...texte].forEach((c, i) =>
+      ctx.fillText(c, cx + (places / 2 - texte.length + i + 0.5) * chasse, y));
     const caler = joint ? v => v : Math.round;
 
     for (let y = Math.floor(haut); y < Math.min(N, haut + vus); y++) {
@@ -1261,7 +1268,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
           ctx.globalAlpha = nombres * force;
           [r, v, b].forEach((n, k) => {
             ctx.fillStyle = rgb(encres[k]);
-            ctx.fillText(ecrire(n), px + (l - joint) / 2, py + h * (0.24 + k * 0.26));
+            poser(ecrire(n), px + (l - joint) / 2, py + h * (0.24 + k * 0.26));
           });
           ctx.globalAlpha = 1;
         }
