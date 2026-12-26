@@ -1,6 +1,6 @@
 # Interaktiv Numerik
 
-Site pédagogique pour adultes curieux, sans bagage technique. L'idée à faire passer : on représente toute information avec des nombres. Le binaire sert cette idée, il n'est pas le sujet ; ses détails vont dans un complément replié.
+Site pédagogique pour adultes curieux, sans bagage technique. L'idée à faire passer : on représente toute information avec des nombres. Le binaire sert cette idée, il n'est pas le sujet. L'octet, l'hexadécimal, l'addition et la soustraction sont dans le parcours ; le reste (multiplication, division, mécanique d'UTF-8) va dans un complément replié.
 
 ## Données sensibles
 
@@ -19,7 +19,10 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
 - Chaque atelier est une section avec sa propre ancre et son propre mur de couleur, défini par `--mur` et `--texte`.
 - Le style est adulte et net, entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce.
-- Le parcours va des nombres aux lettres, au pixel, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
+- Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
+- Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
+- Chaque atelier a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
+- Une animation se met en pause ou s'interrompt, s'arrête hors de l'écran si elle tourne seule, et respecte `prefers-reduced-motion`.
 - La compression, le son et les formes auront chacun leur atelier : ailleurs, une phrase suffit.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
 

@@ -4,13 +4,15 @@ Un petit site interactif pour comprendre comment un ordinateur représente des i
 
 La première version propose cinq ateliers :
 
-- **Nombres** : huit interrupteurs donnent un nombre, qui peut être lu comme une quantité, un gris, une lettre ou une position. Un complément montre l'addition en binaire.
-- **Lettres** : la table ASCII, Windows-1252 (« ANSI ») et UTF-8, avec un mot accentué à écrire dans une table et à lire dans une autre.
-- **Pixel** : trois nombres font une couleur, avec un défi pour retrouver une couleur donnée.
-- **Image** : éclaircir, assombrir, inverser ou retourner une petite image, en voyant le calcul fait sur chaque pixel.
-- **Fichier** : lire un vrai fichier BMP octet par octet, en décimal, hexadécimal ou binaire, et voir dans quel ordre les pixels sont rangés.
+- **Nombres** : un phare, un fil de cuivre et une fibre optique envoient des 0 et des 1. On voit ensuite pourquoi on les groupe par huit, comment un octet s'écrit en décimal, binaire et hexadécimal, et comment la machine additionne et soustrait. La multiplication et la division sont en complément.
+- **Lettres** : la table ASCII, six tables étendues à comparer, puis UTF-8. Le visiteur tape son texte, choisit la table qui l'encode et celle qui le décode, et voit quels octets sont mal interprétés. Il apprend aussi à distinguer relire un fichier et le convertir.
+- **Couleur** : trois lumières se superposent, chacune dosée par un octet. Suivent la profondeur de couleur, du 24 bits au HDR, et un défi à trois niveaux.
+- **Image** : des pixels bout à bout forment une image dès que l'on connaît sa largeur. On la crée au pinceau ou avec un capteur photo, puis on la retouche par le calcul.
+- **Fichier** : un vrai BMP défile octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
 
-Chaque atelier a son adresse : `#nombres`, `#lettres`, `#pixel`, `#image` et `#fichier`.
+Chaque atelier montre où retrouver la notion dans un logiciel courant, sous Windows et sous macOS.
+
+Chaque atelier a son adresse : `#nombres`, `#lettres`, `#couleur`, `#image` et `#fichier`.
 
 ## Utilisation
 
