@@ -4,11 +4,11 @@ Un petit site interactif pour comprendre comment un ordinateur représente des i
 
 La première version propose cinq ateliers :
 
-- **Nombres** : un phare, un fil de cuivre et une fibre optique envoient des 0 et des 1. On voit ensuite pourquoi on les groupe par huit, comment un octet s'écrit en décimal, binaire et hexadécimal, et comment la machine additionne et soustrait. La multiplication et la division sont en complément.
-- **Lettres** : la table ASCII, six tables étendues à comparer, puis UTF-8. Le visiteur tape son texte, choisit la table qui l'encode et celle qui le décode, et voit quels octets sont mal interprétés. Il apprend aussi à distinguer relire un fichier et le convertir.
-- **Couleur** : trois lumières se superposent, chacune dosée par un octet. Suivent la profondeur de couleur, du 24 bits au HDR, et un défi à trois niveaux.
-- **Image** : des pixels bout à bout forment une image dès que l'on connaît sa largeur. On la crée au pinceau ou avec un capteur photo, puis on la retouche par le calcul.
-- **Fichier** : un vrai BMP défile octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
+- **Nombres** : le morse d'un phare sert de première idée. Un fil de cuivre, une fibre optique et un disque dur portent ensuite les mêmes 0 et 1. On voit pourquoi on les groupe par huit, comment un octet s'écrit, comment la machine additionne et soustrait, puis comment l'hexadécimal compte par seize. La multiplication et la division sont en complément.
+- **Lettres** : la table ASCII avec ses commandes, six tables étendues à comparer, puis Unicode, ses trois formats et ses 2 048 premiers caractères à parcourir. Le visiteur tape son texte, choisit la table qui l'encode et celle qui le décode, et voit quels octets sont mal interprétés. Il apprend aussi à distinguer relire un fichier et le convertir.
+- **Couleur** : un écran vu à la loupe montre ses sous-pixels, qui se mélangent quand on recule. Suivent le dosage de chaque lumière par un octet, la profondeur de couleur, le HDR et un défi.
+- **Image** : une file de pixels devient une image dès que l'on trouve sa largeur, avec trois images à reconstituer. On peint ensuite pixel par pixel, puis on applique des filtres en couleur en suivant le calcul.
+- **Fichier** : les pixels d'un vrai BMP défilent octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
 
 Chaque atelier montre où retrouver la notion dans un logiciel courant, sous Windows et sous macOS.
 
