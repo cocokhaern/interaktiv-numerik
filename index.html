@@ -664,6 +664,7 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
     'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). Un interrupteur s’appelle un bit.',
   ];
   let etapeCourante = -1;
+  let cadre = { gauche: 0, haut: 0, vus: N }; // la partie de l'image visible
 
   function dessiner() {
     const z = curseur.value / 100;
@@ -676,6 +677,7 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
     const avance = (N - vus) / (N - VISIBLES);
     const coin = c => Math.min(N - vus, Math.max(0, avance * (c - (VISIBLES - 1) / 2)));
     const gauche = coin(cible.x), haut = coin(cible.y);
+    cadre = { gauche, haut, vus };
     const t = cote / vus; // taille d'un pixel de l'image
 
     const joint = z > 0.25 ? Math.max(1, t * 0.03) : 0; // un joint sépare les pixels vus de près
@@ -735,10 +737,9 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
   canevas.addEventListener('click', e => {
     if (+curseur.value >= 25) return;
     const boite = canevas.getBoundingClientRect();
-    const vers = v => Math.min(N - 2, Math.max(1, Math.floor(v * N)));
-    curseur.value = 0;
-    cible.x = vers((e.clientX - boite.left) / boite.width);
-    cible.y = vers((e.clientY - boite.top) / boite.height);
+    const vers = (coin, part) => Math.min(N - 2, Math.max(1, Math.floor(coin + part * cadre.vus)));
+    cible.x = vers(cadre.gauche, (e.clientX - boite.left) / boite.width);
+    cible.y = vers(cadre.haut, (e.clientY - boite.top) / boite.height);
     allerA(76);
   });
   new ResizeObserver(dessiner).observe(canevas);
@@ -1200,8 +1201,8 @@ function creerInterrupteurs(hote, surChange, { poids = true, nom = '' } = {}) {
     afficher();
   });
   // « change » ne se déclenche pas si le curseur revient à sa valeur de départ :
-  // un nouvel appui ouvre donc aussi une nouvelle étape.
-  for (const type of ['change', 'pointerdown']) $('i-valeur').addEventListener(type, () => { glisse = false; });
+  // un nouvel appui, au doigt ou au clavier, ouvre donc aussi une nouvelle étape.
+  for (const type of ['change', 'pointerdown', 'keydown']) $('i-valeur').addEventListener(type, () => { glisse = false; });
   $('i-annuler').addEventListener('click', () => { image = passe.pop(); compte = null; afficher(); });
   $('i-origine').addEventListener('click', () => { passe.push(image); image = [...origine]; compte = null; afficher(); });
   $('i-chiffres').addEventListener('click', e => {
