@@ -34,12 +34,12 @@
   })();
 
   /* Les champs de l'en-tête, dans l'ordre du fichier. « faux » donne la valeur
-     fausse à essayer, et l'effet qu'elle a sur un programme qui lit l'image. */
+     fausse à essayer, et l'effet qu'elle a sur un logiciel qui lit l'image. */
   const CHAMPS = [
-    { n: 2, titre: 'La signature', role: 'Les lettres B et M de la table ASCII. Un programme lit d’abord ces deux octets pour reconnaître le format.',
-      faux: { octets: [80, 77], refus: true, effet: 'Avec «\u00a0PM\u00a0», le programme ne reconnaît plus un BMP. Il refuse d’ouvrir le fichier.' } },
+    { n: 2, titre: 'La signature', role: 'Les lettres B et M de la table ASCII. Un logiciel lit d’abord ces deux octets pour reconnaître le format.',
+      faux: { octets: [80, 77], refus: true, effet: 'Avec «\u00a0PM\u00a0», le logiciel ne reconnaît plus un BMP. Il refuse d’ouvrir le fichier.' } },
     { n: 4, titre: 'La taille du fichier', unite: 'octets', role: 'La longueur totale, pour vérifier que rien ne manque, par exemple après un téléchargement interrompu.',
-      faux: { valeur: 9999, effet: 'Beaucoup de programmes n’utilisent pas ce champ pour dessiner\u00a0: l’image s’affiche quand même.' } },
+      faux: { valeur: 9999, effet: 'Beaucoup de logiciels n’utilisent pas ce champ pour dessiner\u00a0: l’image s’affiche quand même.' } },
     { n: 2, titre: 'Une première réserve', role: 'Deux octets laissés à zéro. Le format les met à la disposition du logiciel qui crée l’image.',
       faux: { valeur: 7, effet: 'Aucun effet\u00a0: ces octets sont ignorés à la lecture.' } },
     { n: 2, titre: 'Une seconde réserve', role: 'Deux autres octets libres, eux aussi laissés à zéro.',
@@ -47,19 +47,19 @@
     { n: 4, titre: 'L’adresse des pixels', unite: 'octets à sauter', role: 'Comme un numéro de page dans un sommaire, elle dit où trouver le premier pixel. Avant lui, il y a les 14 octets de la première partie et les 40 de la seconde.',
       faux: { valeur: 55, effet: 'Un seul octet de décalage, et tout glisse\u00a0: le vert est pris pour du bleu, le rouge pour du vert. Les couleurs n’ont plus de sens.' } },
     { n: 4, titre: 'La taille de la seconde partie', unite: 'octets', role: '40 octets, ces quatre-là compris. Il existe des versions plus longues\u00a0: ce nombre annonce donc quels champs vont suivre.',
-      faux: { valeur: 41, refus: true, effet: 'Aucune version ne mesure 41 octets. Le programme ne sait plus lire la suite et abandonne.' } },
+      faux: { valeur: 41, refus: true, effet: 'Aucune version ne mesure 41 octets. Le logiciel ne sait plus lire la suite et abandonne.' } },
     { n: 4, titre: 'La largeur', unite: 'pixels', role: 'Le nombre de pixels avant d’aller à la ligne. C’est l’information qui manquait à la file de l’atelier de l’image.',
       faux: { valeur: 20, effet: 'Avec 20 au lieu de 24, chaque ligne s’arrête quatre pixels trop tôt. L’image part en biais.' } },
     { n: 4, titre: 'La hauteur', unite: 'pixels', role: 'Le nombre de lignes. S’il est positif, la première ligne du fichier est celle du bas.',
-      faux: { valeur: -16, effet: 'Avec −16, le programme croit que la première ligne est celle du haut. Le toucan a la tête en bas.' } },
+      faux: { valeur: -16, effet: 'Avec −16, le logiciel lit la première ligne comme celle du haut. Le toucan a la tête en bas.' } },
     { n: 2, titre: 'Le nombre de plans', role: 'Il vaut toujours 1. C’est un héritage d’anciens matériels, qui rangeaient l’image en plusieurs couches.',
-      faux: { valeur: 3, refus: true, effet: 'Le format impose 1. Un programme strict refuse donc le fichier.' } },
+      faux: { valeur: 3, refus: true, effet: 'Le format impose 1. Un logiciel strict refuse donc le fichier.' } },
     { n: 2, titre: 'Les bits par pixel', unite: 'bits', role: 'C’est la profondeur de couleur. 24 bits font trois octets\u00a0: un pour le bleu, un pour le vert, un pour le rouge.',
-      faux: { valeur: 32, effet: 'Le programme prend quatre octets par pixel au lieu de trois. Les couleurs se décalent, et les pixels manquent avant la fin.' } },
+      faux: { valeur: 32, effet: 'Le logiciel prend quatre octets par pixel au lieu de trois. Les couleurs se décalent, et les pixels manquent avant la fin.' } },
     { n: 4, titre: 'La compression', role: '0 veut dire «\u00a0aucune\u00a0»\u00a0: les pixels sont écrits tels quels. C’est ce qui nous permet de les lire à l’œil nu.',
-      faux: { valeur: 4, refus: true, effet: '4 annonce des pixels compressés en JPEG. Le programme essaie de les décompresser et échoue.' } },
+      faux: { valeur: 4, refus: true, effet: '4 annonce des pixels compressés en JPEG. Le logiciel essaie de les décompresser et échoue.' } },
     { n: 4, titre: 'La taille des pixels', unite: 'octets', role: '16 lignes de 24 pixels, à trois octets chacun. Sans compression, ce champ est facultatif et peut valoir zéro.',
-      faux: { valeur: 0, effet: 'Aucun effet ici\u00a0: le programme refait le calcul lui-même.' } },
+      faux: { valeur: 0, effet: 'Aucun effet ici\u00a0: le logiciel refait le calcul lui-même.' } },
     { n: 4, titre: 'La finesse horizontale', unite: 'pixels par mètre', role: 'Elle indique quelle taille donner à l’image sur le papier. 2\u00a0835 pixels par mètre correspondent à 72 par pouce.',
       faux: { valeur: 300, effet: 'À l’écran, rien ne change. Imprimée, l’image serait bien plus large.' } },
     { n: 4, titre: 'La finesse verticale', unite: 'pixels par mètre', role: 'La même indication, dans le sens de la hauteur.',
@@ -67,7 +67,7 @@
     { n: 4, titre: 'Les couleurs de la palette', role: 'Les images qui ont peu de couleurs les listent une fois, puis y renvoient par un numéro. Ici, chaque pixel contient sa propre couleur\u00a0: d’où ce zéro.',
       faux: { valeur: 5, effet: 'Aucun effet visible ici\u00a0: les pixels ne renvoient à aucune palette.' } },
     { n: 4, titre: 'Les couleurs importantes', role: 'Il aidait les vieux écrans, limités à quelques couleurs, à choisir lesquelles garder. 0 veut dire que toutes comptent.',
-      faux: { valeur: 5, effet: 'Aucun effet\u00a0: les programmes actuels l’ignorent.' } },
+      faux: { valeur: 5, effet: 'Aucun effet\u00a0: les logiciels actuels l’ignorent.' } },
   ];
   let debut = 0;
   for (const c of CHAMPS) {
@@ -234,7 +234,7 @@
     // Sur téléphone, la bande des champs s'ouvre sur celui qui est choisi, et montre qu'elle glisse.
     $('q-champs').scrollLeft = boutons[choisi].offsetLeft - boutons[0].offsetLeft - 40;
 
-    /* Un petit lecteur de BMP, qui croit tout ce que dit l'en-tête. En lui donnant
+    /* Un petit lecteur de BMP, qui obéit à la lettre à l'en-tête. En lui donnant
        un fichier au champ faussé, on obtient l'erreur réelle et non un dessin truqué. */
     function lireBmp(o) {
       const v = new DataView(o.buffer);

@@ -23,7 +23,12 @@
 <main id="contenu">
 <header class="entree">
   <h1>Entrez dans un fichier image</h1>
-  <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP, pour «&nbsp;bitmap&nbsp;», range en général les <button type="button" class="mot" data-mot="pixel">pixels</button> tels quels, sans les <button type="button" class="mot" data-mot="compression">compresser</button>. On peut donc le lire <button type="button" class="mot" data-mot="octet">octet</button> par octet.</p>
+  <p>Un ordinateur ne sait pas ce que contient un fichier&nbsp;: il n’y trouve que des <button type="button" class="mot" data-mot="octet">octets</button>. C’est le format qui donne un sens à chacun. Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Son format, BMP, range en général les <button type="button" class="mot" data-mot="pixel">pixels</button> tels quels, sans les <button type="button" class="mot" data-mot="compression">compresser</button>.</p>
+  <table class="codages">
+    <tr><th scope="row">Place</th><th scope="col">1<sup>er</sup> octet</th><th scope="col">19<sup>e</sup> octet</th><th scope="col">55<sup>e</sup> octet</th></tr>
+    <tr><th scope="row">Nombre</th><td>66</td><td>24</td><td>82</td></tr>
+    <tr><th scope="row">Sens</th><td>la lettre B</td><td>24 pixels de large</td><td>le bleu du premier pixel</td></tr>
+  </table>
 </header>
 
 <section class="chapitre" id="lecture" aria-labelledby="t-lecture">
@@ -61,13 +66,13 @@
 <section class="chapitre" id="entete" aria-labelledby="t-entete">
   <div class="texte">
     <h2 id="t-entete">Le mode d’emploi, champ par champ</h2>
-    <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le programme ne saurait ni où commencent les pixels, ni quand aller à la ligne.</p>
+    <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le logiciel ne saurait ni où commencent les pixels, ni quand aller à la ligne.</p>
     <div class="morceaux" id="q-plan"></div>
   </div>
   <div class="noyau">
     <div class="scene">
       <div class="examen">
-        <canvas id="q-image" role="img" aria-label="L’image telle que le programme la comprend"></canvas>
+        <canvas id="q-image" role="img" aria-label="L’image telle que le logiciel l’affiche"></canvas>
         <dl class="codes" id="q-codes"></dl>
       </div>
     </div>
@@ -112,7 +117,7 @@
     <details>
       <summary>Renommer un fichier ne le transforme pas</summary>
       <div>
-        <p>Renommez toucan.bmp en toucan.jpg&nbsp;: pas un octet ne change. Un programme qui lit la signature «&nbsp;BM&nbsp;» y reconnaît toujours un BMP. Un autre, qui se fie au nom, peut refuser de l’ouvrir.</p>
+        <p>Renommez toucan.bmp en toucan.jpg&nbsp;: pas un octet ne change. Un logiciel qui lit la signature «&nbsp;BM&nbsp;» y reconnaît toujours un BMP. Un autre, qui se fie au nom, peut refuser de l’ouvrir.</p>
         <p>Beaucoup de formats se présentent ainsi dès leurs premiers octets. Un PNG contient les lettres PNG, un PDF commence par %PDF, et un fichier ZIP par PK, les initiales de Phil Katz, son inventeur.</p>
       </div>
     </details>
