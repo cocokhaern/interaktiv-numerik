@@ -86,7 +86,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .noyau{margin:var(--e3) calc(-1*var(--marge)) var(--e2)} /* bord à bord : la largeur d'un téléphone est précieuse */
 .scene{height:clamp(180px,100svh - var(--barre) - var(--commandes)*var(--echelle),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size} /* le dessin se mesure à la scène : 100cqw de large, 100cqh de haut */
 .noyau .cle{font-size:1.1rem}
-.noyau .codes{gap:0 12px;line-height:1.45}
+.noyau .codes{gap:0 8px;line-height:1.45}
 .noyau .codes dd{font-size:var(--t-petit);font-stretch:75%} /* étroit, pour que trois octets en binaire tiennent sur une ligne */
 .noyau .commandes{gap:var(--e1);min-height:calc(var(--commandes)*var(--echelle));padding:12px var(--marge) var(--e1)}
 

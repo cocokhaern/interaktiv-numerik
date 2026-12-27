@@ -15,6 +15,9 @@
     });
   }
 
+  /* Les trois octets d'un pixel, et leur place parmi ceux de toute l'image. */
+  const placeDans = (i, total) => `octets ${i * 3 + 1} à ${i * 3 + 3}, sur ${total * 3}`;
+
   /* ============================================================ Des pixels bout à bout */
   function partieLargeur() {
     const IMAGES = [
@@ -107,7 +110,7 @@
 
     const { cases, marquer } = creerGrille($('t-toile'), N, N, {
       surClic: i => { arreter(); peindre(i); },
-      surFleche: i => { choisi = i; ecrit = false; afficher(); },
+      surFleche: i => { arreter(); choisi = i; ecrit = false; afficher(); },
     });
     /* À la souris, on peut peindre en glissant. Au doigt, glisser fait défiler la page.
        La case de départ est peinte dès l'appui : un glissé qui finit ailleurs ne la « clique » pas. */
@@ -147,7 +150,7 @@
       boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(codeHexa(PALETTE[k][1]) === codeHexa(couleur))));
       $('t-choix').value = codeHexa(couleur).toLowerCase();
       $('t-titre').textContent = ecrit ? `Pixel écrit, ${lieu(choisi, N)}` : 'Couleur choisie';
-      const place = ecrit ? `octets ${choisi * 3 + 1} à ${choisi * 3 + 3}, sur ${N * N * 3}` : 'aucun pixel pour l’instant';
+      const place = ecrit ? placeDans(choisi, N * N) : 'aucun pixel pour l’instant';
       remplirCodes($('t-codes'), [...couleurEnLettres(couleur), ['Dans la file', place]]);
     }
 
@@ -194,11 +197,11 @@
       { nom: 'Éclaircir', detail: '+ 30 partout', calcul: parLumiere(plus(30), plus(30), plus(30)) },
       { nom: 'Assombrir', detail: '− 30 partout', calcul: parLumiere(plus(-30), plus(-30), plus(-30)) },
       { nom: 'Contraster', detail: 'écarter du milieu', calcul: parLumiere(contraste, contraste, contraste) },
-      { nom: 'Inverser', detail: '255 − valeur', calcul: c => c.map(v => [255 - v, `255 − ${v}`]), note: 'Inversez encore une fois\u00a0: l’image revient exactement.' },
+      { nom: 'Inverser', detail: '255 − valeur', calcul: c => c.map(v => [255 - v, `255 − ${v}`]), note: 'Inversez encore une fois\u00a0: l’image revient.' },
       { nom: 'Réchauffer', detail: 'rouge\u00a0+\u00a030, bleu\u00a0−\u00a030', calcul: parLumiere(plus(30), pareil, plus(-30)) },
       { nom: 'Refroidir', detail: 'rouge\u00a0−\u00a030, bleu\u00a0+\u00a030', calcul: parLumiere(plus(-30), pareil, plus(30)) },
       { nom: 'Noir et blanc', detail: 'trois nombres égaux', calcul: melanger([gris, gris, gris]), note: 'Le vert compte le plus, car notre œil y est le plus sensible.' },
-      { nom: 'Sépia', detail: 'vieille photo', calcul: melanger([[0.39, 0.77, 0.19], [0.35, 0.69, 0.17], [0.27, 0.53, 0.13]]) },
+      { nom: 'Sépia', detail: 'vieille photo', calcul: melanger([[0.4, 0.8, 0.2], [0.3, 0.7, 0.2], [0.3, 0.5, 0.1]]) },
       { nom: 'Garder le rouge', detail: 'vert et bleu à zéro', calcul: parLumiere(pareil, eteindre, eteindre) },
       { nom: 'Retourner', detail: 'changer de place' }, // sans calcul : seul l'ordre des pixels change
     ];
@@ -206,10 +209,10 @@
 
   function partieRetoucher() {
     const LUMIERES = ['Rouge', 'Vert', 'Bleu'];
-    const { L, H, pixels: origine } = TOUCAN;
-    const COLONNES = 5, LIGNES = 3; // la taille de la loupe
+    const { L, H, pixels: origine } = BALLON;
+    const loupe = $('i-loupe'), cadre = $('i-cadre');
     let image = origine;
-    let choisi = 7 * L + 16;  // le pixel dont on détaille le calcul, sur le bec
+    let choisi = 6 * L + 5;   // le pixel dont on détaille le calcul, sur la toile du ballon
     let passe = [];           // états précédents, pour « Annuler »
     let compte = null;        // dernier calcul montré : { titre, lignes, note }
 
@@ -220,7 +223,7 @@
     }
     const { cases, marquer } = creerGrille($('i-grille'), L, H, { surClic: choisir, surFleche: choisir });
     // Au doigt, un pixel de l'image est trop petit pour être visé : on l'atteint par la loupe.
-    $('i-loupe').addEventListener('click', e => {
+    loupe.addEventListener('click', e => {
       const voisin = e.target.closest('[data-i]');
       if (voisin) choisir(+voisin.dataset.i);
     });
@@ -245,13 +248,13 @@
       const perdus = resultats.filter(r => r.some(deborde)).length;
       const bilan = perdus
         ? `${perdus} ${perdus > 1 ? 'pixels' : 'pixel'} sur ${L * H} ${perdus > 1 ? 'ont' : 'a'} buté sur 0 ou 255\u00a0: ces nuances sont perdues.`
-        : `Même calcul pour les ${L * H} pixels.`;
+        : note ?? `Même calcul pour les ${L * H} pixels.`;
       remplacer(resultats.map(r => r.map(([brut]) => borner(brut))), {
         titre: nom,
-        note: note ? `${bilan} ${note}` : bilan,
+        note: bilan,
         lignes: regrouper(resultats[choisi].map(([brut, ecriture]) => {
           if (ecriture === String(brut)) return `${brut}, inchangé`;
-          const fin = deborde([brut]) ? `, on garde ${borner(brut)}` : '';
+          const fin = deborde([brut]) ? ` → ${borner(brut)}` : '';
           return `${ecriture} = ${String(brut).replace('-', '−')}${fin}`;
         })),
       });
@@ -264,7 +267,7 @@
       const miroir = i => i - i % L + (L - 1 - i % L), source = miroir(choisi);
       remplacer(image.map((_, i) => image[miroir(i)]), {
         titre: nom,
-        note: 'Aucun nombre n’a été modifié\u00a0: les pixels ont seulement changé de place, de gauche à droite.',
+        note: 'Aucun nombre n’a changé\u00a0: les pixels ont seulement changé de place.',
         lignes: [['Avant', `colonne ${source % L + 1}`], ['Après', `colonne ${choisi % L + 1}`], ['Couleur', codeHexa(image[source])]],
       });
     }
@@ -277,26 +280,31 @@
       marquer(choisi);
       afficherLoupe();
       $('i-titre').textContent = compte?.titre ?? `Pixel choisi, ${lieu(choisi, L)}`;
-      remplirCodes($('i-calcul'), compte?.lignes ?? image[choisi].map((v, k) => [LUMIERES[k], String(v)]));
+      remplirCodes($('i-calcul'), compte?.lignes ?? [...couleurEnLettres(image[choisi]), ['Dans la file', placeDans(choisi, L * H)]]);
       $('i-note').textContent = compte?.note ?? '';
       inactif($('i-annuler'), !passe.length);
       inactif($('i-origine'), image.every((c, i) => codeHexa(c) === codeHexa(origine[i])));
     }
-    /* La loupe montre le pixel choisi et ses voisins, sans sortir de l'image. */
+    const borne = (v, max) => Math.min(max, Math.max(0, v));
+    /* La loupe agrandit le pixel choisi et ses voisins, sans sortir de l'image. */
     function afficherLoupe() {
-      const x0 = Math.min(L - COLONNES, Math.max(0, choisi % L - 2));
-      const y0 = Math.min(H - LIGNES, Math.max(0, Math.floor(choisi / L) - 1));
-      $('i-loupe').replaceChildren(...Array.from({ length: COLONNES * LIGNES }, (_, k) => {
-        const i = (y0 + Math.floor(k / COLONNES)) * L + x0 + k % COLONNES;
+      const style = getComputedStyle(loupe);
+      const colonnes = +style.getPropertyValue('--colonnes'), lignes = +style.getPropertyValue('--lignes');
+      const x0 = borne(choisi % L - (colonnes - 1) / 2, L - colonnes);
+      const y0 = borne(Math.floor(choisi / L) - (lignes - 1) / 2, H - lignes);
+      loupe.replaceChildren(...Array.from({ length: colonnes * lignes }, (_, k) => {
+        const i = (y0 + Math.floor(k / colonnes)) * L + x0 + k % colonnes;
         const voisin = creer('div', { className: i === choisi ? 'ici' : '' });
         voisin.dataset.i = i;
         chiffrer(voisin, image[i]);
         return voisin;
       }));
+      const part = (n, total) => `${n / total * 100}%`;
+      Object.assign(cadre.style, { left: part(x0, L), top: part(y0, H), width: part(colonnes, L), height: part(lignes, H) });
     }
-
     $('i-annuler').addEventListener('click', () => { image = passe.pop(); compte = null; afficher(); });
     $('i-origine').addEventListener('click', () => remplacer(origine, null));
+    addEventListener('resize', afficherLoupe); // la loupe montre plus de pixels sur grand écran
     afficher();
   }
 

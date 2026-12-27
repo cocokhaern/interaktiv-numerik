@@ -89,7 +89,14 @@
   </div>
   <div class="noyau">
     <div class="scene">
-      <div class="photo" id="i-grille" role="grid" aria-label="Toucan de 24 pixels sur 16"></div>
+      <div class="observation">
+        <div class="photo">
+          <div id="i-grille" role="grid" aria-label="Montgolfière de 16 pixels sur 24"></div>
+          <i id="i-cadre"></i>
+        </div>
+        <!-- Cachée aux lecteurs d'écran, car la grille leur dit déjà la même chose. -->
+        <div class="loupe" id="i-loupe" aria-hidden="true"></div>
+      </div>
     </div>
     <div class="commandes">
       <div class="filtres" id="i-filtres" role="group" aria-label="Filtres appliqués à toute l’image"></div>
@@ -105,9 +112,6 @@
       <button type="button" class="btn" id="i-annuler">Annuler</button>
       <button type="button" class="btn" id="i-origine">Revenir à l’original</button>
     </div>
-    <!-- Sur un très grand écran, ces nombres s'affichent dans l'image elle-même : voir image.css.
-         La loupe est cachée aux lecteurs d'écran, car la grille leur dit déjà la même chose. -->
-    <div class="loupe chiffres" id="i-loupe" aria-hidden="true"></div>
   </div>
 </section>
 

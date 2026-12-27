@@ -86,10 +86,13 @@ const Commun = (() => {
     if (cible.offsetHeight <= innerHeight) cible.scrollIntoView({ block: 'nearest', behavior: REDUIT.matches ? 'auto' : 'smooth' });
   }
   // « change » : un curseur n'est cadré qu'une fois relâché, pour ne pas bouger sous le doigt.
-  for (const type of ['click', 'change']) {
+  // On cherche dans le trajet de l'événement et non à partir de sa cible : la case touchée a déjà
+  // été redessinée, et le nombre sur lequel le doigt s'est posé n'est plus dans la page.
+  for (const [type, declencheur] of [['click', '.noyau, button'], ['change', 'input']]) {
     document.addEventListener(type, e => {
-      const partie = e.target.closest('.partie');
-      if (partie && e.target.closest(type === 'click' ? 'button' : 'input')) cadrer(partie);
+      const trajet = e.composedPath().filter(n => n instanceof Element);
+      const partie = trajet.find(n => n.matches('.partie'));
+      if (partie && trajet.some(n => n.matches(declencheur))) cadrer(partie);
     });
   }
 
