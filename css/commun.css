@@ -17,6 +17,9 @@
   --pierre:#d6d5d3;
   --petrole:#0c3a40;
   --brique:#98301f;
+  --rouge:#ff8078;               /* les trois lumières d'un pixel, assez claires pour un fond sombre */
+  --vert:#3fd873;
+  --bleu:#8fb2ff;
   /* Espacements : une seule échelle, pour que toutes les pages respirent pareil */
   --e1:8px;
   --e2:16px;
@@ -50,7 +53,7 @@
 /* ---------- Base ---------- */
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-bottom:var(--barre)} /* la barre ne cache pas l'élément atteint au clavier */
-body{margin:0;padding-bottom:var(--barre);background:var(--mur);color:var(--texte);font:400 var(--t-corps)/1.55 "Instrument Sans",system-ui,sans-serif}
+body{margin:0;padding-bottom:var(--barre);background:var(--mur);color:var(--texte);font:400 var(--t-corps)/1.55 "Instrument Sans",Cuneiforme,system-ui,sans-serif}
 @media(min-width:1000px){body{padding:0 0 0 var(--colonne)}}
 h1,h2,h3,p,dl,dd,ul{margin:0}
 h1,h2,h3{line-height:1.06;text-wrap:balance}
@@ -60,6 +63,8 @@ h3{font-size:var(--t-sous);font-weight:600}
 p{max-width:60ch;text-wrap:pretty}
 canvas{display:block;width:100%}
 [hidden]{display:none!important}
+/* Un nom comme UTF-8 ne se coupe pas en deux. */
+.entier{white-space:nowrap}
 /* Chiffres de largeur égale : les nombres ne « dansent » pas quand ils changent. */
 output,.chiffres{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -84,7 +89,9 @@ output,.chiffres{font-variant-numeric:tabular-nums}
      --commandes, en rem, multipliée par --echelle pour suivre la taille de texte choisie par le lecteur ;
      --ideale, la hauteur du visuel quand il occupe toute la largeur. */
 .noyau{margin:var(--e3) calc(-1*var(--marge)) var(--e2)} /* bord à bord : la largeur d'un téléphone est précieuse */
-.scene{height:clamp(180px,100svh - var(--barre) - var(--commandes)*var(--echelle),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size} /* le dessin se mesure à la scène : 100cqw de large, 100cqh de haut */
+.scene{height:clamp(180px,100svh - var(--barre) - var(--commandes)*var(--echelle),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size}
+/* « container-type:size » : un dessin se mesure à sa scène, 100cqw de large et 100cqh de haut. Pour la
+   remplir sans déborder, il prend la plus petite des deux mesures : width:min(100cqw,100cqh). */
 .noyau .cle{font-size:1.1rem}
 .noyau .codes{gap:0 8px;line-height:1.45}
 .noyau .codes dd{font-size:var(--t-petit);font-stretch:75%} /* étroit, pour que trois octets en binaire tiennent sur une ligne */
@@ -99,6 +106,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .plus-loin details:last-child{border-bottom:1px solid var(--texte)}
 .plus-loin summary{padding:14px 0;font-size:var(--t-sous);font-weight:600;line-height:1.3;cursor:pointer}
 .plus-loin details>div{display:grid;gap:var(--e2);padding-bottom:var(--e3)}
+.plus-loin .codes{justify-content:start}
 
 /* La porte vers l'atelier suivant laisse voir la couleur de son mur. */
 .porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte);text-decoration:none}
@@ -128,15 +136,26 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
    Si la place manque, leur texte passe à la ligne à l'intérieur du bouton. */
 .rang{display:flex;gap:8px}
 .rang .btn{flex:1 1 auto;padding-inline:10px;line-height:1.2}
-@media(min-width:1000px){.rang .btn{flex:0 1 auto;padding-inline:18px}}
+@media(min-width:1000px){.rang .btn{flex:0 1 auto;padding-inline:14px}}
+
+/* Un choix parmi quelques possibilités, collées pour qu'on lise un seul réglage. */
+.vues{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--texte)}
+.vues button{min-height:48px;padding:4px;border:0;background:none;font-weight:550;font-stretch:88%;line-height:1.2}
+.vues [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+/* Trop de boutons pour une rangée : au doigt, ils tiennent sur une ligne qui glisse. Le dernier
+   bouton visible est coupé, ce qui montre qu'il y en a d'autres. */
+.glissiere{display:flex;gap:var(--e1);margin-inline:calc(-1*var(--marge));padding:3px var(--marge);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.glissiere>*{flex:none}
+@media(min-width:1000px){.glissiere{flex-wrap:wrap;margin:0;padding:0;overflow:visible}}
 
 /* ---------- Curseurs ----------
    Le navigateur fournit le clavier, le tactile et l'annonce vocale d'un <input type="range"> :
    on ne change donc que son apparence. « touch-action:pan-y » laisse au doigt le défilement
-   vertical (voir aussi « pointercancel » dans commun.js). */
+   vertical (voir aussi « pointercancel » dans commun.js). Un atelier peut peindre la piste avec
+   --piste, pour montrer ce que chaque position donnerait. */
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:10px;border:1px solid var(--texte)}
-input[type=range]::-moz-range-track{height:8px;border:1px solid var(--texte)}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border:1px solid var(--texte);background:var(--piste,none)}
+input[type=range]::-moz-range-track{height:8px;border:1px solid var(--texte);background:var(--piste,none)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:36px;margin-top:-14px;border:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
 input[type=range]::-moz-range-thumb{width:18px;height:36px;border:0;border-radius:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
 .champ{display:grid;grid-template-columns:1fr auto;align-items:center}
@@ -147,7 +166,27 @@ input[type=range]::-moz-range-thumb{width:18px;height:36px;border:0;border-radiu
 
 input[type=range]:focus-visible{outline-offset:0}
 
+/* Deux réglages voisins se partagent la ligne. */
+.paire{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--e2)}
+
+/* ---------- Interrupteurs ----------
+   En bas pour 0, en haut pour 1. La position double la couleur : l'état reste lisible sans
+   distinguer les teintes. */
+.inter{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,1cqw,12px)}
+.inter button{display:grid;grid-template-rows:1fr;gap:4px;padding:0;border:0;background:none;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.inter button:has(span+.corps){grid-template-rows:auto 1fr}
+.inter .corps{position:relative;display:block;border:1px solid var(--texte);transition:background-color .15s}
+.inter .corps::after{content:"0";position:absolute;inset:auto 3px 3px;height:calc(50% - 4px);display:grid;place-items:center;background:var(--texte);color:var(--mur);font-weight:700;line-height:1;transition:transform .15s}
+.inter [aria-pressed=true] .corps{background:var(--allume,var(--safran))}
+.inter [aria-pressed=true] .corps::after{content:"1";transform:translateY(calc(-100% - 2px))}
+
 /* ---------- Éléments communs aux ateliers ---------- */
+.gros{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;font-weight:650;font-stretch:80%}
+.renvoi{color:inherit;font-weight:600;text-underline-offset:4px}
+.saisie{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--texte);border-radius:0;background:var(--blanc);color:var(--encre);font:600 1.1rem/1.4 "Instrument Sans",system-ui,sans-serif}
+.nom{display:block;margin-bottom:4px;font-weight:600}
+.fenetre{border:1px solid var(--texte);background:var(--blanc);color:var(--encre)}
+.fenetre>p:first-child{max-width:none;padding:6px 14px;background:var(--encre);color:var(--blanc);font-weight:600;font-size:var(--t-petit)}
 .cle{font-size:1.2rem;line-height:1.35;font-weight:600}
 .codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
 .codes dd{font-weight:650;font-stretch:82%}

@@ -10,6 +10,11 @@ const Commun = (() => {
   const REDUIT = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Nombres et couleurs ---------- */
+  const POLICE = '"Instrument Sans", system-ui, sans-serif'; // un canevas ne lit pas le CSS de la page
+  const POIDS = [128, 64, 32, 16, 8, 4, 2, 1];
+  const hasard = n => Math.floor(Math.random() * n);
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const milliers = n => n.toLocaleString('fr-FR');
   const borner = v => Math.min(255, Math.max(0, v));
   const bits = (n, taille = 8) => n.toString(2).padStart(taille, '0');
   const hexa = n => n.toString(16).toUpperCase().padStart(2, '0');
@@ -36,10 +41,37 @@ const Commun = (() => {
     e.append(...enfants);
     return e;
   }
-  /* Remplit une liste <dl class="codes"> : [[titre, valeur], ...]. */
+  /* Remplit une liste <dl class="codes"> : [[titre, valeur], ...]. Une valeur est un texte, ou une
+     liste de textes et d'éléments. */
   function remplirCodes(dl, lignes) {
     dl.replaceChildren(...lignes.flatMap(([titre, valeur]) =>
-      [creer('dt', { textContent: titre }), creer('dd', { textContent: valeur })]));
+      [creer('dt', { textContent: titre }), creer('dd', {}, ...[valeur].flat())]));
+  }
+  /* Une rangée de boutons dont un seul est actif. Renvoie la fonction qui l'active. */
+  function choix(hote, noms, surChoix) {
+    const boutons = noms.map((nom, i) => {
+      const b = creer('button', { type: 'button', textContent: nom });
+      b.addEventListener('click', () => surChoix(i));
+      return b;
+    });
+    hote.append(...boutons);
+    return i => boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  }
+  /* Crée un interrupteur par poids, huit par défaut. Quand on en bascule un, « surChange » reçoit
+     le nouveau nombre. La fonction renvoyée met les interrupteurs à jour. */
+  function creerInterrupteurs(hote, surChange, { poids = POIDS, etiquettes = true, nom = '' } = {}) {
+    let valeur = 0;
+    const boutons = poids.map(p => {
+      const b = creer('button', { type: 'button', innerHTML: `${etiquettes ? `<span>${p}</span>` : ''}<span class="corps"></span>` });
+      b.setAttribute('aria-label', `${nom}Interrupteur qui vaut ${p}`);
+      b.addEventListener('click', () => surChange(valeur ^ p)); // ^ bascule ce seul bit
+      return b;
+    });
+    hote.append(...boutons);
+    return n => {
+      valeur = n;
+      boutons.forEach((b, i) => b.setAttribute('aria-pressed', String((n & poids[i]) !== 0)));
+    };
   }
 
   /* Un bouton inactif reste atteignable au clavier : avec « disabled », le focus
@@ -205,5 +237,8 @@ const Commun = (() => {
     return arreter;
   }
 
-  return { $, borner, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration };
+  return {
+    $, REDUIT, POLICE, POIDS, hasard, pluriel, milliers, borner, bits, hexa, rgb, codeHexa, couleurEnLettres, encreSur, chiffrer,
+    creer, remplirCodes, choix, creerInterrupteurs, inactif, lieu, creerGrille, toile, carre, transition, demonstration,
+  };
 })();

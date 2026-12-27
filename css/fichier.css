@@ -1,0 +1,38 @@
+/* Atelier du fichier. */
+
+/* ---------- La lecture ----------
+   Le ruban d'octets et l'image qu'il dessine se partagent la scène. */
+#lecture{--commandes:11.25rem;--ideale:calc(100vw*2/3 + 170px)}
+.lecteur{--ruban:min(46cqh,38cqw);display:grid;grid-template-rows:var(--ruban) minmax(0,1fr);gap:var(--e1);justify-items:center;width:100cqw;height:100cqh}
+#f-flux{height:100%}
+.bmp{display:grid;grid-template-columns:repeat(24,1fr);width:min(100cqw,(100cqh - var(--ruban) - var(--e1))*24/16);aspect-ratio:24/16;cursor:pointer}
+.bmp i{box-shadow:inset 0 0 0 .5px #ffffff38}
+.bmp .ici{position:relative;z-index:1;outline:2px solid var(--blanc);box-shadow:0 0 0 4px var(--encre)}
+
+/* ---------- L'en-tête ---------- */
+#entete{--commandes:16.5rem;--ideale:60vw}
+/* Le plan du fichier. Les largeurs ne sont pas à l'échelle : les pixels prendraient toute la place. */
+.morceaux{display:grid;grid-template-columns:1fr 1.2fr 1.6fr;gap:4px;font-variant-numeric:tabular-nums}
+.morceaux div{padding:8px;border:1px solid var(--texte);font-stretch:85%;line-height:1.3}
+.morceaux b{display:block}
+.morceaux .ici{background:var(--texte);color:var(--mur)}
+.examen{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;width:calc(100cqw - 24px)}
+#q-image{width:min(46cqw,(100cqh - 24px)*24/16);aspect-ratio:24/16;background:var(--encre)}
+.champs .btn{padding-inline:12px;font-stretch:80%;font-variant-numeric:tabular-nums}
+.champs [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+.coche{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600;cursor:pointer}
+.coche input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--safran)}
+
+/* ---------- Dans vos logiciels ---------- */
+.telecharger{margin-top:var(--e3)}
+.telecharger .btn{text-decoration:none}
+code{display:inline-block;padding:1px 6px;border:1px solid currentColor;font:600 .95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+
+@media(min-width:1000px){
+  #lecture .scene{padding-inline:0} /* le ruban traverse toute la scène */
+  .examen{grid-template-columns:auto;justify-content:center;gap:var(--e3)}
+  #q-image{width:min(100cqw,(100cqh - 210px)*24/16)}
+  .examen .codes{font-size:1.3rem;line-height:1.5}
+  .examen .codes dd{font-size:1em}
+  .champs .btn{flex:var(--octets) 1 calc(var(--octets)*26px);padding-inline:4px} /* deux fois plus d'octets, deux fois plus large */
+}

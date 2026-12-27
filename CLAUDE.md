@@ -11,25 +11,34 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 - Si une donnée sensible est déjà poussée, préviens tout de suite sans la recopier. Un secret doit être révoqué, car réécrire l'historique ne suffit pas.
 - Le site ne collecte rien : pas de compte, de mesure d'audience ni de requête réseau.
 
+## Principes directeurs du design
+
+Validés par le mainteneur sur l'atelier de l'image, ils valent pour toutes les pages.
+
+1. **Le téléphone d'abord, au pouce.** Une zone interactive ne capture jamais le défilement vertical, et un doigt qui passe sur un curseur ne le dérègle pas.
+2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'une partie. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
+3. **L'ensemble et son détail** se voient en même temps, au besoin côte à côte.
+4. **Rien ne saute.** La place du texte le plus long est réservée : le visuel garde sa taille quand le texte change.
+5. **Pas de défilement inutile.** Des boutons voisins partagent une seule ligne (`.rang`). S'ils sont trop nombreux, la ligne glisse (`.glissiere`).
+6. **Si un noyau ne tient pas,** raccourcis le texte, redispose ou sors un élément. Ne réduis pas les caractères du texte.
+7. **Le grand écran enrichit.** À partir de 1000 px, l'atelier devient une scène fixe qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
+8. **La même trame partout.** `entree` (titre et introduction), des `partie`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
+9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque atelier a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-atelier`.
+
 ## Choix techniques
 
-- Une page HTML par atelier, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance. La migration est en cours : `image.html` suit la nouvelle structure, les autres ateliers sont encore dans `index.html`.
+- Une page HTML par atelier, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
 - Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
 - Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`).
-- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js` et `js/sommaire.js`. Un atelier n'a en propre que `css/<atelier>.css` et `js/<atelier>.js`. Pas de duplication ni de code mort.
+- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`). Pas de duplication ni de code mort.
 - Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
-- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et toute nouvelle partie.
-- Conçois d'abord pour le téléphone, au pouce : une zone interactive ne capture jamais le défilement vertical. À partir de 1000 px, l'atelier devient une scène qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
-- **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'une partie. Il tient en entier dans la hauteur visible, sans remonter ni redescendre, dès 360 × 560 px sur téléphone (hauteur restante une fois les barres du navigateur déduites) et 1280 × 650 px sur PC. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`). Si le noyau ne tient pas, raccourcis le texte ou sors-en un élément ; ne rapetisse pas les caractères.
-- Chaque partie réserve la hauteur de ses commandes avec `--commandes`, calculée sur le texte le plus long : le visuel ne change pas de taille quand le texte change. Mesure tous les états, pas seulement le premier.
-- Des boutons voisins partagent une seule ligne (`.rang`) : chaque rangée gagnée est du défilement en moins.
-- Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Teste aussi avec un texte agrandi de 30 %.
-- La police (`css/police.css`, et le début d'`index.html`) occupe une seule ligne très longue : cherche avec `grep -n` et lis par plages, sans charger cette ligne.
+- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et toute nouvelle partie. Ajoute aussi l'atelier au parcours d'`index.html`, et mets à jour la `porte` de l'atelier précédent.
+- Chaque partie donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
+- Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Les caractères qui font partie d'un dessin sont divisés par `--echelle`, ceux du texte suivent le choix du lecteur.
+- Un dessin se mesure à sa scène, en `cqw` et `cqh`, et non à l'écran.
+- La police (`css/police.css`) occupe des lignes très longues : cherche avec `grep -n` et lis par plages, sans charger ces lignes.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
-- Chaque atelier a son propre mur de couleur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-atelier`.
-- Chaque atelier suit la même trame, avec les mêmes classes : `entree` (titre et introduction), des `partie`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers le suivant).
-- Le style est adulte et net, entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce.
 - Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
 - Chaque atelier a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
@@ -48,9 +57,18 @@ Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d
 
 Utilise ceux qui correspondent au travail, s'ils sont disponibles : `frontend-design` pour un nouvel écran, `ux-copy` pour les textes, `accessibility-review` pour toute interaction nouvelle ou modifiée, `code-review` avant de livrer du code. Une petite correction n'a pas besoin de tous.
 
-## Avant de livrer
+## Contrôles avant de livrer
 
-- Essaie la page dans un vrai navigateur à 360 px et 1280 px de large : aucune erreur en console, aucun débordement horizontal, aucune requête réseau.
-- Vérifie les calculs aux limites (0 et 255), l'usage au clavier et l'annulation.
+Dans un vrai navigateur, sur chaque page modifiée :
+
+- **Noyaux** : mesure chacun dans tous ses états, pas seulement le premier. Il tient dans la hauteur visible, et le visuel ne change pas de taille. Formats : 360 × 560, 375 × 553, 436 × 848 avec un texte agrandi de 28 %, 1280 × 650 et 1536 × 730 px. Sur téléphone, retire les 56 px de la barre du sommaire.
+- **Débordements** : aucun défilement horizontal, de 320 à 2560 px de large. Aucun texte coupé, aucun élément qui en recouvre un autre. Vérifie aussi un écran agrandi à 125 % (`deviceScaleFactor` 1,25).
+- **Doigt** : un défilement qui commence sur une scène, un curseur ou une rangée de boutons fait bouger la page et laisse l'état intact.
+- **Calculs** : les limites (0 et 255), l'annulation, l'interruption des animations.
+- **Clavier et lecteur d'écran** : tout s'atteint et s'actionne au clavier, le focus se voit, un outil comme axe ne signale rien.
+- **Hors ligne** : aucune erreur en console, aucune requête réseau, tous les liens et toutes les ancres du sommaire existent.
+
+Puis :
+
 - Passe par une branche et une PR. Fusionner dans `main` met le site en ligne : c'est le mainteneur qui le décide.
 - Dis ce que tu as vérifié et ce que tu n'as pas pu vérifier.

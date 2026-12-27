@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux états suffisent pour compter · Interaktiv Numerik</title>
+<meta name="description" content="Du phare au disque dur, découvrez comment deux états, 0 et 1, suffisent pour écrire et calculer tous les nombres.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/police.css">
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/sommaire.css">
+<link rel="stylesheet" href="css/nombres.css">
+<!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
+<script src="js/commun.js" defer></script>
+<script src="js/sommaire.js" defer></script>
+<script src="js/nombres.js" defer></script>
+</head>
+<body data-atelier="nombres">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<main id="contenu">
+<header class="entree">
+  <h1>Deux états suffisent pour compter</h1>
+  <p>Une machine ne connaît ni les lettres ni les images. Elle sait seulement distinguer deux états. En les enchaînant très vite, elle peut pourtant tout noter.</p>
+</header>
+
+<section class="partie" id="phare" aria-labelledby="t-phare">
+  <div class="texte">
+    <h2 id="t-phare">Le phare et le morse</h2>
+    <p>La nuit, un phare ne sait que s’allumer ou s’éteindre. C’est assez pour envoyer un message, à condition de partager un code.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene"><canvas id="s-phare" role="img" aria-label="Un phare émet SOS en morse, par éclats courts et longs."></canvas></div>
+    <div class="commandes">
+      <p class="cle">En morse, trois éclats courts font un S, trois éclats longs font un O.</p>
+      <p>Le morse n’est pas encore le langage des machines&nbsp;: il joue sur la <strong>durée</strong> des éclats et des silences. Les machines simplifient&nbsp;: elles avancent à un rythme régulier, et à chaque battement il n’y a que deux réponses possibles, 0 ou 1.</p>
+    </div>
+  </div>
+</section>
+
+<section class="partie" id="supports" aria-labelledby="t-supports">
+  <div class="texte">
+    <h2 id="t-supports">Le même 0 et le même 1, partout</h2>
+    <p>Peu importe la matière, il suffit de deux états faciles à distinguer.</p>
+  </div>
+  <!-- Trois noyaux dans une seule scène : chaque signal garde son explication à côté de lui. -->
+  <div class="scene signaux">
+    <figure><canvas id="s-cuivre" role="img" aria-label="Un courant électrique passe ou s’arrête dans un fil de cuivre et transmet 01010011."></canvas><figcaption><h3>Un fil de cuivre</h3><p>Le courant passe, on note 1. Il s’arrête, on note 0.</p></figcaption></figure>
+    <figure><canvas id="s-fibre" role="img" aria-label="Un laser envoie des éclats dans une fibre de verre et transmet 01010011."></canvas><figcaption><h3>Une fibre optique</h3><p>Un laser clignote dans un fil de verre, des milliards de fois par seconde. La lumière rebondit jusqu’à l’autre bout. Éclat, on note 1. Noir, on note 0.</p></figcaption></figure>
+    <figure><canvas id="s-disque" role="img" aria-label="Sous une tête de lecture défilent des grains magnétiques, orientés vers le nord ou vers le sud, qui gardent 01010011."></canvas><figcaption><h3>Un disque dur</h3><p>Des grains magnétiques pointent vers le nord, on note 1, ou vers le sud, on note 0. Ils restent en place même sans courant.</p></figcaption></figure>
+  </div>
+  <div class="suites"><p class="cle">Un signal à deux états, 0 ou 1, s’appelle un bit.</p></div>
+</section>
+
+<section class="partie" id="paquets" aria-labelledby="t-paquets">
+  <div class="texte">
+    <h2 id="t-paquets">Pourquoi des paquets de huit&nbsp;?</h2>
+    <p>Un bit seul ne dit que oui ou non. Pour en dire plus, on en groupe plusieurs. Chaque bit ajouté double le nombre de messages possibles.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene"><div class="messages" id="o-messages" role="group"></div></div>
+    <div class="commandes">
+      <div class="champ"><label for="o-bits">Bits dans le paquet <output id="o-bits-v" for="o-bits"></output></label><input type="range" id="o-bits" min="1" max="8" value="3"></div>
+      <p class="cle chiffres" id="o-total"></p>
+      <p id="o-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Les premières machines groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
+    <p class="cle">Ce paquet de huit bits s’appelle un octet, ou <span lang="en">byte</span> en anglais. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
+    <p class="gros">1 byte = 1 octet = 8 bits</p>
+  </div>
+</section>
+
+<section class="partie" id="octet" aria-labelledby="t-octet">
+  <div class="texte">
+    <h2 id="t-octet">Un octet = un nombre de 0 à 255</h2>
+    <p>Chaque bit est un interrupteur qui a une valeur, toujours le double de celle de son voisin de droite. Le nombre est la somme des interrupteurs allumés.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="tableau">
+        <output id="n-total" for="n-inter"></output>
+        <div class="inter" id="n-inter" role="group" aria-label="Huit interrupteurs"></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <p class="cle chiffres" id="n-somme"></p>
+      <dl class="codes" id="n-codes"></dl>
+      <div class="rang">
+        <button type="button" class="btn" id="n-moins">Retirer 1</button>
+        <button type="button" class="btn" id="n-plus">Ajouter 1</button>
+        <button type="button" class="btn" id="n-hasard">Au hasard</button>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Le décimal est notre écriture habituelle, avec dix signes, de 0 à 9. Le binaire est celle des machines, avec deux signes seulement&nbsp;: l’état des huit interrupteurs. Le nombre, lui, est le même.</p>
+  </div>
+</section>
+
+<section class="partie" id="operations" aria-labelledby="t-operations">
+  <div class="texte">
+    <h2 id="t-operations">Additionner et soustraire</h2>
+    <p>La machine pose ses opérations comme à l’école, de droite à gauche, avec des retenues. Il n’y a que deux chiffres, donc très peu de cas à connaître.</p>
+    <div class="vues" id="pose-op" role="group" aria-label="Opération"></div>
+  </div>
+  <div class="noyau">
+    <div class="scene"><table class="pose" id="pose"></table></div>
+    <div class="commandes">
+      <div class="paire">
+        <div class="champ"><label for="add-a">Premier <output id="add-a-v" for="add-a"></output></label><input type="range" id="add-a" min="0" max="255" value="45"></div>
+        <div class="champ"><label for="add-b">Second <output id="add-b-v" for="add-b"></output></label><input type="range" id="add-b" min="0" max="255" value="27"></div>
+      </div>
+      <div class="rang">
+        <button type="button" class="btn" id="pose-suivant">Colonne suivante</button>
+        <button type="button" class="btn" id="pose-tout">Tout calculer</button>
+        <button type="button" class="btn" id="pose-zero">Effacer</button>
+      </div>
+      <p id="pose-texte" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="partie" id="seize" aria-labelledby="t-seize">
+  <div class="texte">
+    <h2 id="t-seize">L’hexadécimal&nbsp;: compter par seize</h2>
+    <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. Rien n’oblige à choisir dix. L’hexadécimal range les mêmes objets par paquets de seize.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="paquets">
+        <div><h3>Par dix</h3><p class="deuxsignes" id="x-dix-s" aria-hidden="true"></p><canvas id="x-dix" role="img" aria-label="Les carrés rangés par rangées de dix"></canvas></div>
+        <div><h3>Par seize</h3><p class="deuxsignes" id="x-seize-s" aria-hidden="true"></p><canvas id="x-seize" role="img" aria-label="Les mêmes carrés rangés par rangées de seize"></canvas></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><label for="x-n">Nombre de carrés <output id="x-n-v" for="x-n"></output></label><input type="range" id="x-n" min="0" max="255" value="43"></div>
+      <div aria-live="polite">
+        <p id="x-dix-t"></p>
+        <p id="x-seize-t"></p>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
+    <h3>Pourquoi des lettres&nbsp;?</h3>
+    <p>Avec des paquets de seize, il peut rester jusqu’à quinze carrés. Or nos chiffres s’arrêtent à 9. On emprunte donc six lettres, de A à F.</p>
+    <div class="signes" id="x-signes" role="img" aria-label="Les seize signes et leur valeur&nbsp;: 0 à 9, puis A pour 10, B pour 11, C pour 12, D pour 13, E pour 14 et F pour 15"></div>
+  </div>
+</section>
+
+<section class="partie" id="moities" aria-labelledby="t-moities">
+  <div class="texte">
+    <h2 id="t-moities">Un octet, deux signes</h2>
+    <p>Pourquoi seize&nbsp;? Parce que quatre bits donnent exactement seize possibilités. Un octet se coupe donc en deux moitiés, et chaque moitié s’écrit avec un seul signe.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene"><div class="coupe" id="h-coupe"></div></div>
+    <div class="commandes">
+      <p class="cle chiffres" id="h-texte" aria-live="polite"></p>
+      <p>Deux signes au lieu de huit&nbsp;: c’est plus court, et l’on se trompe moins. Pour montrer qu’un nombre est en hexadécimal, on ajoute souvent un repère devant&nbsp;: <span class="chiffres" id="h-reperes"></span>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
+  <h2 id="t-logiciels">Dans vos logiciels&nbsp;: la Calculatrice</h2>
+  <div class="calculatrice">
+    <div class="fenetre"><p>Programmeur</p><div class="cases" id="n-calculatrice"></div><p id="n-saisie" aria-live="polite"></p></div>
+    <dl>
+      <div><dt>Windows</dt><dd>Ouvrez la Calculatrice, puis le menu ☰, et choisissez Programmeur. HEX, DEC, OCT et BIN affichent le même nombre. OCT est une écriture à huit signes, devenue rare.</dd></div>
+      <div><dt>macOS</dt><dd>Ouvrez Calculatrice, cliquez sur la touche de choix du mode, puis sur Programmeur. Vous pouvez passer du décimal au binaire ou à l’hexadécimal.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
+  <h2 id="t-retenir">À retenir</h2>
+  <p>Deux états, 0 et 1, suffisent. Groupés par huit, ils forment un octet&nbsp;: un nombre de 0 à 255. Décimal, binaire et hexadécimal ne sont que trois façons de l’écrire.</p>
+  <p>Un nombre ne dit pas ce qu’il représente. C’est à nous d’en convenir&nbsp;: 65 peut être un prix, une nuance de bleu ou une lettre.</p>
+</section>
+
+<section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
+  <h2 id="t-plus-loin">Pour aller plus loin</h2>
+  <div>
+    <details>
+      <summary>Bit ou <span lang="en">byte</span>&nbsp;? Le piège des débits internet</summary>
+      <div>
+        <p>Une taille de fichier se compte en octets, mais un débit internet se compte en bits. Il faut donc diviser par huit. Une fibre annoncée à 1 Gbit/s, soit 1&nbsp;000 Mbit/s, transporte au mieux 125 Mo par seconde. Un film de 5 Go demande alors 40 secondes, et non 5.</p>
+        <dl class="codes">
+          <dt>Mb ou Mbit</dt><dd>mégabit, un million de bits</dd>
+          <dt>MB</dt><dd><span lang="en">megabyte</span>, un million d’octets</dd>
+          <dt>Mo</dt><dd>mégaoctet, la même chose que MB, en français</dd>
+        </dl>
+        <p>Tout se joue sur une majuscule&nbsp;: petit b pour bit, grand B pour <span lang="en">byte</span>.</p>
+        <p>Le mot <em lang="en">byte</em> vient d’IBM, en 1956. L’ingénieur Werner Buchholz est parti de <em lang="en">bite</em>, une bouchée, et a changé une lettre pour qu’on ne le confonde pas avec <em lang="en">bit</em>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Multiplier, c’est décaler et additionner</summary>
+      <div>
+        <p>En binaire, la table de multiplication tient en deux lignes&nbsp;: fois 0 donne 0, fois 1 recopie le nombre. On recopie donc le premier nombre sous chaque 1 du second, en décalant, puis on additionne.</p>
+        <div class="paire">
+          <div class="champ"><label for="mul-a">Premier <output id="mul-a-v" for="mul-a"></output></label><input type="range" id="mul-a" min="0" max="15" value="13"></div>
+          <div class="champ"><label for="mul-b">Second <output id="mul-b-v" for="mul-b"></output></label><input type="range" id="mul-b" min="0" max="15" value="11"></div>
+        </div>
+        <table class="pose" id="mul"></table>
+        <p>Pour multiplier par 2, il suffit de tout décaler d’une case vers la gauche, comme on ajoute un zéro pour multiplier par 10 en décimal.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Diviser, c’est soustraire quand c’est possible</summary>
+      <div>
+        <p>On avance bit par bit, de gauche à droite. À chaque étape, on se demande si le diviseur tient dans ce qui reste. Si oui, on écrit 1 et on le soustrait. Sinon, on écrit 0.</p>
+        <div class="paire">
+          <div class="champ"><label for="div-a">Nombre <output id="div-a-v" for="div-a"></output></label><input type="range" id="div-a" min="1" max="255" value="45"></div>
+          <div class="champ"><label for="div-b">Diviseur <output id="div-b-v" for="div-b"></output></label><input type="range" id="div-b" min="1" max="15" value="6"></div>
+        </div>
+        <table class="pose etapes-div" id="div"></table>
+        <p class="cle chiffres" id="div-texte"></p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Atelier suivant">
+  <a class="porte" data-atelier="lettres" href="lettres.html"><span>Continuer avec les lettres</span><strong>Une lettre, c’est un numéro</strong></a>
+</nav>
+</body>
+</html>

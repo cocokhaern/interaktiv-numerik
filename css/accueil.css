@@ -1,0 +1,30 @@
+/* Accueil. */
+#accueil{--commandes:13.25rem;--ideale:100vw;padding-top:var(--e3);border-top:0}
+#vue{width:min(100cqw,100cqh);aspect-ratio:1;cursor:crosshair}
+.etapes{display:grid;grid-template-columns:repeat(4,1fr)}
+.etapes button{min-height:44px;padding:0;border:0;background:none;font-weight:500}
+.etapes button:first-child{text-align:left}
+.etapes button:last-child{text-align:right}
+.etapes [aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+
+/* ---------- Les ateliers ----------
+   Une enfilade de portes, chacune peinte comme le mur de sa salle. */
+.parcours{padding-top:var(--e5)}
+.parcours h2{padding:0 var(--marge) var(--e3)}
+.parcours ol{margin:0;padding:0;list-style:none}
+.parcours .porte{grid-template-columns:2.4rem minmax(0,1fr);padding-block:var(--e3)}
+.parcours b{font-size:var(--t-partie);line-height:1.06;font-weight:650;font-variant-numeric:tabular-nums}
+.parcours span{grid-column:2}
+
+.reste{display:grid;gap:var(--e3);padding:var(--e5) var(--marge)}
+.reste dl{display:grid;gap:var(--e3)}
+.reste dl>div{display:grid;gap:6px;align-content:start;padding-top:12px;border-top:1px solid var(--texte)}
+.reste dt{font-size:var(--t-sous);font-weight:650}
+
+@media(min-width:1000px){
+  #accueil{padding-top:0}
+  #accueil h1{font-size:clamp(2.4rem,3.6vw,3.6rem)} /* le titre partage l'écran avec l'image */
+  .parcours .porte{grid-template-columns:5rem minmax(0,1.4fr) minmax(0,1fr);align-items:baseline;padding-block:var(--e4)}
+  .parcours span{grid-column:auto}
+  .reste dl{grid-template-columns:repeat(3,1fr);gap:var(--e4)}
+}

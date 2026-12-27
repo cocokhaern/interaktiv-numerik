@@ -1,0 +1,91 @@
+/* Atelier des nombres. */
+#s-phare,.signaux canvas{background:var(--encre)}
+
+/* ---------- Le phare ---------- */
+#phare{--commandes:14.75rem;--ideale:230px}
+#s-phare{width:100cqw;height:100cqh}
+
+/* ---------- Cuivre, fibre et disque ----------
+   Sur téléphone, chaque signal est un bloc qui tient à l'écran avec son texte. Sur grand écran,
+   les trois se partagent la hauteur, et l'on voit que c'est le même message. */
+.signaux{height:auto;container-type:normal;justify-items:stretch;margin:var(--e3) calc(-1*var(--marge)) 0;background:none}
+.signaux figure{margin:0}
+.signaux canvas{height:230px}
+.signaux figcaption{display:grid;gap:4px;padding:12px var(--marge) var(--e3)}
+
+/* ---------- Des paquets de huit ----------
+   Chaque bit ajouté coupe toutes les cases en deux : la surface ne change pas, le nombre de messages
+   double. nombres.js donne le nombre de colonnes, de rangées et de bits ; la taille des caractères
+   s'en déduit, car ils font partie du dessin (d'où la division par --echelle). */
+#paquets{--commandes:15.25rem;--ideale:90vw}
+.messages{display:grid;grid-template-columns:repeat(var(--colonnes),1fr);grid-template-rows:repeat(var(--rangees),1fr);width:100cqw;height:100cqh;--l:calc(100cqw/var(--colonnes));--h:calc(100cqh/var(--rangees))}
+.messages div{display:grid;place-content:center;overflow:hidden;box-shadow:inset 0 0 0 .5px var(--encre);background:var(--blanc);text-align:center;font-stretch:80%;line-height:1.15;font-variant-numeric:tabular-nums;font-size:calc(min(var(--l)/var(--lettres)/.58,var(--h)/2.7,2rem)/var(--echelle))}
+.messages b{font-weight:500;font-size:calc(min(var(--l)/var(--bits)/.6,var(--h)/2.9,1.6rem)/var(--echelle))}
+.messages .libre{background:none;color:#5b5560}
+@media(max-width:999px){.messages.serres b{display:none}.messages.serres div{font-size:calc(min(var(--l)/1.2,var(--h)/1.2)/var(--echelle))}} /* des codes de sept ou huit bits seraient illisibles */
+
+/* ---------- L'octet ---------- */
+#octet{--commandes:10rem;--ideale:80vw}
+.tableau{display:grid;grid-template-rows:auto minmax(0,1fr);gap:4cqh;width:min(100cqw - 2*var(--marge),900px);height:min(100cqh - 24px,620px);text-align:center}
+.tableau output{font-size:calc(min(34cqh,38cqw)/var(--echelle));line-height:.9;font-weight:650;font-stretch:80%;letter-spacing:-.03em}
+
+/* ---------- Opérations posées ---------- */
+#operations{--commandes:15.75rem;--ideale:240px}
+.pose{border-collapse:collapse;table-layout:fixed;width:100%;font-stretch:85%;text-align:center;font-variant-numeric:tabular-nums}
+.pose th,.pose td{padding:.2em 0;font-weight:600;line-height:1.3}
+.pose th[scope=row]{width:22%;text-align:left}
+.pose .somme{border-top:3px solid var(--texte)}
+.pose .ici{background:var(--safran)}
+.pose .zero{opacity:.7}
+.scene .pose{width:min(100cqw - 2*var(--marge),860px);font-size:calc(min(100cqh/9.2,5cqw,3rem)/var(--echelle))}
+.scene .pose :is(thead,.ret) :is(th,td),.scene .pose th[scope=row]{font-size:calc(min(100cqh/11,3.7cqw,1.6rem)/var(--echelle))}
+.etapes-div{table-layout:auto}
+.etapes-div th,.etapes-div td{padding:6px 4px}
+
+/* ---------- L'hexadécimal ----------
+   En foncé les paquets pleins, en safran ce qui dépasse. Les deux signes reprennent ces couleurs. */
+#seize{--commandes:13.25rem;--ideale:340px}
+.paquets{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:var(--e3);width:min(100cqw - 2*var(--marge),960px);height:calc(100cqh - 24px)}
+.paquets>div{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:var(--e1)}
+.paquets h3{font-stretch:88%;font-size:clamp(1rem,2.4cqw,var(--t-sous));white-space:nowrap}
+.paquets canvas{grid-column:1/-1;height:100%}
+.deuxsignes{display:flex;gap:4px;font-size:calc(min(12cqh,4.4rem)/var(--echelle));line-height:1;font-weight:650;font-stretch:80%;font-variant-numeric:tabular-nums}
+.deuxsignes span{min-width:1.1em;padding:.1em .12em;text-align:center}
+.plein{background:var(--encre);color:var(--blanc)}
+.reste{background:var(--safran);color:var(--encre)}
+.signes{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;padding:1px;text-align:center;font-variant-numeric:tabular-nums}
+.signes div{padding:6px 0;box-shadow:0 0 0 1px var(--texte);line-height:1.2;font-stretch:80%}
+.signes b{display:block;font-size:1.4rem}
+.signes .ici{background:var(--scene)}
+
+/* ---------- Deux moitiés ---------- */
+#moities{--commandes:13rem;--ideale:78vw}
+.coupe{display:grid;grid-template-columns:1fr 1fr;width:min(100cqw,1000px);height:min(100cqh,640px);text-align:center;font-variant-numeric:tabular-nums}
+.coupe>div{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:2cqh;padding:12px clamp(10px,2cqw,28px)}
+.coupe p{font-size:calc(min(9cqh,2.4rem)/var(--echelle));font-weight:600;line-height:1.1}
+.coupe b{font-size:calc(min(34cqh,30cqw)/var(--echelle));line-height:.95;font-stretch:80%}
+.coupe .plein{--texte:var(--blanc);--mur:var(--encre)} /* les interrupteurs suivent les couleurs de leur moitié */
+.coupe .plein .inter{--allume:#6d6475}
+.coupe .reste .inter{--allume:var(--blanc)}
+.coupe .plein :focus-visible{outline-color:var(--blanc)}
+
+/* ---------- La Calculatrice ---------- */
+.calculatrice{display:grid;gap:var(--e3);margin-top:var(--e3)}
+.calculatrice dl{margin:0}
+.cases{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px;padding:14px}
+.cases label{font-weight:600}
+.cases input{width:100%;height:44px;padding:0 10px;border:1px solid var(--encre);border-radius:0;background:var(--blanc);color:var(--encre);font:600 1.35rem/1 "Instrument Sans",sans-serif;font-stretch:85%;font-variant-numeric:tabular-nums}
+.cases [aria-invalid=true]{border:3px solid #b3261e;padding:0 8px}
+#n-saisie{min-height:4.7em;padding:0 14px 12px}
+
+@media(min-width:1000px){
+  .signaux{grid-area:1/2/-1/-1;height:100svh;margin:0;padding:0;background:var(--encre);color:var(--blanc);grid-template-rows:repeat(3,minmax(0,1fr));place-content:stretch}
+  .signaux figure{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--e3);align-items:center}
+  .signaux figure+figure{border-top:1px solid #ffffff59}
+  .signaux canvas{height:100%}
+  .signaux figcaption{padding:var(--e2) var(--e3) var(--e2) 0}
+  .signaux p{line-height:1.4}
+  #phare .scene{padding:0} /* la nuit remplit toute la scène */
+  .calculatrice{grid-template-columns:5fr 7fr;gap:var(--e4)}
+  .calculatrice dl{grid-template-columns:1fr;gap:var(--e3);align-content:start}
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une couleur, c’est trois nombres · Interaktiv Numerik</title>
+<meta name="description" content="Approchez-vous d’un écran, dosez ses trois lumières avec des octets, et comprenez la profondeur de couleur et le HDR.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/police.css">
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/sommaire.css">
+<link rel="stylesheet" href="css/couleur.css">
+<!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
+<script src="js/commun.js" defer></script>
+<script src="js/sommaire.js" defer></script>
+<script src="js/images.js" defer></script>
+<script src="js/couleur.js" defer></script>
+</head>
+<body data-atelier="couleur">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<main id="contenu">
+<header class="entree">
+  <h1>Une couleur, c’est trois nombres</h1>
+  <p>Un écran est couvert de points minuscules, les pixels. Chacun mélange trois lumières&nbsp;: une rouge, une verte, une bleue. À cette distance, votre œil n’en voit plus qu’une.</p>
+</header>
+
+<section class="partie" id="loupe" aria-labelledby="t-loupe">
+  <div class="texte">
+    <h2 id="t-loupe">Un écran vu à la loupe</h2>
+    <p>De tout près, un pixel n’a pas de couleur à lui. Ce sont trois petites lampes côte à côte, plus ou moins fortes. En s’éloignant, l’œil ne les sépare plus&nbsp;: il les mélange.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene"><canvas class="carre" id="m-loupe" role="img" aria-label="Un écran vu de très près&nbsp;: chaque pixel est fait de trois bandes, rouge, verte et bleue"></canvas></div>
+    <div class="commandes">
+      <div class="champ"><label for="m-recul">Distance de l’écran</label><button type="button" class="btn" id="m-animer"></button><input type="range" id="m-recul" min="0" max="100" value="0"></div>
+      <p class="cle" id="m-texte" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="partie" id="lumieres" aria-labelledby="t-lumieres">
+  <div class="texte">
+    <h2 id="t-lumieres">Additionner des lumières</h2>
+    <p>Avec de la peinture, plus on mélange, plus c’est sombre. Avec de la lumière, c’est l’inverse&nbsp;: plus on en ajoute, plus c’est clair. Cela s’appelle la synthèse additive.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene"><canvas id="m-scene" role="img" aria-label="Trois faisceaux superposés. Rouge et vert donnent du jaune, rouge et bleu du magenta, vert et bleu du cyan, les trois ensemble du blanc."></canvas></div>
+    <div class="commandes"><dl class="codes melanges" id="m-codes"></dl></div>
+  </div>
+</section>
+
+<section class="partie" id="doser" aria-labelledby="t-doser">
+  <div class="texte">
+    <h2 id="t-doser">Doser chaque lumière avec un octet</h2>
+    <p>Chaque lumière reçoit un nombre de 0 (éteinte) à 255 (au maximum). Le code d’une couleur, comme #FF8C28, met simplement ces trois octets bout à bout, en hexadécimal&nbsp;: rouge, vert, bleu.</p>
+    <div><label class="nom" for="p-hex">Un code hexadécimal</label><input class="saisie" id="p-hex" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="p-hex-t"><p id="p-hex-t" aria-live="polite"></p></div>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="ecran">
+        <div id="p-couleur"><dl class="codes" id="p-codes"></dl></div>
+        <div class="lampes" id="p-lampes" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="commandes canaux" id="p-canaux"></div>
+  </div>
+</section>
+
+<section class="partie" id="profondeur" aria-labelledby="t-profondeur">
+  <div class="texte">
+    <h2 id="t-profondeur">La profondeur de couleur</h2>
+    <p>Combien de nuances une lumière peut-elle prendre&nbsp;? Cela dépend du nombre de bits qu’on lui donne. C’est la profondeur. Trop faible, elle fait apparaître des marches dans les dégradés.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="nuances">
+        <canvas id="h-photo" role="img" aria-label="Un coucher de soleil sur un lac, dessiné avec cette profondeur"></canvas>
+        <canvas id="h-degrade" role="img" aria-label="Quatre dégradés, rouge, vert, bleu et gris, découpés en marches égales"></canvas>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><label for="h-bits">Bits par lumière <output id="h-bits-v" for="h-bits"></output></label><input type="range" id="h-bits" min="0" max="7" value="2"></div>
+      <p class="cle chiffres" id="h-total"></p>
+      <p id="h-texte" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="partie" id="hdr" aria-labelledby="t-hdr">
+  <div class="texte">
+    <h2 id="t-hdr">Le HDR&nbsp;: des nombres pour la lumière forte</h2>
+    <p>Dans une image ordinaire, 255 veut dire «&nbsp;aussi blanc que possible&nbsp;». Une feuille de papier et le soleil portent alors le même numéro. Le HDR, pour <em lang="en">High Dynamic Range</em> ou grande étendue de lumière, leur donne des numéros différents.</p>
+    <p>Pour cela, chaque numéro correspond à une luminosité précise, mesurée en nits. Un nit est la lumière d’une bougie répartie sur un mètre carré.</p>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="echelles">
+        <div><h3>Image ordinaire, 8 bits</h3><div class="echelle" aria-hidden="true"><i id="l-sdr"></i></div><dl class="codes" id="l-sdr-c"></dl></div>
+        <div><h3>Image HDR10, 10 bits</h3><div class="echelle" aria-hidden="true"><i id="l-hdr"></i></div><dl class="codes" id="l-hdr-c"></dl></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><label for="l-nits" id="l-nom"></label><output id="l-nits-v" for="l-nits"></output><input type="range" id="l-nits" min="0" max="100" value="80" aria-label="Luminosité"></div>
+      <p id="l-texte" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="partie" id="defi" aria-labelledby="t-defi">
+  <div class="texte">
+    <h2 id="t-defi">À vous de jouer&nbsp;: retrouvez cette couleur</h2>
+  </div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="duel"><p id="d-cible">Couleur à trouver</p><p id="d-moi">Votre pixel</p></div>
+    </div>
+    <div class="commandes">
+      <div class="jauge" aria-hidden="true"><i id="d-jauge"></i></div>
+      <p id="d-texte" class="cle chiffres" aria-live="polite"></p>
+      <div id="d-curseurs"></div>
+      <dl class="codes" id="d-codes"></dl>
+    </div>
+  </div>
+  <div class="suites">
+    <div class="rang">
+      <button type="button" class="btn" id="d-reponse">Voir la réponse</button>
+      <button type="button" class="btn" id="d-autre">Changer de couleur</button>
+    </div>
+  </div>
+</section>
+
+<section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
+  <h2 id="t-logiciels">Dans vos logiciels&nbsp;: le sélecteur de couleurs</h2>
+  <dl>
+    <div><dt>Windows</dt><dd>Dans Paint, cliquez sur Modifier les couleurs. Vous y retrouvez les trois nombres, rouge, vert et bleu, et le code hexadécimal.</dd></div>
+    <div><dt>macOS</dt><dd>Ouvrez Colorimètre numérique et survolez n’importe quel point de l’écran&nbsp;: ses trois nombres s’affichent. Le menu Présentation, puis Afficher les valeurs, permet de changer leur écriture.</dd></div>
+  </dl>
+</section>
+
+<section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
+  <h2 id="t-retenir">À retenir</h2>
+  <p>Une couleur, c’est trois lumières, donc trois nombres. Avec un octet pour chacune, on obtient plus de seize millions de couleurs.</p>
+  <p>Plus on donne de bits à chaque lumière, plus les nuances sont fines. Il ne reste qu’à ranger ces pixels côte à côte pour former une image.</p>
+</section>
+
+<section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
+  <h2 id="t-plus-loin">Pour aller plus loin</h2>
+  <div>
+    <details>
+      <summary>Un pixel HDR en entier</summary>
+      <div>
+        <p>Voici l’orange d’un soleil couchant. Chaque lumière a besoin de dix bits, donc un octet ne suffit plus.</p>
+        <table class="compare" id="l-pixel"></table>
+        <p>3 × 10 = 30 bits par pixel, au lieu de 24. On les range souvent dans quatre octets, avec deux bits de reste. Il y a 1&nbsp;024 numéros par lumière, soit plus d’un milliard de couleurs. Avec seulement 256 numéros pour une étendue aussi grande, on verrait des marches dans le ciel.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Pourquoi le HDR soigne aussi les ombres</summary>
+      <div>
+        <p>Le HDR10 change la répartition des numéros&nbsp;: il en réserve beaucoup aux tons sombres, où notre œil est le plus sensible. Entre 0 et 1 nit, l’image ordinaire a une quarantaine de numéros, le HDR10 environ 150.</p>
+        <p>C’est le choix courant des téléviseurs. D’autres formats vont jusqu’à 12 bits.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Le RAW des appareils photo, est-ce du HDR&nbsp;?</summary>
+      <div>
+        <p>Pas tout à fait. Le fichier RAW utilise lui aussi plus de bits, souvent 12 ou 14. Mais il note la lumière reçue par le capteur, avant tout réglage. Le HDR10, lui, note la lumière que l’écran doit produire. Entre les deux, un logiciel «&nbsp;développe&nbsp;» la photo.</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Atelier suivant">
+  <a class="porte" data-atelier="image" href="image.html"><span>Continuer avec l’image</span><strong>Une image, c’est une file de pixels</strong></a>
+</nav>
+</body>
+</html>

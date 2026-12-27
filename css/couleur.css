@@ -1,0 +1,62 @@
+/* Atelier de la couleur. */
+
+/* ---------- À la loupe ---------- */
+#loupe{--commandes:11.75rem;--ideale:100vw}
+.carre{width:min(100cqw,100cqh);aspect-ratio:1}
+
+/* ---------- Additionner des lumières ---------- */
+#lumieres{--commandes:12rem;--ideale:85vw}
+#m-scene{width:100cqw;height:100cqh}
+.noyau .melanges{gap:6px 20px}
+.noyau .melanges dd{font-size:1.1rem}
+.melanges i{display:inline-block;width:1.1em;height:1.1em;margin-right:10px;border:1px solid var(--texte);vertical-align:-.2em}
+
+/* ---------- Doser ----------
+   La couleur et ses trois lampes en haut, une rangée de réglages par lumière en dessous. Les
+   interrupteurs montrent le binaire, et le code complet s'écrit sur la couleur. */
+#doser{--commandes:18.75rem;--ideale:60vw}
+.ecran{display:grid;grid-template-columns:2fr 1fr;width:100cqw;height:100cqh}
+#p-couleur{display:grid;place-content:center start;padding:0 var(--marge)}
+.lampes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000}
+.dosage{display:grid;grid-template-columns:3.4rem minmax(0,1fr) 3.1rem;align-items:center;gap:0 12px}
+.dosage label{font-weight:600}
+.dosage output{font-size:1.5rem;font-weight:650;font-stretch:80%;text-align:right}
+.canaux .dosage output{color:var(--allume)}
+.canaux .inter button{height:44px}
+
+/* ---------- La profondeur ---------- */
+#profondeur{--commandes:14.25rem;--ideale:85vw}
+.nuances{display:grid;grid-template-rows:minmax(0,1fr) 26cqh;gap:4px;width:100cqw;height:100cqh}
+#h-photo{height:100%;object-fit:cover;object-position:50% 60%} /* on recadre autour du soleil, où les dégradés sont les plus visibles */
+#h-degrade{height:100%}
+
+/* ---------- Le HDR ---------- */
+#hdr{--commandes:14.5rem;--ideale:calc(270px*var(--echelle))} /* des textes, et non un dessin : la scène grandit avec eux */
+.echelles{display:grid;gap:min(5cqh,40px);width:min(100cqw - 2*var(--marge),900px)}
+.echelle{height:min(8cqh,56px);margin-block:4px;border:1px solid var(--texte)}
+.echelle i{display:block;height:100%;background:var(--blanc)}
+
+/* ---------- Le défi ---------- */
+#defi{--commandes:18rem;--ideale:62vw}
+.duel{display:grid;grid-template-columns:1fr 1fr;width:100cqw;height:100cqh}
+.duel p{padding:12px var(--marge);font-weight:600}
+.jauge{height:14px;border:1px solid var(--texte)}
+.jauge i{display:block;height:100%;background:var(--safran);transition:width .2s}
+
+/* ---------- Compléments ---------- */
+.compare{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.compare th,.compare td{padding:8px 12px 8px 0;border-bottom:1px solid #ffffff59;font-weight:650;font-stretch:85%}
+.compare thead th{font-weight:500;font-size:var(--t-petit)}
+/* Rouge, vert, bleu : l'ordre des trois nombres d'une couleur. */
+.c0{color:var(--rouge)}.c1{color:var(--vert)}.c2{color:var(--bleu)}
+
+@media(min-width:1000px){
+  :is(#lumieres,#doser,#profondeur,#defi) .scene{padding:0} /* la couleur remplit toute la scène */
+  #p-couleur .codes{font-size:1.4rem}
+  .noyau .commandes.canaux{gap:var(--e3)}
+  .canaux .inter button{height:64px}
+  .echelles h3{font-size:var(--t-partie)}
+  .echelles .codes{font-size:1.4rem;line-height:1.5}
+  :is(.echelles,#p-couleur) .codes dd{font-size:1em}
+  .duel p{font-size:var(--t-sous);padding-top:var(--marge)}
+}

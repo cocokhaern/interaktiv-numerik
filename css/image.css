@@ -1,5 +1,4 @@
-/* Atelier de l'image. Un dessin remplit sa scène sans la déborder : sa largeur est la plus petite
-   valeur entre celle de la scène (100cqw) et celle que permet sa hauteur (100cqh). */
+/* Atelier de l'image. */
 
 /* La file de pixels est dessinée en bandeau, au-dessus ou au-dessous de l'image. */
 .pliage,.chevalet{--bandeau:28px;--ecart:8px;display:grid;gap:var(--ecart)}
@@ -49,17 +48,14 @@
 .loupe{--colonnes:3;--lignes:5;display:grid;grid-template-columns:repeat(var(--colonnes),1fr);grid-template-rows:repeat(var(--lignes),1fr);container-type:size}
 .loupe div{display:grid;place-content:center;overflow:hidden;font-size:calc(min(100cqw/var(--colonnes)/2.1,100cqh/var(--lignes)/3.7,1.5rem)/var(--echelle));line-height:1.1;font-weight:600;font-stretch:85%;font-variant-numeric:tabular-nums;text-align:center;cursor:pointer}
 .loupe .ici{position:relative;z-index:1;box-shadow:inset 0 0 0 2px var(--encre),inset 0 0 0 4px var(--blanc)}
-/* Au doigt, les dix filtres tiennent sur une ligne qui glisse : l'image, le filtre et le calcul
-   restent ensemble à l'écran. Le dernier bouton visible est coupé, ce qui montre qu'il y en a d'autres. */
-.filtres{display:flex;gap:var(--e1);margin-inline:calc(-1*var(--marge));padding:3px var(--marge);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-.filtres .btn{flex:none;flex-direction:column;min-height:60px;padding:6px 14px;background:var(--blanc);line-height:1.2}
+.filtres .btn{flex-direction:column;min-height:60px;padding:6px 14px;background:var(--blanc);line-height:1.2}
 @media(hover:hover){.filtres .btn:hover{background:var(--encre)}}
 .filtres small{font-size:.95rem;font-weight:400}
 .calcul{display:grid;gap:4px;align-content:start}
 
 @media(min-width:1000px){
   .pliage,.chevalet{--bandeau:40px;--ecart:24px}
-  .filtres{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible}
+  .filtres{display:grid;grid-template-columns:1fr 1fr}
   .filtres .btn{padding-inline:6px}
   .observation{gap:var(--e3)}
   .loupe{--colonnes:7;--lignes:9}

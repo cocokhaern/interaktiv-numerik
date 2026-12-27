@@ -2,7 +2,7 @@
 
 Un petit site interactif pour comprendre comment un ordinateur représente des informations avec des nombres. Il s'adresse aux adultes curieux, sans bagage technique.
 
-La première version propose cinq ateliers :
+Le site propose cinq ateliers, à suivre dans l'ordre ou à ouvrir directement :
 
 - **Nombres** : le morse d'un phare sert de première idée. Un fil de cuivre, une fibre optique et un disque dur portent ensuite les mêmes 0 et 1. On voit pourquoi on les groupe par huit, comment un octet s'écrit, comment la machine additionne et soustrait, puis comment l'hexadécimal compte par seize. La multiplication et la division sont en complément.
 - **Lettres** : la table ASCII avec ses commandes, six tables étendues à comparer, puis Unicode, ses trois formats et ses 2 048 premiers caractères à parcourir. Le visiteur tape son texte, choisit la table qui l'encode et celle qui le décode, et voit quels octets sont mal interprétés. Il apprend aussi à distinguer relire un fichier et le convertir.
@@ -12,11 +12,17 @@ La première version propose cinq ateliers :
 
 Chaque atelier montre où retrouver la notion dans un logiciel courant, sous Windows et sous macOS.
 
-Chaque atelier a son adresse : `#nombres`, `#lettres`, `#couleur`, `#image` et `#fichier`.
+Chaque atelier a sa page : `nombres.html`, `lettres.html`, `couleur.html`, `image.html` et `fichier.html`. Les anciennes adresses, comme `index.html#couleur`, y mènent toujours.
 
 ## Utilisation
 
-Ouvre `index.html` dans un navigateur récent. Le fichier contient tout (HTML, CSS, JavaScript et police) : il fonctionne hors ligne, sans build ni dépendance.
+Télécharge le dossier entier, puis ouvre `index.html` dans un navigateur récent. Le site fonctionne hors ligne, sans build ni dépendance.
+
+## Organisation
+
+- Une page HTML par atelier, avec son style `css/<atelier>.css` et son script `js/<atelier>.js`.
+- `css/commun.css` et `js/commun.js` portent la mise en page et les outils partagés, `css/sommaire.css` et `js/sommaire.js` le sommaire, `js/images.js` les dessins.
+- `CLAUDE.md` décrit les principes du design et les contrôles à faire avant de livrer.
 
 ## Mise en ligne avec GitHub Pages
 

@@ -1,0 +1,309 @@
+/* Atelier du fichier. Les octets ne sont pas une illustration : ce fichier en fabrique un vrai BMP,
+   le même que celui du bouton « Télécharger », et tout le reste de la page le lit. */
+(() => {
+  const {
+    $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, creer, remplirCodes, choix, inactif, toile, carre,
+  } = Commun;
+  const cite = t => `«\u00a0${t}\u00a0»`;
+
+  const BMP = (() => {
+    const { L, H, pixels } = Images.TOUCAN, ENTETE = 54;
+    /* Le format veut des lignes dont la longueur est un multiple de 4 octets, quitte à
+       les compléter par des zéros. Avec 24 pixels, soit 72 octets, il n'y a rien à ajouter. */
+    const LIGNE = Math.ceil(L * 3 / 4) * 4;
+    const octets = new Uint8Array(ENTETE + LIGNE * H);
+    /* DataView écrit des nombres sur plusieurs octets. Son dernier argument, true,
+       demande l'ordre « petit bout d'abord » (little-endian) imposé par le format. */
+    const ecrire = new DataView(octets.buffer);
+    octets.set([66, 77]);                          // « BM »
+    ecrire.setUint32(2, octets.length, true);      // taille du fichier
+    ecrire.setUint32(10, ENTETE, true);            // début des pixels
+    ecrire.setUint32(14, 40, true);                // taille de la seconde partie de l'en-tête
+    ecrire.setInt32(18, L, true);
+    ecrire.setInt32(22, H, true);                  // une hauteur positive veut dire « du bas vers le haut »
+    ecrire.setUint16(26, 1, true);
+    ecrire.setUint16(28, 24, true);                // 24 bits par pixel
+    ecrire.setUint32(34, LIGNE * H, true);         // taille des pixels
+    ecrire.setInt32(38, 2835, true);               // 2835 pixels par mètre, soit 72 par pouce
+    ecrire.setInt32(42, 2835, true);
+    pixels.forEach((c, i) => {
+      const ligne = H - 1 - Math.floor(i / L);     // la dernière ligne de l'image est écrite en premier
+      octets.set(c.toReversed(), ENTETE + ligne * LIGNE + i % L * 3); // bleu, vert, rouge
+    });
+    return { octets, ENTETE };
+  })();
+
+  /* Les champs de l'en-tête, dans l'ordre du fichier. « faux » donne la valeur
+     fausse à essayer, et l'effet qu'elle a sur un programme qui lit l'image. */
+  const CHAMPS = [
+    { n: 2, titre: 'La signature', role: 'Les lettres B et M de la table ASCII. Un programme lit d’abord ces deux octets pour reconnaître le format.',
+      faux: { octets: [80, 77], refus: true, effet: 'Avec «\u00a0PM\u00a0», le programme ne reconnaît plus un BMP. Il refuse d’ouvrir le fichier.' } },
+    { n: 4, titre: 'La taille du fichier', unite: 'octets', role: 'La longueur totale, pour vérifier que rien ne manque, par exemple après un téléchargement interrompu.',
+      faux: { valeur: 9999, effet: 'Beaucoup de programmes n’utilisent pas ce champ pour dessiner\u00a0: l’image s’affiche quand même.' } },
+    { n: 2, titre: 'Une première réserve', role: 'Deux octets laissés à zéro. Le format les met à la disposition du logiciel qui crée l’image.',
+      faux: { valeur: 7, effet: 'Aucun effet\u00a0: ces octets sont ignorés à la lecture.' } },
+    { n: 2, titre: 'Une seconde réserve', role: 'Deux autres octets libres, eux aussi laissés à zéro.',
+      faux: { valeur: 7, effet: 'Aucun effet\u00a0: ces octets sont ignorés à la lecture.' } },
+    { n: 4, titre: 'L’adresse des pixels', unite: 'octets à sauter', role: 'Comme un numéro de page dans un sommaire, elle dit où trouver le premier pixel. Avant lui, il y a les 14 octets de la première partie et les 40 de la seconde.',
+      faux: { valeur: 55, effet: 'Un seul octet de décalage, et tout glisse\u00a0: le vert est pris pour du bleu, le rouge pour du vert. Les couleurs n’ont plus de sens.' } },
+    { n: 4, titre: 'La taille de la seconde partie', unite: 'octets', role: '40 octets, ces quatre-là compris. Il existe des versions plus longues\u00a0: ce nombre annonce donc quels champs vont suivre.',
+      faux: { valeur: 41, refus: true, effet: 'Aucune version ne mesure 41 octets. Le programme ne sait plus lire la suite et abandonne.' } },
+    { n: 4, titre: 'La largeur', unite: 'pixels', role: 'Le nombre de pixels avant d’aller à la ligne. C’est l’information qui manquait à la file de l’atelier de l’image.',
+      faux: { valeur: 20, effet: 'Avec 20 au lieu de 24, chaque ligne s’arrête quatre pixels trop tôt. L’image part en biais.' } },
+    { n: 4, titre: 'La hauteur', unite: 'pixels', role: 'Le nombre de lignes. S’il est positif, la première ligne du fichier est celle du bas.',
+      faux: { valeur: -16, effet: 'Avec −16, le programme croit que la première ligne est celle du haut. Le toucan a la tête en bas.' } },
+    { n: 2, titre: 'Le nombre de plans', role: 'Il vaut toujours 1. C’est un héritage d’anciens matériels, qui rangeaient l’image en plusieurs couches.',
+      faux: { valeur: 3, refus: true, effet: 'Le format impose 1. Un programme strict refuse donc le fichier.' } },
+    { n: 2, titre: 'Les bits par pixel', unite: 'bits', role: 'C’est la profondeur de couleur. 24 bits font trois octets\u00a0: un pour le bleu, un pour le vert, un pour le rouge.',
+      faux: { valeur: 32, effet: 'Le programme prend quatre octets par pixel au lieu de trois. Les couleurs se décalent, et les pixels manquent avant la fin.' } },
+    { n: 4, titre: 'La compression', role: '0 veut dire «\u00a0aucune\u00a0»\u00a0: les pixels sont écrits tels quels. C’est ce qui nous permet de les lire à l’œil nu.',
+      faux: { valeur: 4, refus: true, effet: '4 annonce des pixels compressés en JPEG. Le programme essaie de les décompresser et échoue.' } },
+    { n: 4, titre: 'La taille des pixels', unite: 'octets', role: '16 lignes de 24 pixels, à trois octets chacun. Sans compression, ce champ est facultatif et peut valoir zéro.',
+      faux: { valeur: 0, effet: 'Aucun effet ici\u00a0: le programme refait le calcul lui-même.' } },
+    { n: 4, titre: 'La finesse horizontale', unite: 'pixels par mètre', role: 'Elle indique quelle taille donner à l’image sur le papier. 2\u00a0835 pixels par mètre correspondent à 72 par pouce.',
+      faux: { valeur: 300, effet: 'À l’écran, rien ne change. Imprimée, l’image serait bien plus large.' } },
+    { n: 4, titre: 'La finesse verticale', unite: 'pixels par mètre', role: 'La même indication, dans le sens de la hauteur.',
+      faux: { valeur: 300, effet: 'À l’écran, rien ne change. Imprimée, l’image serait bien plus haute.' } },
+    { n: 4, titre: 'Les couleurs de la palette', role: 'Les images qui ont peu de couleurs les listent une fois, puis y renvoient par un numéro. Ici, chaque pixel contient sa propre couleur\u00a0: d’où ce zéro.',
+      faux: { valeur: 5, effet: 'Aucun effet visible ici\u00a0: les pixels ne renvoient à aucune palette.' } },
+    { n: 4, titre: 'Les couleurs importantes', role: 'Il aidait les vieux écrans, limités à quelques couleurs, à choisir lesquelles garder. 0 veut dire que toutes comptent.',
+      faux: { valeur: 5, effet: 'Aucun effet\u00a0: les programmes actuels l’ignorent.' } },
+  ];
+  let debut = 0;
+  for (const c of CHAMPS) {
+    c.debut = debut;
+    debut += c.n;
+    c.octets = [...BMP.octets.subarray(c.debut, debut)];
+    // Petit bout d'abord : le premier octet compte les unités, le deuxième les 256.
+    c.valeur = c.octets.reduce((s, o, i) => s + o * 256 ** i, 0);
+  }
+
+  /* ---------- La lecture animée ---------- */
+  function lecture() {
+    const { L, H } = Images.TOUCAN, { octets, ENTETE } = BMP;
+    // On lit seulement les pixels, un par étape. « pos » est le numéro du pixel en cours.
+    const etapes = Array.from({ length: L * H }, (_, i) => ({ debut: ENTETE + i * 3, ligne: Math.floor(i / L), x: i % L }));
+    const FIN = etapes.length;
+    const couleur = e => [...octets.subarray(e.debut, e.debut + 3)].reverse(); // bleu, vert, rouge remis à l'endroit
+    const rang = e => H - 1 - e.ligne; // la première ligne lue est celle du bas
+    const VITESSES = [['Lente', 1200], ['Normale', 200], ['Rapide', 25]]; // en millisecondes par pixel
+    let pos = 0, vitesse = 1, minuterie = 0, defile = 0, idFlux = 0;
+
+    const image = $('f-image');
+    image.innerHTML = '<i></i>'.repeat(L * H);
+    const cellules = [...image.children];
+    const actif = choix($('f-vitesses'), VITESSES.map(v => v[0]), i => { vitesse = i; actif(i); });
+
+    /* --- Le ruban d'octets : une tête de lecture fixe, et les octets qui défilent --- */
+    const CASE = 84, HAUT = 165;
+    // L'ordre du fichier est bleu, vert, rouge. Chaque octet est écrit dans la couleur de sa lumière.
+    const LUMIERES = [['bleu', '#8fb2ff'], ['vert', '#3fd873'], ['rouge', '#ff7d76']];
+    const centre = () => pos === FIN ? FIN * 3 : pos * 3 + 1.5;
+    function dessinerFlux() {
+      // Le ruban est composé sur 165 de haut, puis agrandi ou réduit avec la scène.
+      const { g, l: largeur, h: hauteur } = toile($('f-flux')), zoom = hauteur / HAUT, l = largeur / zoom, h = HAUT;
+      g.scale(zoom, zoom);
+      const x0 = l / 2 - defile * CASE;
+      const de = Math.max(0, Math.floor(-x0 / CASE)), a = Math.min(FIN * 3, Math.ceil((l - x0) / CASE));
+      g.textAlign = 'center';
+      for (let i = de; i < a; i++) {
+        const e = etapes[Math.floor(i / 3)], k = i % 3, x = x0 + i * CASE, o = octets[ENTETE + i];
+        const [nom, encre] = LUMIERES[k];
+        g.globalAlpha = Math.floor(i / 3) <= pos ? 1 : 0.55;
+        if (k === 0 || i === de) { // une seule bande : la couleur que donnent ensemble les trois octets
+          g.fillStyle = rgb(couleur(e));
+          g.fillRect(x - k * CASE + 1, 12, 3 * CASE - 2, 24);
+        }
+        g.fillStyle = encre;
+        g.font = `500 14px ${POLICE}`;
+        g.fillText(nom, x + CASE / 2, 60);
+        g.font = `700 30px ${POLICE}`;
+        g.fillText(hexa(o), x + CASE / 2, 94);
+        g.fillStyle = '#fff';
+        g.font = `600 18px ${POLICE}`;
+        g.fillText(o, x + CASE / 2, 124);
+        g.font = `600 13.5px ${POLICE}`;
+        g.fillText(bits(o), x + CASE / 2, 150);
+      }
+      g.globalAlpha = 1;
+      if (pos < FIN) { // le cadre de lecture entoure les trois octets du pixel en cours
+        g.strokeStyle = '#fff';
+        g.lineWidth = 3;
+        g.strokeRect(x0 + pos * 3 * CASE + 1.5, 5.5, 3 * CASE - 3, h - 11);
+      }
+    }
+    function glisser() {
+      cancelAnimationFrame(idFlux);
+      const pas = () => {
+        const reste = centre() - defile;
+        if (REDUIT.matches || Math.abs(reste) < 0.02) defile = centre();
+        else {
+          // On parcourt une part du chemin restant : le mouvement ralentit en arrivant.
+          defile += reste * (Math.abs(reste) > 40 ? 0.3 : 0.14);
+          idFlux = requestAnimationFrame(pas);
+        }
+        dessinerFlux();
+      };
+      idFlux = requestAnimationFrame(pas);
+    }
+
+    /* --- Le détail du pixel lu --- */
+    function decrire(e) {
+      if (!e) return ['Tous les pixels sont lus', `${milliers(FIN * 3)} octets ont donné ${FIN} pixels.`];
+      return [`Pixel ${pos + 1} sur ${FIN}\u00a0: ligne ${rang(e) + 1}, colonne ${e.x + 1}`, `Rouge, vert, bleu, dans l’ordre\u00a0: ${codeHexa(couleur(e))}`];
+    }
+    function afficher() {
+      const e = etapes[pos];
+      cellules.forEach(c => { c.style.background = ''; c.className = ''; });
+      etapes.forEach((p, k) => {
+        if (k > pos) return;
+        const c = cellules[rang(p) * L + p.x];
+        c.style.background = rgb(couleur(p));
+        if (k === pos) c.className = 'ici';
+      });
+      const [titre, texte] = decrire(e);
+      $('f-titre').textContent = titre;
+      $('f-texte').textContent = texte;
+      // Le ruban est un dessin : un lecteur d'écran reçoit ici les mêmes octets.
+      $('f-octets').textContent = e ? LUMIERES.map(([nom], k) => {
+        const v = octets[e.debut + k];
+        return `${nom}\u00a0: ${v}, ${hexa(v)}, ${bits(v)}`;
+      }).join('. ') : '';
+      $('f-pos').value = pos;
+      $('f-pos').setAttribute('aria-valuetext', titre);
+      $('f-lire').textContent = minuterie ? 'Pause' : pos === FIN || pos === 0 ? 'Lire les pixels' : 'Reprendre';
+      inactif($('f-avant'), pos === 0);
+      inactif($('f-apres'), pos === FIN);
+      glisser();
+    }
+    function pause() {
+      clearTimeout(minuterie);
+      minuterie = 0;
+      $('f-lu').setAttribute('aria-live', 'polite');
+    }
+    function aller(k) {
+      pause();
+      pos = Math.min(FIN, Math.max(0, k));
+      afficher();
+    }
+    function tic() {
+      pos++;
+      if (pos < FIN) minuterie = setTimeout(tic, VITESSES[vitesse][1]);
+      else pause();
+      afficher();
+    }
+    $('f-lire').addEventListener('click', () => {
+      if (minuterie) return aller(pos);
+      // Pendant la lecture, un lecteur d'écran serait submergé d'annonces.
+      $('f-lu').setAttribute('aria-live', 'off');
+      if (pos === FIN) defile = 0;
+      if (pos === FIN || pos === 0) pos = -1;
+      tic();
+    });
+    $('f-avant').addEventListener('click', () => aller(pos - 1));
+    $('f-apres').addEventListener('click', () => aller(pos + 1));
+    $('f-pos').max = FIN;
+    $('f-pos').addEventListener('input', e => aller(+e.target.value));
+    image.addEventListener('click', e => {
+      const i = cellules.indexOf(e.target);
+      if (i >= 0) aller(etapes.findIndex(p => p.x === i % L && rang(p) === Math.floor(i / L)));
+    });
+    $('f-taille').textContent = milliers(octets.length);
+    $('f-telecharger').href = URL.createObjectURL(new Blob([octets], { type: 'image/bmp' }));
+    new ResizeObserver(dessinerFlux).observe($('f-flux'));
+    document.fonts.ready.then(dessinerFlux);
+    actif(vitesse);
+    defile = centre();
+    afficher();
+  }
+
+  /* ---------- L'en-tête, champ par champ ---------- */
+  function entete() {
+    let choisi = 6, fausse = false; // on ouvre sur la largeur, le champ le plus parlant
+    // Le plan du fichier : les deux parties de l'en-tête, puis tout le reste.
+    $('q-plan').innerHTML = [['Première partie', 14], ['Seconde partie', 40], ['Les pixels', BMP.octets.length - BMP.ENTETE]]
+      .map(([nom, n]) => `<div><b>${nom}</b>${milliers(n)} octets</div>`).join('');
+    const boutons = CHAMPS.map((champ, i) => {
+      const b = creer('button', { type: 'button', className: 'btn', textContent: champ.octets.map(hexa).join(' ') });
+      b.style.setProperty('--octets', champ.n);
+      b.setAttribute('aria-label', `${b.textContent}\u00a0: ${champ.titre}`);
+      b.addEventListener('click', () => { choisi = i; fausse = false; afficher(); });
+      return b;
+    });
+    $('q-champs').append(...boutons);
+    // Sur téléphone, la bande des champs s'ouvre sur celui qui est choisi, et montre qu'elle glisse.
+    $('q-champs').scrollLeft = boutons[choisi].offsetLeft - boutons[0].offsetLeft - 40;
+
+    /* Un petit lecteur de BMP, qui croit tout ce que dit l'en-tête. En lui donnant
+       un fichier au champ faussé, on obtient l'erreur réelle et non un dessin truqué. */
+    function lireBmp(o) {
+      const v = new DataView(o.buffer);
+      const debut = v.getUint32(10, true), largeur = v.getInt32(18, true), hauteur = v.getInt32(22, true), parPixel = v.getUint16(28, true) / 8;
+      const ligne = Math.ceil(largeur * parPixel / 4) * 4, H = Math.abs(hauteur), sortie = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < largeur; x++) {
+        const i = debut + (hauteur > 0 ? H - 1 - y : y) * ligne + x * parPixel;
+        sortie.push(i + 2 < o.length ? [o[i + 2], o[i + 1], o[i]] : null); // null : le fichier est fini
+      }
+      return { largeur, hauteur: H, sortie };
+    }
+    function fausser(c) {
+      const o = BMP.octets.slice(), v = new DataView(o.buffer);
+      if (c.faux.octets) o.set(c.faux.octets, c.debut);
+      else if (c.n === 2) v.setUint16(c.debut, c.faux.valeur, true);
+      else v.setInt32(c.debut, c.faux.valeur, true);
+      return o;
+    }
+    // « 182 + 4 × 256 = 1 206 octets » : le calcul n'est montré que s'il y a plus d'un octet à compter.
+    function ecrire(valeur, montres, unite = '') {
+      const calcul = valeur > 255 ? `${montres[0]} + ${montres[1]} × 256 = ` : '';
+      return `${calcul}${milliers(valeur).replace('-', '−')} ${unite}`.trim();
+    }
+    function dessiner() {
+      const { g, l, h } = toile($('q-image')), c = CHAMPS[choisi];
+      if (fausse && c.faux.refus) {
+        g.strokeStyle = g.fillStyle = '#fff';
+        g.lineWidth = 3;
+        const m = Math.min(l, h) * 0.16;
+        g.beginPath();
+        g.moveTo(l / 2 - m, h * 0.4 - m); g.lineTo(l / 2 + m, h * 0.4 + m);
+        g.moveTo(l / 2 + m, h * 0.4 - m); g.lineTo(l / 2 - m, h * 0.4 + m);
+        g.stroke();
+        g.font = `600 18px ${POLICE}`;
+        g.textAlign = 'center';
+        g.fillText('Fichier illisible', l / 2, h * 0.8);
+        return;
+      }
+      const { largeur, sortie } = lireBmp(fausse ? fausser(c) : BMP.octets), t = l / Images.TOUCAN.L;
+      sortie.forEach((p, i) => {
+        if (!p) return;
+        g.fillStyle = rgb(p);
+        carre(g, i % largeur, Math.floor(i / largeur), t);
+      });
+    }
+    function afficher() {
+      const c = CHAMPS[choisi];
+      boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === choisi)));
+      // On signale la partie dont on parle, et les pixels quand le champ donne leur adresse.
+      [...$('q-plan').children].forEach((d, i) => d.classList.toggle('ici', i === (choisi < 5 ? 0 : 1) || (i === 2 && choisi === 4)));
+      const montres = fausse ? [...fausser(c).subarray(c.debut, c.debut + c.n)] : c.octets;
+      const valeur = fausse && c.faux.valeur !== undefined ? c.faux.valeur : c.valeur;
+      remplirCodes($('q-codes'), [
+        ['Place', `${c.debut + 1} à ${c.debut + c.n}`],
+        ['Hexa', montres.map(hexa).join(' ')],
+        ['Décimal', montres.join(' ')],
+        ['Binaire', montres.map(v => bits(v)).join(' ')],
+      ]);
+      $('q-titre').textContent = `${c.titre}\u00a0: ${choisi === 0 ? cite(String.fromCharCode(...montres)) : ecrire(valeur, montres, c.unite)}`;
+      $('q-texte').textContent = fausse ? c.faux.effet : c.role;
+      $('q-fausser').checked = fausse;
+      dessiner();
+    }
+    $('q-fausser').addEventListener('change', e => { fausse = e.target.checked; afficher(); });
+    new ResizeObserver(dessiner).observe($('q-image'));
+    document.fonts.ready.then(dessiner);
+    afficher();
+  }
+
+  lecture();
+  entete();
+})();

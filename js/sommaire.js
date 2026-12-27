@@ -7,24 +7,25 @@
 (() => {
   const { creer } = Commun;
 
-  /* Chaque partie : [ancre dans la page, titre court]. */
+  /* Chaque partie : [ancre dans la page, titre court]. Tous les ateliers finissent de la même façon. */
+  const FIN = [['logiciels', 'Dans vos logiciels'], ['a-retenir', 'À retenir'], ['plus-loin', 'Pour aller plus loin']];
   const ATELIERS = [
-    { cle: 'accueil', nom: 'Accueil', page: 'index.html', parties: [] },
-    // Ces quatre ateliers sont encore dans index.html. Ils auront leur page, comme l'image.
-    { cle: 'nombres', nom: 'Nombres', page: 'index.html#nombres', parties: [
-      ['nombres-1', 'Le phare et le morse'], ['nombres-2', 'Le même 0 et le même 1'], ['nombres-3', 'Des paquets de huit'],
-      ['nombres-4', 'Un nombre de 0 à 255'], ['nombres-5', 'Additionner et soustraire'], ['nombres-6', 'Compter par seize'], ['a-nombres', 'Dans vos logiciels']] },
-    { cle: 'lettres', nom: 'Lettres', page: 'index.html#lettres', parties: [
-      ['lettres-1', 'La table ASCII'], ['lettres-2', 'Les accents'], ['lettres-3', 'Unicode et UTF-8'],
-      ['lettres-4', 'Encoder, décoder'], ['lettres-5', 'Relire ou convertir'], ['a-lettres', 'Dans vos logiciels']] },
-    { cle: 'couleur', nom: 'Couleur', page: 'index.html#couleur', parties: [
-      ['couleur-1', 'Un écran à la loupe'], ['couleur-2', 'Additionner des lumières'], ['couleur-3', 'Doser chaque lumière'],
-      ['couleur-4', 'La profondeur de couleur'], ['couleur-5', 'Le HDR'], ['couleur-6', 'Retrouvez cette couleur'], ['a-couleur', 'Dans vos logiciels']] },
+    { cle: 'accueil', nom: 'Accueil', page: 'index.html', parties: [
+      ['accueil', 'Dans une image'], ['parcours', 'Les ateliers'], ['suite', 'Et tout le reste\u00a0?']] },
+    { cle: 'nombres', nom: 'Nombres', page: 'nombres.html', parties: [
+      ['phare', 'Le phare et le morse'], ['supports', 'Le même 0 et le même 1'], ['paquets', 'Des paquets de huit'],
+      ['octet', 'Un nombre de 0 à 255'], ['operations', 'Additionner et soustraire'], ['seize', 'Compter par seize'],
+      ['moities', 'Un octet, deux signes'], ...FIN] },
+    { cle: 'lettres', nom: 'Lettres', page: 'lettres.html', parties: [
+      ['ascii', 'La table ASCII'], ['accents', 'Les accents'], ['unicode', 'Unicode et UTF-8'],
+      ['tables', 'Encoder, décoder'], ['relire', 'Relire ou convertir'], ...FIN] },
+    { cle: 'couleur', nom: 'Couleur', page: 'couleur.html', parties: [
+      ['loupe', 'Un écran à la loupe'], ['lumieres', 'Additionner des lumières'], ['doser', 'Doser chaque lumière'],
+      ['profondeur', 'La profondeur de couleur'], ['hdr', 'Le HDR'], ['defi', 'Retrouvez cette couleur'], ...FIN] },
     { cle: 'image', nom: 'Image', page: 'image.html', parties: [
-      ['largeur', 'Des pixels bout à bout'], ['creer', 'Créer une image'], ['retoucher', 'Retoucher, c’est calculer'],
-      ['logiciels', 'Dans vos logiciels'], ['a-retenir', 'À retenir'], ['plus-loin', 'Pour aller plus loin']] },
-    { cle: 'fichier', nom: 'Fichier', page: 'index.html#fichier', parties: [
-      ['fichier-1', 'Les octets défilent'], ['fichier-2', 'Le mode d’emploi du fichier'], ['a-fichier', 'Dans vos logiciels']] },
+      ['largeur', 'Des pixels bout à bout'], ['creer', 'Créer une image'], ['retoucher', 'Retoucher, c’est calculer'], ...FIN] },
+    { cle: 'fichier', nom: 'Fichier', page: 'fichier.html', parties: [
+      ['lecture', 'Les octets défilent'], ['entete', 'Le mode d’emploi du fichier'], ...FIN] },
   ];
   const courant = ATELIERS.find(a => a.cle === document.body.dataset.atelier);
   const numero = ATELIERS.indexOf(courant);
@@ -80,12 +81,10 @@
   function creerEntree(atelier) {
     const ligne = creer('div', { className: 'ligne' }, lien(atelier, caseNumero(atelier), atelier.nom));
     const entree = creer('li', {}, ligne);
-    if (!atelier.parties.length) return entree;
 
-    const page = atelier.page.split('#')[0];
     const parties = creer('ul', { className: 'parties', id: `plan-${atelier.cle}`, hidden: atelier !== courant },
       ...atelier.parties.map(([ancre, titre]) =>
-        creer('li', {}, creer('a', { href: `${atelier === courant ? '' : page}#${ancre}`, textContent: titre }))));
+        creer('li', {}, creer('a', { href: `${atelier === courant ? '' : atelier.page}#${ancre}`, textContent: titre }))));
     const bouton = creer('button', { type: 'button', className: 'deplier', innerHTML: PLUS });
     bouton.setAttribute('aria-label', `Parties de l’atelier ${atelier.nom}`);
     bouton.setAttribute('aria-controls', parties.id);
