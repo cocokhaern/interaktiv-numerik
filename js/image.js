@@ -154,7 +154,7 @@
       remplirCodes($('t-codes'), [...couleurEnLettres(couleur), ['Dans la file', place]]);
     }
 
-    /* La machine suit les gestes d'une personne : elle prend une couleur, pose
+    /* L'ordinateur suit les gestes d'une personne : il prend une couleur, pose
        tous les pixels de cette couleur, puis change de couleur. */
     const arreter = demonstration($('t-demo'), () => {
       image = vide();

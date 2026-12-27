@@ -193,6 +193,7 @@ input[type=range]:focus-visible{outline-offset:0}
 .codages th,.codages td{padding:.15em 0;border-bottom:1px solid var(--texte)}
 .codages td{font-stretch:75%} /* étroit : trois octets en binaire tiennent côte à côte sur un petit téléphone */
 .codages [scope=row]{width:23%;text-align:left;font-weight:400}
+.pastille{display:inline-block;width:.9em;height:.9em;background:var(--teinte);vertical-align:-.08em}
 @media(min-width:1000px){.entree .codages{grid-column:2}}
 .codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
 .codes dd{font-weight:650;font-stretch:82%}
