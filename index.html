@@ -277,6 +277,9 @@ canvas{display:block;width:100%}
 .octets b{padding:4px 0;border:1px solid var(--texte);font-size:1.3rem;font-weight:600;line-height:1.35;overflow:hidden}
 .octets .code{padding:3px 0;background:var(--texte);color:var(--mur);font-weight:600;font-stretch:80%;line-height:1.25}
 .octets .code small{display:block;font-size:.875rem;font-weight:500}
+.octets .noms{grid-auto-columns:max-content;margin-right:8px;text-align:left}
+.octets .noms>*{border-color:transparent;background:none;color:inherit}
+.octets .noms b{font-size:1rem;line-height:1.755}
 .octets .large{background:var(--safran);border-color:var(--safran);color:var(--encre)}
 .octets .faux{background:var(--encre);border-color:var(--encre);color:var(--blanc)}
 .legende{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;padding:0;list-style:none}
@@ -415,7 +418,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   <div class="deux">
     <div>
       <h1>Derrière cette image, il n’y a que des nombres</h1>
-      <p>Un ordinateur ne range rien d’autre. Déplacez le curseur pour voir les nombres du toucan.</p>
+      <p>Un ordinateur ne range rien d’autre.</p>
       <div id="reglage">
         <label class="sr" for="zoom">Se rapprocher de l’image</label>
         <input type="range" id="zoom" min="0" max="100" step="any" value="0">
@@ -449,14 +452,13 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>Le même 0 et le même 1, partout</h3>
-    <p>Peu importe la matière, il suffit de deux états faciles à distinguer. Ces trois supports transmettent ou gardent ici le même message, 01010011.</p>
+    <p>Peu importe la matière, il suffit de deux états faciles à distinguer.</p>
     <div class="signaux trio">
       <figure><canvas id="s-cuivre" role="img" aria-label="Un courant électrique passe ou s’arrête dans un fil de cuivre et transmet 01010011."></canvas><figcaption><b>Un fil de cuivre</b>Le courant passe, on note 1. Il s’arrête, on note 0.</figcaption></figure>
       <figure><canvas id="s-fibre" role="img" aria-label="Un laser envoie des éclats dans une fibre de verre et transmet 01010011."></canvas><figcaption><b>Une fibre optique</b>Un laser clignote dans un fil de verre, des milliards de fois par seconde. La lumière rebondit contre les parois et ressort à l’autre bout. Éclat, on note 1. Noir, on note 0.</figcaption></figure>
       <figure><canvas id="s-disque" role="img" aria-label="Sous une tête de lecture défilent des grains magnétiques, orientés vers le nord ou vers le sud, qui gardent 01010011."></canvas><figcaption><b>Un disque dur</b>Des grains magnétiques sont orientés vers le nord ou vers le sud. Nord, on note 1. Sud, on note 0. Ils restent en place même sans courant.</figcaption></figure>
     </div>
     <p class="cle">Un signal à deux états, 0 ou 1, s’appelle un bit.</p>
-    <p class="petit marge">Ces schémas sont simplifiés. Les vrais appareils utilisent des signaux plus subtils, mais ils transportent toujours des 0 et des 1.</p>
   </div>
 
   <div class="bloc">
@@ -526,7 +528,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>L’hexadécimal&nbsp;: compter par seize</h3>
-    <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. Rien n’oblige à choisir dix. L’hexadécimal range les mêmes objets par paquets de seize. Déplacez le curseur et comparez.</p>
+    <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. Rien n’oblige à choisir dix. L’hexadécimal range les mêmes objets par paquets de seize.</p>
     <div class="champ marge"><label for="x-n"><span>Nombre de carrés</span><output id="x-n-v" for="x-n"></output></label><input type="range" id="x-n" min="0" max="255" value="43"></div>
     <div class="marge paquets">
       <div>
@@ -554,9 +556,9 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   <aside class="appli" aria-labelledby="a-nombres">
     <h3 id="a-nombres">Dans vos logiciels&nbsp;: la Calculatrice</h3>
     <div class="deux">
-      <div class="fenetre"><p>Mode Programmeur, avec votre nombre</p><div class="cases" id="n-calculatrice"></div><p class="etat" id="n-saisie" aria-live="polite"></p></div>
+      <div class="fenetre"><p>Programmeur</p><div class="cases" id="n-calculatrice"></div><p class="etat" id="n-saisie" aria-live="polite"></p></div>
       <dl>
-        <div><dt>Windows</dt><dd>Ouvrez la Calculatrice, puis le menu ☰, et choisissez Programmeur. HEX, DEC, OCT et BIN affichent le même nombre, comme ici. OCT est une écriture à huit signes, devenue rare.</dd></div>
+        <div><dt>Windows</dt><dd>Ouvrez la Calculatrice, puis le menu ☰, et choisissez Programmeur. HEX, DEC, OCT et BIN affichent le même nombre. OCT est une écriture à huit signes, devenue rare.</dd></div>
         <div><dt>macOS</dt><dd>Ouvrez Calculatrice, cliquez sur la touche de choix du mode, puis sur Programmeur. Vous pouvez passer du décimal au binaire ou à l’hexadécimal.</dd></div>
       </dl>
     </div>
@@ -593,15 +595,13 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   </div>
 
   <h3>La table ASCII, celle de départ</h3>
-  <p>Publiée en 1963 aux États-Unis et complétée en 1967, elle compte 128 numéros. Les cases foncées ne sont pas des signes à lire, mais des commandes&nbsp;: elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble. Plusieurs servent encore tous les jours. Touchez une case.</p>
+  <p>Publiée en 1963 aux États-Unis et complétée en 1967, elle compte 128 numéros. Les 32 premiers et le dernier ne sont pas des signes à lire, mais des commandes. Elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble. Plusieurs servent encore tous les jours.</p>
   <div class="table" id="c-table" role="group" aria-label="Les 128 numéros de la table ASCII"></div>
-  <p class="petit marge">Chaque rangée compte seize cases&nbsp;: en hexadécimal, le premier signe donne la rangée, le second la colonne. Sur téléphone, une rangée est coupée en deux.</p>
   <div class="fiche" aria-live="polite"><table class="chiffres"><thead><tr><th scope="col">Signe</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="c-code"></tbody></table><p id="c-fiche"></p></div>
 
   <div class="bloc">
     <h3>Les accents&nbsp;: 128 places de plus, et chacun sa table</h3>
     <p>ASCII n’utilise que sept bits. Avec le huitième, on gagne les numéros 128 à 255. Mais 128 places ne suffisent pas pour toutes les langues&nbsp;: chaque région a donc rempli cette moitié à sa façon. Windows appelle ces tables «&nbsp;ANSI&nbsp;», un surnom trompeur, car l’institut ANSI ne les a pas normalisées.</p>
-    <p>Choisissez une table. Les numéros ne bougent pas, mais les signes changent.</p>
     <div class="vues" id="x-jeux" role="group" aria-label="Jeu de caractères étendu"></div>
     <div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div>
     <div class="fiche" aria-live="polite"><p class="cle chiffres" id="x-numero"></p><dl class="partout" id="x-partout"></dl></div>
@@ -621,7 +621,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
     <p class="marge"><span lang="zh">中</span> veut dire «&nbsp;milieu&nbsp;» en chinois. <span lang="sux">𒀀</span> est un signe cunéiforme, tracé dans l’argile en Mésopotamie il y a plus de 4 000 ans&nbsp;: il voulait dire «&nbsp;eau&nbsp;» en sumérien. Plus personne ne parle cette langue, mais son écriture a reçu ses numéros dans Unicode.</p>
     <div class="rang marge"><button type="button" class="btn" id="v-ouvrir" aria-expanded="false" aria-controls="v-atlas">Parcourir le début d’Unicode</button></div>
     <div id="v-atlas" class="marge" hidden>
-      <p>Voici les 2&nbsp;048 premiers numéros, tous ceux que UTF-8 écrit en un ou deux octets. Une case vide est un numéro libre ou un caractère invisible. Un rectangle signifie que votre appareil n’a pas de police pour cette écriture.</p>
+      <p>UTF-8 écrit ces 2&nbsp;048 premiers numéros en un ou deux octets.</p>
       <div class="rang marge">
         <button type="button" class="btn" id="v-avant">Page précédente</button>
         <button type="button" class="btn" id="v-apres">Page suivante</button>
@@ -643,7 +643,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>Encodé avec une table, décodé avec une autre</h3>
-    <p>Encoder, c’est transformer les lettres en octets. Décoder, c’est faire le chemin inverse. Un fichier texte ne dit pas toujours quelle table a servi&nbsp;: si le logiciel se trompe, les octets sont mal interprétés. Écrivez ce que vous voulez et changez les tables.</p>
+    <p>Encoder, c’est transformer les lettres en octets. Décoder, c’est faire le chemin inverse. Un fichier texte ne dit pas toujours quelle table a servi&nbsp;: si le logiciel se trompe, les octets sont mal interprétés.</p>
     <div class="deux marge">
       <div><label class="nom" for="b-texte">Votre texte</label><textarea id="b-texte" rows="3" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">Déjà Noël ? Ça coûte 5 €</textarea></div>
       <div class="pile">
@@ -656,12 +656,11 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
     <p class="chiffres" id="b-compte"></p>
     <div class="octets" id="b-octets" role="img"></div>
     <ul class="legende"><li><i style="background:var(--safran)"></i>Plusieurs octets pour un seul signe</li><li><i style="background:var(--encre)"></i>Signe mal interprété</li></ul>
-    <p class="petit marge">En haut, le texte écrit. Au milieu, les octets du fichier, en décimal puis en hexadécimal. En bas, le texte lu.</p>
   </div>
 
   <div class="bloc">
     <h3>«&nbsp;Changer l’encodage&nbsp;»&nbsp;: deux gestes à ne pas confondre</h3>
-    <p>Ce fichier contient le mot «&nbsp;Été&nbsp;», encodé en UTF-8. Le logiciel l’a ouvert avec Windows-1252. Beaucoup de menus proposent de «&nbsp;changer l’encodage&nbsp;», mais ces mots désignent deux gestes très différents. Essayez-les.</p>
+    <p>Ce fichier contient le mot «&nbsp;Été&nbsp;», encodé en UTF-8. Le logiciel l’a ouvert avec Windows-1252. Beaucoup de menus proposent de «&nbsp;changer l’encodage&nbsp;», mais ces mots désignent deux gestes très différents.</p>
     <div class="gestes">
       <div>
         <h4>Relire</h4>
@@ -747,13 +746,12 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
       </div>
       <canvas id="h-photo" role="img" aria-label="Un coucher de soleil sur un lac, dessiné avec cette profondeur"></canvas>
     </div>
-    <p class="marge">Cette idée de profondeur reviendra avec le son.</p>
   </div>
 
   <div class="bloc">
     <h3>Le HDR&nbsp;: des nombres pour la lumière forte</h3>
     <p>Dans une image ordinaire, 255 veut dire «&nbsp;aussi blanc que possible&nbsp;». Une feuille de papier et le soleil portent alors le même numéro. Le HDR, pour <em>High Dynamic Range</em> ou grande étendue de lumière, leur donne des numéros différents.</p>
-    <p>Pour cela, chaque numéro correspond à une luminosité précise, mesurée en nits. Un nit est la lumière d’une bougie répartie sur un mètre carré. Choisissez une lumière et comparez.</p>
+    <p>Pour cela, chaque numéro correspond à une luminosité précise, mesurée en nits. Un nit est la lumière d’une bougie répartie sur un mètre carré.</p>
     <div class="champ marge"><label for="l-nits"><span id="l-nom"></span><output id="l-nits-v" for="l-nits"></output></label><input type="range" id="l-nits" min="0" max="100" value="80" aria-label="Luminosité"></div>
     <div class="deux marge">
       <div><h4>Image ordinaire, 8 bits</h4><div class="echelle" aria-hidden="true"><i id="l-sdr"></i></div><dl class="codes" id="l-sdr-c"></dl></div>
@@ -771,7 +769,6 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   <div class="bloc">
     <h3>À vous de jouer&nbsp;: retrouvez cette couleur</h3>
     <div class="pile">
-      <p>Chaque curseur avance de 32 en 32. La couleur cherchée tombe toujours sur un cran, donc on peut la retrouver exactement.</p>
       <div>
         <div class="noms"><span>Couleur à trouver</span><span>Votre pixel</span></div>
         <div class="paire" aria-hidden="true"><div id="d-cible"></div><div id="d-moi"></div></div>
@@ -804,7 +801,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
   </div>
 
   <h3>Des pixels bout à bout</h3>
-  <p>Voici <span class="chiffres">384</span> pixels à la file. Pour en faire une image, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;? Cherchez la bonne largeur.</p>
+  <p>Pour faire une image de cette file, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;?</p>
   <div class="marge"><div class="vues" id="r-images" role="group" aria-label="Image à reconstituer" style="max-width:560px"></div></div>
   <div class="file marge" id="r-file" role="img" aria-label="384 pixels sur une seule ligne"></div>
   <div class="deux marge">
@@ -822,7 +819,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>Créer une image</h3>
-    <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Cliquer sur la toile les écrit au bon endroit de la file. Peignez, ou regardez la machine faire.</p>
+    <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Cliquer sur la toile les écrit au bon endroit de la file.</p>
     <p>Un appareil photo fait la même chose sans pinceau&nbsp;: derrière l’objectif, des millions de cases minuscules mesurent la lumière reçue, et chaque mesure devient un nombre.</p>
     <div class="deux marge">
       <div class="pile">
@@ -831,7 +828,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
       </div>
       <div class="pile">
         <div class="nuancier menu" id="t-couleurs" role="group" aria-label="Palette"></div>
-        <div><label class="nom" for="t-choix">Ou choisissez une autre couleur</label><input type="color" id="t-choix" value="#1fa39a"></div>
+        <div><label class="nom" for="t-choix">Autre couleur</label><input type="color" id="t-choix" value="#1fa39a"></div>
         <div class="rang"><button type="button" class="btn" id="t-demo">Dessiner un sourire</button><button type="button" class="btn" id="t-effacer">Vider la toile</button></div>
         <p class="cle" id="t-titre"></p>
         <dl class="codes" id="t-codes"></dl>
@@ -842,7 +839,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>Retoucher, c’est calculer</h3>
-    <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres. Touchez un pixel pour le suivre, puis choisissez un filtre.</p>
+    <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres.</p>
     <div class="deux marge" id="i-atelier">
       <div class="pile">
         <div class="grille" id="i-grille" role="grid" aria-label="Toucan de 24 pixels sur 16"></div>
@@ -879,11 +876,11 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 <section class="salle" id="fichier" aria-labelledby="t-fichier">
   <div class="intro">
     <h2 id="t-fichier">Entrez dans un fichier image</h2>
-    <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP, pour «&nbsp;bitmap&nbsp;», range en général les pixels tels quels, sans les compresser. On peut donc le lire octet par octet et voir l’image apparaître.</p>
+    <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP, pour «&nbsp;bitmap&nbsp;», range en général les pixels tels quels, sans les compresser. On peut donc le lire octet par octet.</p>
   </div>
 
   <h3>Les octets défilent, l’image se dessine</h3>
-  <p>Le fichier commence par un petit mode d’emploi de 54 octets, que nous ouvrirons plus bas. Tout le reste, ce sont les pixels, trois octets chacun. Lançons la lecture.</p>
+  <p>Le fichier commence par un petit mode d’emploi de 54 octets. Tout le reste, ce sont les pixels, trois octets chacun.</p>
   <canvas id="f-flux" class="marge" role="img" aria-label="Les octets du fichier défilent sous une tête de lecture"></canvas>
   <label class="sr" for="f-pos">Position dans le fichier</label>
   <div><input type="range" id="f-pos" min="0" value="0"></div>
@@ -904,14 +901,13 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
 
   <div class="bloc">
     <h3>Le mode d’emploi, champ par champ</h3>
-    <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le programme ne saurait ni où commencent les pixels, ni quand aller à la ligne. L’en-tête a lui-même deux parties, puis viennent les pixels.</p>
+    <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le programme ne saurait ni où commencent les pixels, ni quand aller à la ligne.</p>
     <div class="morceaux chiffres" id="q-plan"></div>
-    <p>Touchez un champ pour savoir à quoi il sert, puis faussez-le pour voir ce qui se passe.</p>
     <div class="carte" id="q-carte"></div>
     <div class="lecteur">
       <div class="pile">
         <canvas id="q-image" role="img" aria-label="L’image telle que le programme la comprend"></canvas>
-        <label class="coche"><input type="checkbox" id="q-fausser">Fausser ce champ</label>
+        <label class="coche"><input type="checkbox" id="q-fausser">Y mettre une valeur fausse</label>
         <p id="q-effet" aria-live="polite"></p>
       </div>
       <div class="pile detail" aria-live="polite">
@@ -941,7 +937,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
     <div><dt>Une forme</dt><dd class="chiffres">(0, 0), (4, 0), (2, 3)</dd><dd>Trois positions suffisent pour décrire un triangle. Pour le déplacer, on additionne.</dd></div>
     <div><dt>Une image compressée</dt><dd class="chiffres">12 × bleu</dd><dd>Au lieu de répéter douze fois le même pixel, on note combien de fois il revient.</dd></div>
   </dl>
-  <p style="margin-top:36px">Ce sont les prochains ateliers à construire.</p>
+  <p style="margin-top:36px">Ce sont les prochains ateliers.</p>
 </section>
 </main>
 
@@ -1220,7 +1216,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
   const etapes = [...$('etapes').children];
   const cible = { x: 21, y: 13 }; // le pixel vers lequel on zoome : l'œil
   const LEGENDES = [
-    'De loin, c’est un toucan. Touchez un endroit de l’image pour vous en approcher.',
+    'De loin, c’est un toucan.',
     'De près, ce sont des carrés d’une seule couleur. On les appelle des pixels.',
     'Chaque pixel est noté par trois nombres\u00a0: sa dose de rouge, de vert et de bleu.',
     'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu\u00a0: pour la machine, il n’y a que cela.',
@@ -1677,7 +1673,7 @@ for (const salle of document.querySelectorAll('.salle:not(#accueil,#suite)')) {
     inactif('n-plus', n === 255);
     // La case en cours de frappe garde ce que le visiteur a tapé : la réécrire déplacerait son curseur.
     for (const c of cases) if (c.champ !== frappe) { c.champ.value = c.ecrire(n); c.champ.removeAttribute('aria-invalid'); }
-    $('n-saisie').textContent = 'Écrivez dans n’importe quelle case, de 0 à 255\u00a0: les autres suivent.';
+    $('n-saisie').textContent = '';
   }
   $('n-moins').addEventListener('click', () => changer(n - 1));
   $('n-plus').addEventListener('click', () => changer(n + 1));
@@ -1763,7 +1759,7 @@ function lignePosee(titre, classe, colonnes, contenu, ici = -1, tag = 'td') {
       ${ligne(`${signe} ${B}`, '', i => i < 8 ? bit(B, i) : '')}
       ${ligne(faites === colonnes ? `= ${R}` : 'Résultat', 'somme', i => i < faites ? bit(R, i) : '')}</tbody>`;
 
-    let texte = 'Calculez la première colonne, tout à droite.';
+    let texte = '';
     if (faites === colonnes) {
       texte = `${A} ${signe} ${B} = ${R}.` + (R > 255 ? ' Le résultat dépasse 255\u00a0: il ne tient plus sur un octet, il faut un neuvième bit.' : '');
     } else if (faites) {
@@ -2095,6 +2091,15 @@ function dessinerOctets(hote, ecrites, octets, lues) {
     const multiple = [...groupe.children].some(x => x.classList.contains('large') && x.style.gridRowStart === '1' && finE > k);
     poser('span', octets[k], 2, col, 1, `code ${multiple ? 'large' : ''}`).append(petit);
   }
+  // Le nom de chaque rangée, en tête, avec les mêmes boîtes que les signes pour rester aligné.
+  groupe = document.createElement('div');
+  groupe.className = 'groupe noms';
+  hote.prepend(groupe);
+  if (ecrites.length) poser('b', 'Écrit', 1, 1, 1, '');
+  const hexadecimal = document.createElement('small');
+  hexadecimal.textContent = 'Hexa';
+  poser('span', 'Décimal', 2, 1, 1, 'code').append(hexadecimal);
+  poser('b', 'Lu', 3, 1, 1, '');
   hote.setAttribute('aria-label', `${pluriel(octets.length, 'octet')}\u00a0: ${[...octets].join(', ')}`);
 }
 const encoder = (texte, table) => [...texte].map(c => ({ c, octets: TABLES[table].ecrire(c) }));
@@ -2340,7 +2345,7 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
     5: 'De nombreux écrans des années 1990 affichaient à peu près cela.',
     6: 'Il faut déjà regarder de près pour voir les marches.',
     8: 'Un octet par lumière, donc 24 bits par pixel. C’est la norme des photos et des pages web, et celle de tous les codes comme #FF8C28.',
-    10: 'La profondeur du HDR, expliqué juste après. Cette page dessine avec 8 bits\u00a0: vous ne verrez donc pas de différence avec le cran précédent.',
+    10: 'C’est la profondeur du HDR. Sur un écran ordinaire, l’œil ne voit plus la différence.',
   };
   /* Un coucher de soleil calculé point par point : ciel, halo, nuages, brume et reflets
      ne sont que des dégradés, et c'est là qu'une faible profondeur se voit. Les valeurs
@@ -2679,7 +2684,7 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
     remplirCodes($('t-codes'), couleurEnLettres(montree));
     $('t-texte').textContent = action === 'pixel'
       ? `Ces trois octets occupent les places ${choisi * 3 + 1} à ${choisi * 3 + 3} de la file, qui en compte ${N * N * 3}.`
-      : 'La couleur n’est encore que trois nombres en attente. Touchez une case pour les écrire dans l’image.';
+      : 'Ce ne sont encore que trois nombres. Aucun pixel ne les a reçus.';
   }
   function stop() {
     clearTimeout(minuterie);
@@ -2806,7 +2811,7 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
     $('i-ou').textContent = `Pixel choisi et ses voisins\u00a0: ${lieu(choisi)}`;
     $('i-titre').textContent = compte?.titre ?? 'Pixel choisi';
     remplirCodes($('i-calcul'), compte?.lignes ?? CANAUX.map(([nom], k) => [nom, String(image[choisi][k])]));
-    $('i-note').textContent = compte?.note ?? 'Choisissez un filtre pour voir le calcul.';
+    $('i-note').textContent = compte?.note ?? '';
     inactif('i-annuler', !passe.length);
     inactif('i-origine', image.every((c, i) => c.join() === origine[i].join()));
   }

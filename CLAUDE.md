@@ -31,6 +31,8 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 
 Le site est en français et vouvoie le visiteur. Les phrases sont courtes et concrètes, et un mot technique est expliqué dès sa première apparition. Une simplification est permise si elle reste vraie.
 
+Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception. Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
+
 ## Skills
 
 Utilise ceux qui correspondent au travail, s'ils sont disponibles : `frontend-design` pour un nouvel écran, `ux-copy` pour les textes, `accessibility-review` pour toute interaction nouvelle ou modifiée, `code-review` avant de livrer du code. Une petite correction n'a pas besoin de tous.
