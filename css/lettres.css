@@ -37,9 +37,9 @@
 /* ---------- Encoder, décoder ----------
    Un groupe rassemble une ou plusieurs lettres écrites, leurs octets, et ce que la seconde table en
    a lu. Les groupes passent à la ligne comme des mots. --cote, la largeur d'un octet, est réduite
-   par lettres.js quand le texte est long. */
-#tables{--commandes:15.75rem;--ideale:85vw}
-.octets{--cote-max:38;--cote:38px;display:flex;flex-wrap:wrap;align-content:start;gap:calc(var(--cote)*.22) 2px;overflow:hidden;text-align:center;font-size:calc(var(--cote)*.44/var(--echelle));font-variant-numeric:tabular-nums}
+   par lettres.js quand le texte est long. « safe » : si tout ne tient pas, le début reste visible. */
+#tables{--commandes:15.75rem;--ideale:73vw} /* deux rangées d'octets, le cas courant, remplissent la scène */
+.octets{--cote-max:64;--cote:38px;display:flex;flex-wrap:wrap;align-content:safe center;gap:calc(var(--cote)*.22) 2px;overflow:hidden;text-align:center;font-size:calc(var(--cote)*.44/var(--echelle));font-variant-numeric:tabular-nums}
 .octets .groupe{display:grid;grid-auto-columns:var(--cote);gap:2px}
 .octets b{border:1px solid var(--texte);font-size:1.2em;font-weight:600;line-height:1.4;overflow:hidden}
 .octets .code{background:var(--texte);color:var(--mur);font-weight:600;font-stretch:80%;line-height:1.2}
