@@ -20,7 +20,7 @@
     'De loin, c’est un toucan.',
     'De près, ce sont des carrés d’une seule couleur. On les appelle des pixels.',
     'Chaque pixel est noté par trois nombres\u00a0: sa dose de rouge, de vert et de bleu.',
-    'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu\u00a0: pour la machine, il n’y a que cela.',
+    'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu\u00a0: pour l’ordinateur, il n’y a que cela.',
   ];
   let etapeCourante = -1;
   let cadre = { gauche: 0, haut: 0, vus: N }; // la partie de l'image visible

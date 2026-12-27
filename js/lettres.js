@@ -145,7 +145,7 @@
       $('c-code').replaceChildren(...lignes.map(k => ligneTable([signe(k), k, hexa(k), bits(k)])));
       const commande = COMMANDES[n];
       $('c-fiche').textContent = commande ? `Commande «\u00a0${commande[1]}\u00a0». ${commande[2] ?? 'Elle réglait le dialogue entre deux machines. On ne la croise presque plus.'}`
-        : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, la machine fait une addition. Un seul bit change, celui qui vaut 32.`
+        : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, l’ordinateur fait une addition. Un seul bit change, celui qui vaut 32.`
         : n >= 48 && n <= 57 ? `Attention, le caractère «\u00a0${c}\u00a0» n’est pas le nombre ${c}\u00a0: c’est un signe, et il porte le numéro ${n}.`
         : 'Les espaces et la ponctuation ont aussi leur numéro.';
     }

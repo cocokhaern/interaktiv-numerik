@@ -21,19 +21,24 @@
 <main id="contenu">
 <header class="entree">
   <h1>Deux états suffisent pour compter</h1>
-  <p>Une machine ne connaît ni les lettres ni les images. Elle sait seulement distinguer deux états. En les enchaînant très vite, elle peut pourtant tout noter.</p>
+  <p>Un ordinateur ne sait pas ce qu’est une lettre ou une image. Il sait seulement distinguer deux états. En les combinant de multiples fois, il peut représenter, calculer et stocker n’importe quelle information.</p>
 </header>
 
 <section class="partie" id="phare" aria-labelledby="t-phare">
   <div class="texte">
     <h2 id="t-phare">Le phare et le morse</h2>
-    <p>La nuit, un phare ne sait que s’allumer ou s’éteindre. C’est assez pour envoyer un message, à condition de partager un code.</p>
+    <p>Pour envoyer un message, ce phare n’a que deux états&nbsp;: un éclat court ou un éclat long. C’est assez, à condition de partager un code.</p>
   </div>
   <div class="noyau">
-    <div class="scene"><canvas id="s-phare" role="img" aria-label="Un phare émet SOS en morse, par éclats courts et longs."></canvas></div>
+    <div class="scene"><canvas id="s-phare" role="img" aria-label="Un phare émet les chiffres 1, 2 et 3 en morse, par éclats courts et longs."></canvas></div>
     <div class="commandes">
-      <p class="cle">En morse, trois éclats courts font un S, trois éclats longs font un O.</p>
-      <p>Le morse n’est pas encore le langage des machines&nbsp;: il joue sur la <strong>durée</strong> des éclats et des silences. Les machines simplifient&nbsp;: elles avancent à un rythme régulier, et à chaque battement il n’y a que deux réponses possibles, 0 ou 1.</p>
+      <p class="cle">En morse, cinq éclats courts ou longs forment un chiffre.</p>
+      <table class="codages">
+        <tr><th scope="row">Chiffre</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr>
+        <tr><th scope="row">Morse</th><td><span class="morse" role="img" aria-label="un court, quatre longs"><i></i><i class="long"></i><i class="long"></i><i class="long"></i><i class="long"></i></span></td><td><span class="morse" role="img" aria-label="deux courts, trois longs"><i></i><i></i><i class="long"></i><i class="long"></i><i class="long"></i></span></td><td><span class="morse" role="img" aria-label="trois courts, deux longs"><i></i><i></i><i></i><i class="long"></i><i class="long"></i></span></td></tr>
+        <tr><th scope="row">Binaire</th><td>0001</td><td>0010</td><td>0011</td></tr>
+      </table>
+      <p>L’ordinateur a lui aussi deux états, notés 0 et 1. Son code est différent, mais l’idée est la même&nbsp;: deux signes suffisent, si on les combine.</p>
     </div>
   </div>
 </section>
@@ -41,7 +46,7 @@
 <section class="partie" id="supports" aria-labelledby="t-supports">
   <div class="texte">
     <h2 id="t-supports">Le même 0 et le même 1, partout</h2>
-    <p>Peu importe la matière, il suffit de deux états faciles à distinguer.</p>
+    <p>Peu importe la technologie derrière, il suffit de deux états faciles à distinguer.</p>
   </div>
   <!-- Trois noyaux dans une seule scène : chaque signal garde son explication à côté de lui. -->
   <div class="scene signaux">
@@ -66,7 +71,7 @@
     </div>
   </div>
   <div class="suites">
-    <p>Les premières machines groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
+    <p>Les premiers ordinateurs groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
     <p class="cle">Ce paquet de huit bits s’appelle un octet, ou <span lang="en">byte</span> en anglais. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
     <p class="gros">1 byte = 1 octet = 8 bits</p>
   </div>
@@ -95,14 +100,14 @@
     </div>
   </div>
   <div class="suites">
-    <p>Le décimal est notre écriture habituelle, avec dix signes, de 0 à 9. Le binaire est celle des machines, avec deux signes seulement&nbsp;: l’état des huit interrupteurs. Le nombre, lui, est le même.</p>
+    <p>Le décimal est notre écriture habituelle, avec dix signes, de 0 à 9. Le binaire est celle des ordinateurs, avec deux signes seulement&nbsp;: l’état des huit interrupteurs. Le nombre, lui, est le même.</p>
   </div>
 </section>
 
 <section class="partie" id="operations" aria-labelledby="t-operations">
   <div class="texte">
     <h2 id="t-operations">Additionner et soustraire</h2>
-    <p>La machine pose ses opérations comme à l’école, de droite à gauche, avec des retenues. Il n’y a que deux chiffres, donc très peu de cas à connaître.</p>
+    <p>L’ordinateur pose ses opérations comme à l’école, de droite à gauche, avec des retenues. Il n’y a que deux chiffres, donc très peu de cas à connaître.</p>
     <div class="vues" id="pose-op" role="group" aria-label="Opération"></div>
   </div>
   <div class="noyau">

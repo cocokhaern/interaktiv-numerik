@@ -8,9 +8,16 @@
   /* ---------- Phare, cuivre, fibre et disque ---------- */
   function signaux() {
     const ENCRE = '#1a1420', SAFRAN = '#f4ab25', CUIVRE = '#d9814a', LASER = '#ff5a52';
-    /* Le morse compte en unités de temps : un éclat court dure 1, un long 3, et le
-       silence 1 entre deux éclats, 3 entre deux lettres. D'où cette suite de 0 et de 1. */
-    const MORSE = [...'10101000111011101110001010100000000'].map(Number);
+    /* Le morse compte en unités de temps : un éclat court dure 1, un long 3, et le silence 1 entre
+       deux éclats, 3 entre deux chiffres. On en tire une suite de 0 et de 1, et la place de chaque chiffre. */
+    const MORSE = [], CHIFFRES = [];
+    [['1', '.----'], ['2', '..---'], ['3', '...--']].forEach(([chiffre, eclats]) => {
+      const debut = MORSE.length;
+      for (const eclat of eclats) MORSE.push(...(eclat === '.' ? [1] : [1, 1, 1]), 0);
+      CHIFFRES.push({ chiffre, debut, fin: MORSE.length - 1 });
+      MORSE.push(0, 0);
+    });
+    MORSE.push(0, 0, 0, 0); // une pause avant de recommencer
     const LETTRE = [...bits(83)].map(Number); // la lettre S
     const canevas = [$('s-phare'), $('s-cuivre'), $('s-fibre'), $('s-disque')];
     /* Les dessins sont composés pour un cadre d'au moins 340 × 230. Sur une grande scène, on
@@ -83,11 +90,10 @@
       creneau(g, MORSE, 16, h - 30, l - 32, 14, avance, SAFRAN);
       g.font = `650 19px ${POLICE}`;
       g.textAlign = 'center';
-      // Chaque lettre s'écrit une fois ses éclats terminés.
-      [[2.5, 5, 'S'], [13.5, 19, 'O'], [24.5, 27, 'S']].forEach(([milieu, finie, c]) => {
-        if (avance < finie) return;
-        g.fillStyle = '#fff';
-        g.fillText(c, 16 + milieu / MORSE.length * (l - 32), h - 38);
+      // Chaque chiffre s'écrit une fois ses éclats terminés.
+      g.fillStyle = '#fff';
+      CHIFFRES.filter(({ fin }) => avance >= fin).forEach(({ chiffre, debut, fin }) => {
+        g.fillText(chiffre, 16 + (debut + fin) / 2 / MORSE.length * (l - 32), h - 38);
       });
     }
 

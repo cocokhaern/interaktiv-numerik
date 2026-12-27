@@ -2,8 +2,14 @@
 #s-phare,.signaux canvas{background:var(--encre)}
 
 /* ---------- Le phare ---------- */
-#phare{--commandes:14.75rem;--ideale:230px}
+#phare{--commandes:18rem;--ideale:230px}
 #s-phare{width:100cqw;height:100cqh}
+.codages{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.codages th,.codages td{padding:.15em 0;border-bottom:1px solid var(--texte)}
+.codages [scope=row]{width:23%;text-align:left;font-weight:400}
+.morse{display:inline-flex;gap:.18em;vertical-align:middle}
+.morse i{width:.26em;height:.32em;background:currentColor}
+.morse .long{width:.78em} /* trois fois plus long, comme l'éclat */
 
 /* ---------- Cuivre, fibre et disque ----------
    Sur téléphone, chaque signal est un bloc qui tient à l'écran avec son texte. Sur grand écran,
