@@ -316,7 +316,7 @@
     const JUSTE = 'Été', MONTRES = 24;
     const origine = () => ({ octets: Uint8Array.from(encoder(JUSTE, 'UTF-8').flatMap(l => l.octets)), table: 'Windows-1252' });
     let etat = origine();
-    const DEPART = 'Le fichier est sain, mais il est lu avec la mauvaise table.';
+    const DEPART = 'Le fichier est sain, mais il est lu avec la mauvaise table. Essayez les boutons\u00a0: un seul répare le mot.';
     let note = DEPART;
     const texte = (table = etat.table) => decoder(etat.octets, table).map(l => l.c).join('');
     // Tant qu'une table au moins redonne le mot, il suffit de relire pour réparer.

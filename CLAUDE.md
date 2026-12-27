@@ -80,6 +80,8 @@ Le site est en français et vouvoie le visiteur. Les phrases sont courtes et con
 
 Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception. Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
 
+Une exception, voulue par le mainteneur : une zone réservée qui resterait vide avant le premier geste porte une invitation courte à essayer (« Écrivez un nombre dans la case de votre choix : les trois autres suivent »). Elle laisse sa place à l'explication dès qu'il y a quelque chose à expliquer.
+
 « Ordinateur » désigne ce qui calcule et stocke, « logiciel » ce qui ouvre un fichier. N'écris ni « machine » ni « programme » à leur place. Un ordinateur, un logiciel ou une table ne comprend rien et ne croit rien : il lit, compare, calcule, ou n'a pas de numéro pour un caractère.
 
 ## Skills

@@ -150,7 +150,7 @@
       boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(codeHexa(PALETTE[k][1]) === codeHexa(couleur))));
       $('t-choix').value = codeHexa(couleur).toLowerCase();
       $('t-titre').textContent = ecrit ? `Pixel écrit, ${lieu(choisi, N)}` : 'Couleur choisie';
-      const place = ecrit ? placeDans(choisi, N * N) : 'aucun pixel pour l’instant';
+      const place = ecrit ? placeDans(choisi, N * N) : 'posez un premier pixel';
       remplirCodes($('t-codes'), [...couleurEnLettres(couleur), ['Dans la file', place]]);
     }
 
@@ -281,7 +281,7 @@
       afficherLoupe();
       $('i-titre').textContent = compte?.titre ?? `Pixel choisi, ${lieu(choisi, L)}`;
       remplirCodes($('i-calcul'), compte?.lignes ?? [...couleurEnLettres(image[choisi]), ['Dans la file', placeDans(choisi, L * H)]]);
-      $('i-note').textContent = compte?.note ?? '';
+      $('i-note').textContent = compte?.note ?? 'Choisissez un pixel ou un filtre.';
       inactif($('i-annuler'), !passe.length);
       inactif($('i-origine'), image.every((c, i) => codeHexa(c) === codeHexa(origine[i])));
     }

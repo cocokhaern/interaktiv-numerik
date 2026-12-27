@@ -17,7 +17,7 @@
   const etapes = [...$('etapes').children];
   const cible = { x: 21, y: 13 }; // le pixel vers lequel on zoome : l'œil
   const LEGENDES = [
-    'De loin, c’est un toucan.',
+    'De loin, c’est un toucan. Déplacez le curseur pour vous en approcher.',
     'De près, ce sont des carrés d’une seule couleur. On les appelle des pixels.',
     'Chaque pixel est noté par trois nombres\u00a0: sa dose de rouge, de vert et de bleu.',
     'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu\u00a0: pour l’ordinateur, il n’y a que cela.',

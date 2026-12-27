@@ -361,7 +361,7 @@
         ${ligne(`${signe} ${B}`, '', i => i < 8 ? bit(B, i) : '')}
         ${ligne(faites === colonnes ? `= ${R}` : 'Résultat', 'somme', i => i < faites ? bit(R, i) : '')}</tbody>`;
 
-      let texte = '';
+      let texte = 'Avancez d’une colonne à la fois, en partant de la droite, ou changez les deux nombres.';
       if (faites === colonnes) {
         texte = `${A} ${signe} ${B} = ${R}.` + (R > 255 ? ' Le résultat dépasse 255\u00a0: il ne tient plus sur un octet, il faut un neuvième bit.' : '');
       } else if (faites) {
@@ -497,7 +497,7 @@
     function afficher() {
       // La case en cours de frappe garde ce que le visiteur a tapé : la réécrire déplacerait son curseur.
       for (const c of cases) if (c.champ !== frappe) { c.champ.value = c.ecrire(n); c.champ.removeAttribute('aria-invalid'); }
-      $('n-saisie').textContent = '';
+      $('n-saisie').textContent = 'Écrivez un nombre de 0 à 255 dans la case de votre choix\u00a0: les trois autres suivent.';
     }
     afficher();
   }
