@@ -14,6 +14,7 @@
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
 <script src="js/images.js" defer></script>
+<script src="js/glossaire.js" defer></script>
 <script src="js/image.js" defer></script>
 </head>
 <body data-atelier="image">
@@ -22,10 +23,10 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une image, c’est une file de pixels</h1>
-  <p>La mémoire d’un ordinateur n’a ni lignes ni colonnes&nbsp;: les octets y sont rangés l’un derrière l’autre. Une image y est donc une longue file de couleurs. Notée ainsi, pixel par pixel, elle s’appelle un bitmap.</p>
+  <p>La mémoire d’un ordinateur n’a ni lignes ni colonnes&nbsp;: les <button type="button" class="mot" data-mot="octet">octets</button> y sont rangés l’un derrière l’autre. Une image y est donc une longue file de couleurs. Notée ainsi, <button type="button" class="mot" data-mot="pixel">pixel</button> par pixel, elle s’appelle un bitmap.</p>
 </header>
 
-<section class="partie" id="largeur" aria-labelledby="t-largeur">
+<section class="chapitre" id="largeur" aria-labelledby="t-largeur">
   <div class="texte">
     <h2 id="t-largeur">Des pixels bout à bout</h2>
     <p>Pour faire une image de cette file, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;?</p>
@@ -55,7 +56,7 @@
   </div>
 </section>
 
-<section class="partie" id="creer" aria-labelledby="t-creer">
+<section class="chapitre" id="creer" aria-labelledby="t-creer">
   <div class="texte">
     <h2 id="t-creer">Créer une image</h2>
     <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Poser un pixel les écrit au bon endroit de la file.</p>
@@ -82,7 +83,7 @@
   </div>
 </section>
 
-<section class="partie" id="retoucher" aria-labelledby="t-retoucher">
+<section class="chapitre" id="retoucher" aria-labelledby="t-retoucher">
   <div class="texte">
     <h2 id="t-retoucher">Retoucher, c’est calculer</h2>
     <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres.</p>

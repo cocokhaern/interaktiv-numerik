@@ -108,11 +108,11 @@ const Commun = (() => {
   mesurerTexte();
 
   /* ---------- Cadrer le noyau ----------
-     Le noyau d'une partie tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
+     Le noyau d'un chapitre tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
      qu'il dépasse en haut ou en bas. Dès qu'il agit, on fait glisser la page juste assez pour que
      l'effet et son explication soient visibles. Si tout l'est déjà, rien ne bouge. */
-  function cadrer(partie) {
-    const noyau = partie.querySelector('.noyau');
+  function cadrer(chapitre) {
+    const noyau = chapitre.querySelector('.noyau');
     // Sur grand écran le noyau n'a plus de boîte : la scène est fixe, seules les commandes défilent.
     const cible = noyau.getClientRects().length ? noyau : noyau.querySelector('.commandes');
     if (cible.offsetHeight <= innerHeight) cible.scrollIntoView({ block: 'nearest', behavior: REDUIT.matches ? 'auto' : 'smooth' });
@@ -123,8 +123,8 @@ const Commun = (() => {
   for (const [type, declencheur] of [['click', '.noyau, button'], ['change', 'input']]) {
     document.addEventListener(type, e => {
       const trajet = e.composedPath().filter(n => n instanceof Element);
-      const partie = trajet.find(n => n.matches('.partie'));
-      if (partie && trajet.some(n => n.matches(declencheur))) cadrer(partie);
+      const chapitre = trajet.find(n => n.matches('.chapitre'));
+      if (chapitre && trajet.some(n => n.matches(declencheur))) cadrer(chapitre);
     });
   }
 

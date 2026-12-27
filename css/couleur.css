@@ -55,7 +55,7 @@
   #p-couleur .codes{font-size:1.4rem}
   .noyau .commandes.canaux{gap:var(--e3)}
   .canaux .inter button{height:64px}
-  .echelles h3{font-size:var(--t-partie)}
+  .echelles h3{font-size:var(--t-chapitre)}
   .echelles .codes{font-size:1.4rem;line-height:1.5}
   :is(.echelles,#p-couleur) .codes dd{font-size:1em}
   .duel p{font-size:var(--t-sous);padding-top:var(--marge)}

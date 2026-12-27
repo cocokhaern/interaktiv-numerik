@@ -13,6 +13,7 @@
 <!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
+<script src="js/glossaire.js" defer></script>
 <script src="js/nombres.js" defer></script>
 </head>
 <body data-atelier="nombres">
@@ -24,7 +25,7 @@
   <p>Un ordinateur ne sait pas ce qu’est une lettre ou une image. Il sait seulement distinguer deux états. En les combinant de multiples fois, il peut représenter, calculer et stocker n’importe quelle information.</p>
 </header>
 
-<section class="partie" id="phare" aria-labelledby="t-phare">
+<section class="chapitre" id="phare" aria-labelledby="t-phare">
   <div class="texte">
     <h2 id="t-phare">Le phare et le morse</h2>
     <p>Pour envoyer un message, ce phare n’a que deux états&nbsp;: un éclat court ou un éclat long. C’est assez, à condition de partager un code.</p>
@@ -43,7 +44,7 @@
   </div>
 </section>
 
-<section class="partie" id="supports" aria-labelledby="t-supports">
+<section class="chapitre" id="supports" aria-labelledby="t-supports">
   <div class="texte">
     <h2 id="t-supports">Le même 0 et le même 1, partout</h2>
     <p>Peu importe la technologie derrière, il suffit de deux états faciles à distinguer.</p>
@@ -57,7 +58,7 @@
   <div class="suites"><p class="cle">Un signal à deux états, 0 ou 1, s’appelle un bit.</p></div>
 </section>
 
-<section class="partie" id="paquets" aria-labelledby="t-paquets">
+<section class="chapitre" id="paquets" aria-labelledby="t-paquets">
   <div class="texte">
     <h2 id="t-paquets">Pourquoi des paquets de huit&nbsp;?</h2>
     <p>Un bit seul ne dit que oui ou non. Pour en dire plus, on en groupe plusieurs. Chaque bit ajouté double le nombre de messages possibles.</p>
@@ -72,12 +73,12 @@
   </div>
   <div class="suites">
     <p>Les premiers ordinateurs groupaient souvent les bits par six&nbsp;: 64 messages, de quoi écrire en majuscules. En 1964, IBM choisit huit pour sa gamme System/360, et ce choix s’est imposé partout. Huit bits suffisent pour une lettre ou une nuance de couleur, et le paquet se coupe facilement en deux.</p>
-    <p class="cle">Ce paquet de huit bits s’appelle un octet, ou <span lang="en">byte</span> en anglais. C’est l’unité dans laquelle tout est rangé&nbsp;: un fichier de 1 Mo contient un million d’octets.</p>
+    <p class="cle">Ce paquet de huit bits s’appelle un octet, ou <span lang="en">byte</span> en anglais. C’est l’unité dans laquelle tout est rangé&nbsp;: un <button type="button" class="mot" data-mot="fichier">fichier</button> de 1 Mo contient un million d’octets.</p>
     <p class="gros">1 byte = 1 octet = 8 bits</p>
   </div>
 </section>
 
-<section class="partie" id="octet" aria-labelledby="t-octet">
+<section class="chapitre" id="octet" aria-labelledby="t-octet">
   <div class="texte">
     <h2 id="t-octet">Un octet = un nombre de 0 à 255</h2>
     <p>Chaque bit est un interrupteur qui a une valeur, toujours le double de celle de son voisin de droite. Le nombre est la somme des interrupteurs allumés.</p>
@@ -104,7 +105,7 @@
   </div>
 </section>
 
-<section class="partie" id="operations" aria-labelledby="t-operations">
+<section class="chapitre" id="operations" aria-labelledby="t-operations">
   <div class="texte">
     <h2 id="t-operations">Additionner et soustraire</h2>
     <p>L’ordinateur pose ses opérations comme à l’école, de droite à gauche, avec des retenues. Il n’y a que deux chiffres, donc très peu de cas à connaître.</p>
@@ -127,7 +128,7 @@
   </div>
 </section>
 
-<section class="partie" id="seize" aria-labelledby="t-seize">
+<section class="chapitre" id="seize" aria-labelledby="t-seize">
   <div class="texte">
     <h2 id="t-seize">L’hexadécimal&nbsp;: compter par seize</h2>
     <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. Rien n’oblige à choisir dix. L’hexadécimal range les mêmes objets par paquets de seize.</p>
@@ -154,7 +155,7 @@
   </div>
 </section>
 
-<section class="partie" id="moities" aria-labelledby="t-moities">
+<section class="chapitre" id="moities" aria-labelledby="t-moities">
   <div class="texte">
     <h2 id="t-moities">Un octet, deux signes</h2>
     <p>Pourquoi seize&nbsp;? Parce que quatre bits donnent exactement seize possibilités. Un octet se coupe donc en deux moitiés, et chaque moitié s’écrit avec un seul signe.</p>

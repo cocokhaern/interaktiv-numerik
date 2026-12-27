@@ -1,0 +1,12 @@
+/* Page du glossaire. Chaque thème est peint comme le mur de son atelier. */
+.theme{display:grid;gap:var(--e3);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte)}
+.theme h2 a{display:inline-block;padding:8px 0;color:inherit;text-decoration-thickness:2px;text-underline-offset:6px}
+.theme dl>div{padding:12px 0;border-top:1px solid var(--texte);scroll-margin-top:var(--e3)}
+.theme dt{font-size:var(--t-sous);font-weight:600}
+.theme dd{max-width:60ch}
+/* Le mot demandé depuis un atelier se repère à son filet épais. */
+.theme dl>:target{padding-left:14px;border-left:8px solid var(--texte)}
+@media(min-width:1000px){
+  .theme{grid-template-columns:4fr 8fr;gap:var(--e4);padding-block:var(--e5)}
+  .theme dl>div{display:grid;grid-template-columns:3fr 5fr;gap:var(--e3)}
+}

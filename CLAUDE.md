@@ -16,24 +16,51 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 Validés par le mainteneur sur l'atelier de l'image, ils valent pour toutes les pages.
 
 1. **Le téléphone d'abord, au pouce.** Une zone interactive ne capture jamais le défilement vertical, et un doigt qui passe sur un curseur ne le dérègle pas.
-2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'une partie. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
+2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'un chapitre. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
 3. **L'ensemble et son détail** se voient en même temps, au besoin côte à côte.
 4. **Rien ne saute.** La place du texte le plus long est réservée : le visuel garde sa taille quand le texte change.
 5. **Pas de défilement inutile.** Des boutons voisins partagent une seule ligne (`.rang`). S'ils sont trop nombreux, la ligne glisse (`.glissiere`).
 6. **Si un noyau ne tient pas,** raccourcis le texte, redispose ou sors un élément. Ne réduis pas les caractères du texte.
 7. **Le grand écran enrichit.** À partir de 1000 px, l'atelier devient une scène fixe qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
-8. **La même trame partout.** `entree` (titre et introduction), des `partie`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
+8. **La même trame partout.** `entree` (titre et introduction), des `chapitre`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
 9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque atelier a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-atelier`.
+
+## Glossaire de design
+
+Un même mot désigne toujours la même chose, dans les textes, le code, les issues et les échanges.
+
+| Mot | Rôle | Repère dans le code |
+|---|---|---|
+| Parcours | La suite conseillée des ateliers, présentée à l'accueil. | `#parcours` |
+| Atelier | Une page, une idée, annoncée par son titre. | `data-atelier` |
+| Mur | La couleur propre à un atelier. | `--mur` |
+| Introduction | Le titre et deux ou trois phrases : ce qu'un ordinateur ne sait pas faire, puis comment des nombres y répondent. | `.entree` |
+| Exemple d'ouverture | Un petit tableau qui place deux ou trois exemples face à leurs nombres. | `.codages` |
+| Chapitre | Une étape de l'idée, avec un seul noyau. | `.chapitre` |
+| Texte | Ce qu'il faut savoir avant de manipuler, et le choix d'un exemple. | `.texte` |
+| Noyau | Le visuel, le geste et l'explication, visibles ensemble. | `.noyau` |
+| Scène | Le visuel du noyau, fixe à droite sur grand écran. | `.scene` |
+| Commandes | Les gestes du noyau et le texte qui explique leur effet. | `.commandes` |
+| Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le chapitre. | `.cle` |
+| Suites | Un complément court, après le noyau. | `.suites` |
+| Dans vos logiciels | L'idée retrouvée dans une application, sous Windows et macOS. | `.logiciels` |
+| À retenir | La conclusion, en deux paragraphes au plus. Le second mène à l'atelier suivant. | `.conclusion` |
+| Pour aller plus loin | Des compléments repliés, inutiles pour comprendre la suite. | `.plus-loin` |
+| Porte | Le lien vers la suite, peint comme le mur où il mène. | `.porte` |
+| Sommaire | Le plan du site : barre ou colonne quand il est réduit, panneau quand il est ouvert. | `js/sommaire.js` |
+| Glossaire | La page finale, qui définit les mots du site par thème, dans l'ordre du parcours. | `glossaire.html` |
+| Mot à toucher | Un mot souligné en pointillé, qui ouvre sa définition sur place. | `.mot` |
 
 ## Choix techniques
 
 - Une page HTML par atelier, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
 - Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
 - Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`).
-- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`). Pas de duplication ni de code mort.
+- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`). Pas de duplication ni de code mort.
 - Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
-- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et toute nouvelle partie. Ajoute aussi l'atelier au parcours d'`index.html`, et mets à jour la `porte` de l'atelier précédent.
-- Chaque partie donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
+- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et tout nouveau chapitre. Ajoute aussi l'atelier au parcours d'`index.html`, et mets à jour la `porte` de l'atelier précédent.
+- Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre atelier devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouvel atelier complète la liste.
+- Chaque chapitre donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
 - Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Les caractères qui font partie d'un dessin sont divisés par `--echelle`, ceux du texte suivent le choix du lecteur.
 - Un dessin se mesure à sa scène, en `cqw` et `cqh`, et non à l'écran.
 - La police (`css/police.css`) occupe des lignes très longues : cherche avec `grep -n` et lis par plages, sans charger ces lignes.
@@ -52,6 +79,8 @@ Validés par le mainteneur sur l'atelier de l'image, ils valent pour toutes les 
 Le site est en français et vouvoie le visiteur. Les phrases sont courtes et concrètes, et un mot technique est expliqué dès sa première apparition. Une simplification est permise si elle reste vraie.
 
 Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception. Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
+
+« Ordinateur » désigne ce qui calcule et stocke, « logiciel » ce qui ouvre un fichier. N'écris ni « machine » ni « programme » à leur place. Un ordinateur, un logiciel ou une table ne comprend rien et ne croit rien : il lit, compare, calcule, ou n'a pas de numéro pour un caractère.
 
 ## Skills
 

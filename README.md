@@ -10,6 +10,8 @@ Le site propose cinq ateliers, à suivre dans l'ordre ou à ouvrir directement :
 - **Image** : une file de pixels devient une image dès que l'on trouve sa largeur, avec trois images à reconstituer. On peint ensuite pixel par pixel, puis on applique des filtres en couleur en suivant le calcul.
 - **Fichier** : les pixels d'un vrai BMP défilent octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
 
+Une page **Glossaire** clôt le parcours et définit les mots du site en une phrase. Dans les ateliers, les mots soulignés en pointillé ouvrent leur définition sur place.
+
 Chaque atelier montre où retrouver la notion dans un logiciel courant, sous Windows et sous macOS.
 
 Chaque atelier a sa page : `nombres.html`, `lettres.html`, `couleur.html`, `image.html` et `fichier.html`. Les anciennes adresses, comme `index.html#couleur`, y mènent toujours.
@@ -21,7 +23,7 @@ Télécharge le dossier entier, puis ouvre `index.html` dans un navigateur réce
 ## Organisation
 
 - Une page HTML par atelier, avec son style `css/<atelier>.css` et son script `js/<atelier>.js`.
-- `css/commun.css` et `js/commun.js` portent la mise en page et les outils partagés, `css/sommaire.css` et `js/sommaire.js` le sommaire, `js/images.js` les dessins.
+- `css/commun.css` et `js/commun.js` portent la mise en page et les outils partagés, `css/sommaire.css` et `js/sommaire.js` le sommaire, `js/images.js` les dessins, `js/glossaire.js` les définitions.
 - `CLAUDE.md` décrit les principes du design et les contrôles à faire avant de livrer.
 
 ## Mise en ligne avec GitHub Pages

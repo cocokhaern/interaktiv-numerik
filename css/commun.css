@@ -29,7 +29,7 @@
   --marge:16px;                /* du texte au bord de l'écran */
   /* Tailles de texte */
   --t-titre:clamp(2.4rem,5.4vw,4.6rem);
-  --t-partie:clamp(1.8rem,3vw,2.6rem);
+  --t-chapitre:clamp(1.8rem,3vw,2.6rem);
   --t-sous:1.3rem;
   --t-corps:1.0625rem;
   --t-petit:1rem;
@@ -43,7 +43,7 @@
 /* Chaque atelier a son mur peint. L'attribut data-atelier sert à la page entière, mais aussi à son
    numéro dans le sommaire et à la porte qui y mène : la couleur n'est écrite qu'ici.
    --scene est le fond de la scène, assez proche du mur pour rester dans la même salle. */
-[data-atelier=accueil]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12}
+[data-atelier=accueil],[data-atelier=glossaire]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12}
 [data-atelier=nombres]{--mur:var(--blanc);--texte:var(--encre);--scene:#ecebea}
 [data-atelier=lettres]{--mur:var(--brique);--texte:var(--blanc);--scene:#822617}
 [data-atelier=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000}
@@ -58,7 +58,7 @@ body{margin:0;padding-bottom:var(--barre);background:var(--mur);color:var(--text
 h1,h2,h3,p,dl,dd,ul{margin:0}
 h1,h2,h3{line-height:1.06;text-wrap:balance}
 h1{font-size:var(--t-titre);font-weight:650;font-stretch:88%;letter-spacing:-.03em}
-h2{font-size:var(--t-partie);font-weight:600;font-stretch:88%;letter-spacing:-.02em}
+h2{font-size:var(--t-chapitre);font-weight:600;font-stretch:88%;letter-spacing:-.02em}
 h3{font-size:var(--t-sous);font-weight:600}
 p{max-width:60ch;text-wrap:pretty}
 canvas{display:block;width:100%}
@@ -74,18 +74,18 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .evitement:not(:focus){clip-path:inset(50%)}
 
 /* ---------- La trame d'un atelier ----------
-   entree, partie (autant qu'il en faut), logiciels, conclusion, plus-loin, porte.
+   entree, chapitre (autant qu'il en faut), logiciels, conclusion, plus-loin, porte.
    Même ordre et mêmes classes sur toutes les pages. */
-.entree,.partie,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
+.entree,.chapitre,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
 .entree{display:grid;gap:var(--e2)}
-.partie,.logiciels{border-top:1px solid var(--texte)}
+.chapitre,.logiciels{border-top:1px solid var(--texte)}
 .texte,.commandes,.suites{display:grid;gap:var(--e2);align-content:start}
-/* Le noyau d'une partie réunit ce qui se comprend ensemble : le visuel, le geste qui le change et
+/* Le noyau d'un chapitre réunit ce qui se comprend ensemble : le visuel, le geste qui le change et
    l'explication de ce qui vient de changer. Il tient toujours en entier à l'écran, pour qu'on
    n'ait jamais à remonter puis redescendre. L'introduction et le choix d'un exemple viennent
    avant (.texte), les compléments après (.suites).
    Sur téléphone, les commandes et leur texte ont une hauteur réservée, et le visuel prend ce qui
-   reste, sans dépasser sa taille idéale. Chaque partie donne donc deux mesures :
+   reste, sans dépasser sa taille idéale. Chaque chapitre donne donc deux mesures :
      --commandes, en rem, multipliée par --echelle pour suivre la taille de texte choisie par le lecteur ;
      --ideale, la hauteur du visuel quand il occupe toute la largeur. */
 .noyau{margin:var(--e3) calc(-1*var(--marge)) var(--e2)} /* bord à bord : la largeur d'un téléphone est précieuse */
@@ -110,14 +110,14 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 
 /* La porte vers l'atelier suivant laisse voir la couleur de son mur. */
 .porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte);text-decoration:none}
-.porte strong{font-size:var(--t-partie);font-weight:650;font-stretch:88%;letter-spacing:-.02em;line-height:1.06}
+.porte strong{font-size:var(--t-chapitre);font-weight:650;font-stretch:88%;letter-spacing:-.02em;line-height:1.06}
 .porte:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .porte:focus-visible{outline-offset:-6px}
 
 @media(min-width:1000px){
   .entree{grid-template-columns:7fr 5fr;gap:var(--e4);align-items:end}
-  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
-  .noyau{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes de la partie */
+  .chapitre{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
+  .noyau{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes du chapitre */
   .texte,.noyau .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3)}
   .texte{padding-top:var(--e4)}
   .noyau .commandes{gap:var(--e2);min-height:0}
@@ -188,6 +188,12 @@ input[type=range]:focus-visible{outline-offset:0}
 .fenetre{border:1px solid var(--texte);background:var(--blanc);color:var(--encre)}
 .fenetre>p:first-child{max-width:none;padding:6px 14px;background:var(--encre);color:var(--blanc);font-weight:600;font-size:var(--t-petit)}
 .cle{font-size:1.2rem;line-height:1.35;font-weight:600}
+/* Quelques exemples face à leurs nombres : une colonne par exemple, une ligne par écriture. */
+.codages{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-stretch:85%;font-weight:600;font-variant-numeric:tabular-nums}
+.codages th,.codages td{padding:.15em 0;border-bottom:1px solid var(--texte)}
+.codages td{font-stretch:75%} /* étroit : trois octets en binaire tiennent côte à côte sur un petit téléphone */
+.codages [scope=row]{width:23%;text-align:left;font-weight:400}
+@media(min-width:1000px){.entree .codages{grid-column:2}}
 .codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
 .codes dd{font-weight:650;font-stretch:82%}
 .logiciels dl{display:grid;gap:var(--e3);margin-top:var(--e3)}
@@ -195,3 +201,17 @@ input[type=range]:focus-visible{outline-offset:0}
 @media(min-width:1000px){.logiciels dl{grid-template-columns:1fr 1fr;gap:var(--e4)}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important}}
+
+/* ---------- Mots du glossaire ----------
+   Le pointillé distingue un mot expliqué d'un lien, qui change de page. */
+.mot{display:inline;padding:0;border:0;background:none;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.mot:hover{text-decoration-style:solid}
+/* Sur téléphone, la définition se pose au-dessus de la barre, près du pouce. */
+.definition{position:fixed;inset:auto 0 var(--barre);width:100%;margin:0;padding:var(--e1) var(--marge) var(--e2);border:0;background:var(--safran);color:var(--encre);font-size:var(--t-corps);font-weight:400;font-stretch:100%;line-height:1.5}
+.definition:popover-open{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 var(--e2)}
+.definition strong{font-size:var(--t-sous)}
+.definition button{width:44px;height:44px;margin-right:-12px;padding:0;border:0;background:none;font-size:1.8rem;line-height:1}
+.definition p{grid-column:1/-1}
+.definition .renvoi{justify-self:start;padding:10px 0}
+.definition :focus-visible{outline-color:var(--encre)}
+@media(min-width:1000px){.definition{position:absolute;inset:calc(var(--y) + 6px) auto auto min(var(--x),100vw - 400px);width:360px;padding-inline:var(--e2)}}

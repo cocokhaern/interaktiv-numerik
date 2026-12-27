@@ -13,6 +13,7 @@
 <!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
+<script src="js/glossaire.js" defer></script>
 <script src="js/lettres.js" defer></script>
 </head>
 <body data-atelier="lettres">
@@ -21,10 +22,15 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une lettre, c’est un numéro</h1>
-  <p>Pour écrire avec des nombres, il suffit de se mettre d’accord sur une table qui donne un numéro à chaque caractère. Encore faut-il que tout le monde utilise la même.</p>
+  <p>Un ordinateur ne sait pas lire. Il sait seulement stocker et comparer des nombres. Pour lui confier un texte, on donne un numéro à chaque caractère, dans une table que tout le monde partage.</p>
+  <table class="codages">
+    <tr><th scope="row">Lettre</th><th scope="col">O</th><th scope="col">U</th><th scope="col">I</th></tr>
+    <tr><th scope="row">Numéro</th><td>79</td><td>85</td><td>73</td></tr>
+    <tr><th scope="row">Binaire</th><td>01001111</td><td>01010101</td><td>01001001</td></tr>
+  </table>
 </header>
 
-<section class="partie" id="ascii" aria-labelledby="t-ascii">
+<section class="chapitre" id="ascii" aria-labelledby="t-ascii">
   <div class="texte">
     <h2 id="t-ascii">La table ASCII, celle de départ</h2>
     <p>Publiée en 1963 aux États-Unis et complétée en 1967, elle compte 128 numéros. Les 32 premiers et le dernier ne sont pas des signes à lire, mais des commandes. Elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble. Plusieurs servent encore tous les jours.</p>
@@ -41,10 +47,10 @@
   </div>
 </section>
 
-<section class="partie" id="accents" aria-labelledby="t-accents">
+<section class="chapitre" id="accents" aria-labelledby="t-accents">
   <div class="texte">
     <h2 id="t-accents">Les accents&nbsp;: 128 places de plus, et chacun sa table</h2>
-    <p>ASCII n’utilise que sept bits. Avec le huitième, on gagne les numéros 128 à 255. Mais 128 places ne suffisent pas pour toutes les langues&nbsp;: chaque région a donc rempli cette moitié à sa façon. Windows appelle ces tables «&nbsp;ANSI&nbsp;», un surnom trompeur, car l’institut ANSI ne les a pas normalisées.</p>
+    <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255. Mais 128 places ne suffisent pas pour toutes les langues&nbsp;: chaque région a donc rempli cette moitié à sa façon. Windows appelle ces tables «&nbsp;ANSI&nbsp;», un surnom trompeur, car l’institut ANSI ne les a pas normalisées.</p>
   </div>
   <div class="noyau">
     <div class="scene"><div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div></div>
@@ -58,10 +64,10 @@
   </div>
 </section>
 
-<section class="partie" id="unicode" aria-labelledby="t-unicode">
+<section class="chapitre" id="unicode" aria-labelledby="t-unicode">
   <div class="texte">
     <h2 id="t-unicode">Unicode et <span class="entier">UTF-8</span>&nbsp;: une table pour tout le monde</h2>
-    <p>Unicode donne un numéro unique à chaque caractère de toutes les écritures, emojis compris. Il existe trois façons d’écrire ces numéros en octets. La plus courante est UTF-8&nbsp;: c’est la norme du web aujourd’hui.</p>
+    <p>Unicode donne un numéro unique à chaque caractère de presque toutes les écritures, emojis compris. Il existe trois façons d’écrire ces numéros en <button type="button" class="mot" data-mot="octet">octets</button>. La plus courante est UTF-8&nbsp;: c’est la norme du web aujourd’hui.</p>
   </div>
   <div class="noyau">
     <div class="scene"><div class="formats" id="v-formats"></div></div>
@@ -73,10 +79,10 @@
   </div>
 </section>
 
-<section class="partie" id="tables" aria-labelledby="t-tables">
+<section class="chapitre" id="tables" aria-labelledby="t-tables">
   <div class="texte">
     <h2 id="t-tables">Encodé avec une table, décodé avec une autre</h2>
-    <p>Encoder, c’est transformer les lettres en octets. Décoder, c’est faire le chemin inverse. Un fichier texte ne dit pas toujours quelle table a servi&nbsp;: si le logiciel se trompe, les octets sont mal interprétés.</p>
+    <p>Encoder, c’est transformer les lettres en octets. Décoder, c’est faire le chemin inverse. Un <button type="button" class="mot" data-mot="fichier">fichier</button> texte ne dit pas toujours quelle table a servi&nbsp;: si le logiciel se trompe, les octets sont mal interprétés.</p>
     <div><label class="nom" for="b-texte">Votre texte</label><input class="saisie" id="b-texte" maxlength="12" value="Noël à 5 €" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   </div>
   <div class="noyau">
@@ -96,7 +102,7 @@
   </div>
 </section>
 
-<section class="partie" id="relire" aria-labelledby="t-relire">
+<section class="chapitre" id="relire" aria-labelledby="t-relire">
   <div class="texte">
     <h2 id="t-relire">«&nbsp;Changer l’encodage&nbsp;»&nbsp;: deux gestes à ne pas confondre</h2>
     <p>Beaucoup de menus proposent de «&nbsp;changer l’encodage&nbsp;». <strong>Relire</strong>, c’est décoder les mêmes octets avec une autre table&nbsp;: le fichier ne change pas. <strong>Convertir</strong>, c’est garder le texte affiché et réécrire ses octets&nbsp;: le fichier change.</p>

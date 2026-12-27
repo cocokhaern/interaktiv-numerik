@@ -112,8 +112,8 @@
   function ascii() {
     // Les 32 premiers numéros et le 127 sont des commandes : sigle officiel, nom, et rôle des plus connues.
     const COMMANDES = [
-      ['NUL', 'vide', 'Un octet à zéro. Beaucoup de programmes s’en servent pour marquer la fin d’un texte.'],
-      ['SOH', 'début d’en-tête'], ['STX', 'début du texte'], ['ETX', 'fin du texte', 'Sur un clavier, Ctrl + C envoie ce numéro à un terminal : c’est ainsi qu’on interrompt un programme.'],
+      ['NUL', 'vide', 'Un octet à zéro. Beaucoup de logiciels s’en servent pour marquer la fin d’un texte.'],
+      ['SOH', 'début d’en-tête'], ['STX', 'début du texte'], ['ETX', 'fin du texte', 'Sur un clavier, Ctrl + C envoie ce numéro à un terminal : c’est ainsi qu’on interrompt un logiciel.'],
       ['EOT', 'fin de transmission'], ['ENQ', 'demande de réponse'], ['ACK', 'bien reçu'],
       ['BEL', 'sonnerie', 'Elle faisait tinter une vraie cloche pour appeler l’opérateur. Un terminal bipe encore quand il la reçoit.'],
       ['BS', 'retour arrière', 'Le chariot reculait d’une case. C’est l’origine de la touche qui efface le caractère précédent.'],
@@ -275,7 +275,7 @@
       if (!lettres.length) return 'Écrivez quelque chose pour voir ses octets.';
       if (!speciale) return 'Il n’y a ici que des caractères d’ASCII. Leurs numéros sont les mêmes dans toutes ces tables\u00a0: le texte se lit bien partout. Ajoutez un accent pour voir la différence.';
       const perdu = lettres.find(l => l.octets === INCONNU);
-      if (perdu) return `La table ${ecrit} ne connaît pas ${cite(perdu.c)}. Un «\u00a0?\u00a0» a pris sa place dans le fichier\u00a0: aucune table ne pourra retrouver le caractère.`;
+      if (perdu) return `La table ${ecrit} n’a pas de numéro pour ${cite(perdu.c)}. Un «\u00a0?\u00a0» a pris sa place dans le fichier\u00a0: aucune table ne pourra retrouver le caractère.`;
       if (ecrit === lu) return `La même table a servi pour encoder et pour décoder\u00a0: le texte est intact. Ici, ${cite(speciale.c)} occupe ${pluriel(speciale.octets.length, 'octet')}.`;
       // La première lettre abîmée sert d'exemple.
       let i = 0;
@@ -291,7 +291,7 @@
       if (lu === 'UTF-8' && lue.c !== ERREUR) return `En ${ecrit}, ${cite(c)} est un seul octet, ${octets[0]}. En UTF-8, cet octet et ${lue.n > 2 ? 'les suivants' : 'le suivant'} forment par hasard un autre caractère, ${cite(lue.c)}. Le fichier, lui, est intact\u00a0: décodez-le en ${ecrit}.`;
       if (lu === 'UTF-8') return `En ${ecrit}, ${cite(c)} est un seul octet, ${octets[0]}. En UTF-8, un octet supérieur à 127 ne va jamais seul\u00a0: le signe ${ERREUR} marque l’erreur. Le fichier, lui, est intact\u00a0: décodez-le en ${ecrit}.`;
       const vu = octets.map(o => TABLES[lu].lire([o])[0]).join('');
-      if (ecrit === 'UTF-8') return `En UTF-8, ${cite(c)} occupe ${octets.length} octets\u00a0: ${octets.join(', ')}. ${lu} croit que chaque octet est une lettre et lit ${cite(vu)}. Les octets sont pourtant intacts\u00a0: décodez-les en UTF-8.`;
+      if (ecrit === 'UTF-8') return `En UTF-8, ${cite(c)} occupe ${octets.length} octets\u00a0: ${octets.join(', ')}. Avec ${lu}, chaque octet est une lettre, et on lit ${cite(vu)}. Les octets sont pourtant intacts\u00a0: décodez-les en UTF-8.`;
       return `Le numéro ${octets[0]} désigne ${cite(c)} en ${ecrit}, mais ${vu === ERREUR ? 'rien du tout' : cite(vu)} en ${lu}. L’octet est le même, seule la table change.`;
     }
 

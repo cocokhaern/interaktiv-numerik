@@ -1,4 +1,4 @@
-/* Atelier des nombres. Dans chaque partie, l'état est un nombre (ou deux), et « afficher » redessine
+/* Atelier des nombres. Dans chaque chapitre, l'état est un nombre (ou deux), et « afficher » redessine
    tout à partir de lui. */
 (() => {
   const {

@@ -14,6 +14,7 @@
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
 <script src="js/images.js" defer></script>
+<script src="js/glossaire.js" defer></script>
 <script src="js/fichier.js" defer></script>
 </head>
 <body data-atelier="fichier">
@@ -22,10 +23,10 @@
 <main id="contenu">
 <header class="entree">
   <h1>Entrez dans un fichier image</h1>
-  <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP, pour «&nbsp;bitmap&nbsp;», range en général les pixels tels quels, sans les compresser. On peut donc le lire octet par octet.</p>
+  <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP, pour «&nbsp;bitmap&nbsp;», range en général les <button type="button" class="mot" data-mot="pixel">pixels</button> tels quels, sans les <button type="button" class="mot" data-mot="compression">compresser</button>. On peut donc le lire <button type="button" class="mot" data-mot="octet">octet</button> par octet.</p>
 </header>
 
-<section class="partie" id="lecture" aria-labelledby="t-lecture">
+<section class="chapitre" id="lecture" aria-labelledby="t-lecture">
   <div class="texte">
     <h2 id="t-lecture">Les octets défilent, l’image se dessine</h2>
     <p>Le fichier commence par un petit mode d’emploi de 54 octets. Tout le reste, ce sont les pixels, trois octets chacun.</p>
@@ -57,7 +58,7 @@
   </div>
 </section>
 
-<section class="partie" id="entete" aria-labelledby="t-entete">
+<section class="chapitre" id="entete" aria-labelledby="t-entete">
   <div class="texte">
     <h2 id="t-entete">Le mode d’emploi, champ par champ</h2>
     <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le programme ne saurait ni où commencent les pixels, ni quand aller à la ligne.</p>
