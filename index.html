@@ -1010,11 +1010,13 @@ function toile(canevas) {
   g.clearRect(0, 0, l, h);
   return { g, l, h };
 }
-/* Dessine le pixel de colonne x et de ligne y, chaque côté mesurant « c ». Les
-   bords sont arrondis à l'entier : sinon, de fines fentes claires apparaissent. */
+/* Dessine le pixel de colonne x et de ligne y, chaque côté mesurant « c ». Les bords
+   sont arrondis au point d'écran, qui n'est pas l'unité du dessin quand l'affichage est
+   agrandi (à 125 %, par exemple) : sinon, de fines fentes claires apparaissent. */
 function carre(g, x, y, c) {
-  const gauche = Math.round(x * c), haut = Math.round(y * c);
-  g.fillRect(gauche, haut, Math.round((x + 1) * c) - gauche, Math.round((y + 1) * c) - haut);
+  const d = g.getTransform().a, caler = v => Math.round(v * d) / d;
+  const gauche = caler(x * c), haut = caler(y * c);
+  g.fillRect(gauche, haut, caler((x + 1) * c) - gauche, caler((y + 1) * c) - haut);
 }
 /* Fait passer une valeur de 0 à 1 en « duree » millisecondes. Renvoie une
    fonction qui interrompt le mouvement. Sans animation souhaitée, on saute à la fin. */
@@ -2344,7 +2346,10 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
     const n = PROFONDEURS[$('h-bits').value], niveaux = 2 ** n;
     // On découpe la course en marches de même largeur, puis on répartit les nuances de 0 à 255.
     const arrondir = v => Math.min(niveaux - 1, Math.floor(v / 256 * niveaux)) * 255 / (niveaux - 1);
-    const { g, l, h } = toile($('h-degrade')), rang = h / 4;
+    const { g } = toile($('h-degrade')), { width: l, height: h } = g.canvas, rang = h / 4;
+    /* On dessine directement en points d'écran. Avec un affichage agrandi à 125 %, un bord
+       posé entre deux points laisserait sinon un trait sombre entre deux nuances. */
+    g.setTransform(1, 0, 0, 1, 0, 0);
     /* Une seule lumière par rangée, puis les trois ensemble. Avec un dégradé de
        plusieurs teintes, chaque lumière changerait de marche à un endroit différent
        et les bandes sembleraient irrégulières. */
@@ -2353,7 +2358,7 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
       for (let i = 0; i < marches; i++) {
         const x = Math.round(i / marches * l), v = Math.round(i * 255 / (marches - 1));
         g.fillStyle = rgb(lumiere.map(k => k * v));
-        g.fillRect(x, Math.round(r * rang), Math.round((i + 1) / marches * l) - x, Math.ceil(rang));
+        g.fillRect(x, Math.round(r * rang), Math.round((i + 1) / marches * l) - x, Math.round((r + 1) * rang) - Math.round(r * rang));
       }
     });
     const c = $('h-photo'), image = new ImageData(COTE, COTE);
