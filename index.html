@@ -152,6 +152,19 @@ details h4{margin:12px 0 0;font-size:1.25rem}
 .vues button{min-height:44px;padding:4px;border:0;background:none;font-weight:550;font-stretch:88%;line-height:1.2}
 .vues [aria-pressed=true]{background:var(--texte);color:var(--mur)}
 select,textarea,.saisie{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--texte);border-radius:0;background:var(--blanc);color:var(--encre);font:600 1.1rem/1.4 "Instrument Sans",system-ui,sans-serif}
+/* Le menu déroulant est dessiné par le système, avec ses propres couleurs de survol, parfois
+   illisibles sur les nôtres. Les navigateurs récents acceptent « base-select » : le menu suit
+   alors nos couleurs. Les autres gardent le leur, avec au moins un fond et un texte imposés. */
+option{background:var(--blanc);color:var(--encre)}
+@supports(appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select{align-items:center;justify-content:space-between;cursor:pointer}
+  select:hover,select:open{background:var(--blanc);color:var(--encre)}
+  ::picker(select){margin:0;padding:0;border:1px solid var(--encre);border-radius:0;background:var(--blanc);color:var(--encre);box-shadow:none}
+  option{min-height:44px;padding:8px 12px;border-radius:0}
+  option:focus-visible{background:var(--safran);color:var(--encre);outline:0} /* la ligne atteinte au clavier */
+  option:hover,option:active{background:var(--encre);color:var(--blanc)}
+}
 .nom{display:block;margin-bottom:6px;font-weight:550}
 /* Les écritures d'un même nombre, toujours présentées ensemble. */
 .ecritures{display:grid;gap:1px;margin-top:28px;border-block:1px solid var(--texte);background:var(--texte)}
