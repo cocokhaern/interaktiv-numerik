@@ -13,11 +13,18 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 
 ## Choix techniques
 
-- Tout tient dans `index.html` (HTML, CSS, JavaScript natif, police en base64). Il s'ouvre d'un double-clic, hors ligne, et GitHub Pages le sert tel quel. N'ajoute donc ni build, ni dépendance, ni fichier chargé à côté.
-- La police occupe une seule ligne très longue au début du fichier : cherche avec `grep -n` et lis par plages, sans charger cette ligne.
+- Une page HTML par atelier, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance. La migration est en cours : `image.html` suit la nouvelle structure, les autres ateliers sont encore dans `index.html`.
+- Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
+- Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`).
+- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js` et `js/sommaire.js`. Un atelier n'a en propre que `css/<atelier>.css` et `js/<atelier>.js`. Pas de duplication ni de code mort.
+- Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
+- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et toute nouvelle partie.
+- Conçois d'abord pour le téléphone, au pouce : une zone interactive ne capture jamais le défilement vertical. À partir de 1000 px, l'atelier devient une scène qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
+- La police (`css/police.css`, et le début d'`index.html`) occupe une seule ligne très longue : cherche avec `grep -n` et lis par plages, sans charger cette ligne.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
-- Chaque atelier est une section avec sa propre ancre et son propre mur de couleur, défini par `--mur` et `--texte`.
+- Chaque atelier a son propre mur de couleur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-atelier`.
+- Chaque atelier suit la même trame, avec les mêmes classes : `entree` (titre et introduction), des `partie`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers le suivant).
 - Le style est adulte et net, entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce.
 - Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.

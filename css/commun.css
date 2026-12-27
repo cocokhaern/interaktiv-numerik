@@ -1,0 +1,139 @@
+/* Styles partagés par toutes les pages. Ce qui ne sert qu'à un atelier va dans son propre fichier.
+
+   Deux mises en page, une seule bascule, à 1000 px :
+   - en dessous, tout tient sur une colonne et l'atelier occupe toute la largeur de l'écran ;
+   - au-dessus, l'atelier devient une « scène » : elle remplit la droite de l'écran et y reste
+     pendant que le texte et les commandes défilent à gauche.
+   Le HTML est le même dans les deux cas. Le CSS est écrit pour le téléphone, et la requête
+   « min-width:1000px » n'ajoute que ce qui change sur grand écran. */
+
+/* ---------- Jetons ---------- */
+:root{
+  color-scheme:light;
+  /* Couleurs */
+  --encre:#1a1420;
+  --blanc:#fff;
+  --safran:#f4ab25;
+  --pierre:#d6d5d3;
+  --petrole:#0c3a40;
+  --brique:#98301f;
+  /* Espacements : une seule échelle, pour que toutes les pages respirent pareil */
+  --e1:8px;
+  --e2:16px;
+  --e3:24px;
+  --e4:40px;
+  --e5:clamp(48px,7vw,96px);
+  --marge:16px;                /* du texte au bord de l'écran */
+  /* Tailles de texte */
+  --t-titre:clamp(2.4rem,5.4vw,4.6rem);
+  --t-partie:clamp(1.8rem,3vw,2.6rem);
+  --t-sous:1.3rem;
+  --t-corps:1.0625rem;
+  --t-petit:1rem;
+  /* Place réservée au sommaire réduit : une barre en bas, ou une colonne à gauche */
+  --barre:56px;
+  --colonne:64px;
+}
+@media(min-width:1000px){:root{--marge:32px}}
+
+/* Chaque atelier a son mur peint. L'attribut data-atelier sert à la page entière, mais aussi à son
+   numéro dans le sommaire et à la porte qui y mène : la couleur n'est écrite qu'ici.
+   --scene est le fond de la scène, assez proche du mur pour rester dans la même salle. */
+[data-atelier=accueil]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12}
+[data-atelier=nombres]{--mur:var(--blanc);--texte:var(--encre);--scene:#ecebea}
+[data-atelier=lettres]{--mur:var(--brique);--texte:var(--blanc);--scene:#822617}
+[data-atelier=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000}
+[data-atelier=image]{--mur:var(--pierre);--texte:var(--encre);--scene:#bfbebc} /* gris neutres, pour ne pas fausser les couleurs */
+[data-atelier=fichier]{--mur:var(--petrole);--texte:var(--blanc);--scene:#06262b}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:var(--barre)} /* la barre ne cache pas l'élément atteint au clavier */
+body{margin:0;padding-bottom:var(--barre);background:var(--mur);color:var(--texte);font:400 var(--t-corps)/1.55 "Instrument Sans",system-ui,sans-serif}
+@media(min-width:1000px){body{padding:0 0 0 var(--colonne)}}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.06;text-wrap:balance}
+h1{font-size:var(--t-titre);font-weight:650;font-stretch:88%;letter-spacing:-.03em}
+h2{font-size:var(--t-partie);font-weight:600;font-stretch:88%;letter-spacing:-.02em}
+h3{font-size:var(--t-sous);font-weight:600}
+p{max-width:60ch;text-wrap:pretty}
+canvas{display:block;width:100%}
+[hidden]{display:none!important}
+/* Chiffres de largeur égale : les nombres ne « dansent » pas quand ils changent. */
+output,.chiffres{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+/* Visible seulement quand on l'atteint au clavier : il évite de traverser le sommaire. */
+.evitement{position:fixed;top:0;left:0;z-index:20;padding:12px 18px;background:var(--encre);color:var(--blanc)}
+.evitement:not(:focus){clip-path:inset(50%)}
+
+/* ---------- La trame d'un atelier ----------
+   entree, partie (autant qu'il en faut), logiciels, conclusion, plus-loin, porte.
+   Même ordre et mêmes classes sur toutes les pages. */
+.entree,.partie,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
+.entree{display:grid;gap:var(--e2)}
+.partie,.logiciels{border-top:1px solid var(--texte)}
+.texte,.commandes{display:grid;gap:var(--e2);align-content:start}
+.scene{margin:var(--e3) calc(-1*var(--marge));background:var(--scene)} /* bord à bord : la largeur d'un téléphone est précieuse */
+/* La scène peut rester sous les yeux pendant qu'on manipule les commandes placées dessous,
+   sauf si l'écran est trop bas (téléphone couché, fort zoom) : elle le remplirait. */
+@media(max-width:600px) and (min-height:600px){.scene.suit{position:sticky;top:0;z-index:2}}
+
+.conclusion{display:grid;gap:var(--e2);background:var(--texte);color:var(--mur)} /* le mur inversé : on sait qu'on est arrivé */
+.conclusion p{max-width:46ch;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.35;font-weight:500}
+.conclusion ::selection{background:var(--mur);color:var(--texte)}
+
+.plus-loin h2{margin-bottom:var(--e3)}
+.plus-loin details{border-top:1px solid var(--texte)}
+.plus-loin details:last-child{border-bottom:1px solid var(--texte)}
+.plus-loin summary{padding:14px 0;font-size:var(--t-sous);font-weight:600;line-height:1.3;cursor:pointer}
+.plus-loin details>div{display:grid;gap:var(--e2);padding-bottom:var(--e3)}
+
+/* La porte vers l'atelier suivant laisse voir la couleur de son mur. */
+.porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte);text-decoration:none}
+.porte strong{font-size:var(--t-partie);font-weight:650;font-stretch:88%;letter-spacing:-.02em;line-height:1.06}
+.porte:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.porte:focus-visible{outline-offset:-6px}
+
+@media(min-width:1000px){
+  .entree{grid-template-columns:7fr 5fr;gap:var(--e4);align-items:end}
+  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto 1fr;padding:0}
+  .texte,.commandes{grid-column:1;padding:var(--e4) var(--marge)}
+  .commandes{padding-top:0}
+  .scene{grid-area:1/2/-1/-1;position:sticky;top:0;height:100svh;margin:0;padding:var(--marge);display:grid;place-content:center;grid-template-columns:minmax(0,1fr);justify-items:center}
+  .conclusion{min-height:60svh;align-content:center} /* assez haute pour être lue seule, même en bas de page */
+  .plus-loin{display:grid;grid-template-columns:5fr 7fr;gap:var(--e4)}
+}
+
+/* ---------- Boutons ---------- */
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:1px solid var(--texte);background:transparent;color:var(--texte);font-weight:550}
+/* Seulement avec une souris : au doigt, l'état « survolé » resterait collé après l'appui. */
+@media(hover:hover){.btn:hover:not([aria-disabled=true]){background:var(--texte);color:var(--mur)}}
+.btn[aria-disabled=true]{opacity:.45;cursor:default}
+.rang{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- Curseurs ----------
+   Le navigateur fournit le clavier, le tactile et l'annonce vocale d'un <input type="range"> :
+   on ne change donc que son apparence. « touch-action:pan-y » laisse au doigt le défilement
+   vertical (voir aussi « pointercancel » dans commun.js). */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border:1px solid var(--texte)}
+input[type=range]::-moz-range-track{height:8px;border:1px solid var(--texte)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:36px;margin-top:-14px;border:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
+input[type=range]::-moz-range-thumb{width:18px;height:36px;border:0;border-radius:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
+.champ label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.champ label{margin-bottom:6px}
+.champ output{font-size:2rem;line-height:1;font-weight:650;font-stretch:80%}
+
+input[type=range]:focus-visible{outline-offset:0}
+
+/* ---------- Éléments communs aux ateliers ---------- */
+.cle{font-size:1.2rem;line-height:1.35;font-weight:600}
+.codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
+.codes dd{font-weight:650;font-stretch:82%}
+.logiciels dl{display:grid;gap:var(--e3);margin-top:var(--e3)}
+.logiciels dt{font-size:var(--t-sous);font-weight:600}
+@media(min-width:1000px){.logiciels dl{grid-template-columns:1fr 1fr;gap:var(--e4)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important}}
