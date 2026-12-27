@@ -22,6 +22,8 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 - Conçois d'abord pour le téléphone, au pouce : une zone interactive ne capture jamais le défilement vertical. À partir de 1000 px, l'atelier devient une scène qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
 - **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'une partie. Il tient en entier dans la hauteur visible, sans remonter ni redescendre, dès 360 × 560 px sur téléphone (hauteur restante une fois les barres du navigateur déduites) et 1280 × 650 px sur PC. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`). Si le noyau ne tient pas, raccourcis le texte ou sors-en un élément ; ne rapetisse pas les caractères.
 - Chaque partie réserve la hauteur de ses commandes avec `--commandes`, calculée sur le texte le plus long : le visuel ne change pas de taille quand le texte change. Mesure tous les états, pas seulement le premier.
+- Des boutons voisins partagent une seule ligne (`.rang`) : chaque rangée gagnée est du défilement en moins.
+- Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Teste aussi avec un texte agrandi de 30 %.
 - La police (`css/police.css`, et le début d'`index.html`) occupe une seule ligne très longue : cherche avec `grep -n` et lis par plages, sans charger cette ligne.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.

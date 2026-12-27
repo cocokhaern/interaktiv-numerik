@@ -62,6 +62,19 @@ const Commun = (() => {
     e.target.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
+  /* ---------- Taille du texte ----------
+     Certains téléphones agrandissent tout le texte d'une page, sans changer les autres mesures ni
+     prévenir le CSS. On le découvre en mesurant une ligne qui devrait faire 100 pixels de haut.
+     Le CSS s'en sert pour réserver la bonne place aux textes (voir --echelle dans commun.css). */
+  function mesurerTexte() {
+    const temoin = creer('div', { textContent: '0' });
+    temoin.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1';
+    document.body.append(temoin);
+    document.documentElement.style.setProperty('--echelle', temoin.offsetHeight / 100);
+    temoin.remove();
+  }
+  mesurerTexte();
+
   /* ---------- Cadrer le noyau ----------
      Le noyau d'une partie tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
      qu'il dépasse en haut ou en bas. Dès qu'il agit, on fait glisser la page juste assez pour que

@@ -33,6 +33,7 @@
   /* Place réservée au sommaire réduit : une barre en bas, ou une colonne à gauche */
   --barre:56px;
   --colonne:64px;
+  --echelle:1;                 /* agrandissement du texte demandé au téléphone, mesuré par commun.js */
 }
 @media(min-width:1000px){:root{--marge:32px}}
 
@@ -80,14 +81,14 @@ output,.chiffres{font-variant-numeric:tabular-nums}
    avant (.texte), les compléments après (.suites).
    Sur téléphone, les commandes et leur texte ont une hauteur réservée, et le visuel prend ce qui
    reste, sans dépasser sa taille idéale. Chaque partie donne donc deux mesures :
-     --commandes, en rem, pour suivre la taille de texte choisie par le lecteur ;
+     --commandes, en rem, multipliée par --echelle pour suivre la taille de texte choisie par le lecteur ;
      --ideale, la hauteur du visuel quand il occupe toute la largeur. */
 .noyau{margin:var(--e3) calc(-1*var(--marge)) var(--e2)} /* bord à bord : la largeur d'un téléphone est précieuse */
-.scene{height:clamp(180px,100svh - var(--barre) - var(--commandes),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size} /* le dessin se mesure à la scène : 100cqw de large, 100cqh de haut */
+.scene{height:clamp(180px,100svh - var(--barre) - var(--commandes)*var(--echelle),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size} /* le dessin se mesure à la scène : 100cqw de large, 100cqh de haut */
 .noyau .cle{font-size:1.1rem}
 .noyau .codes{gap:0 12px;line-height:1.45}
 .noyau .codes dd{font-size:var(--t-petit);font-stretch:75%} /* étroit, pour que trois octets en binaire tiennent sur une ligne */
-.noyau .commandes{gap:var(--e1);min-height:var(--commandes);padding:12px var(--marge) var(--e1)}
+.noyau .commandes{gap:var(--e1);min-height:calc(var(--commandes)*var(--echelle));padding:12px var(--marge) var(--e1)}
 
 .conclusion{display:grid;gap:var(--e2);background:var(--texte);color:var(--mur)} /* le mur inversé : on sait qu'on est arrivé */
 .conclusion p{max-width:46ch;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.35;font-weight:500}
@@ -123,7 +124,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 /* Seulement avec une souris : au doigt, l'état « survolé » resterait collé après l'appui. */
 @media(hover:hover){.btn:hover:not([aria-disabled=true]){background:var(--texte);color:var(--mur)}}
 .btn[aria-disabled=true]{opacity:.45;cursor:default}
-.rang{display:flex;flex-wrap:wrap;gap:10px}
+/* Des boutons voisins restent sur une seule ligne : chaque rangée gagnée est du défilement en moins.
+   Si la place manque, leur texte passe à la ligne à l'intérieur du bouton. */
+.rang{display:flex;gap:8px}
+.rang .btn{flex:1 1 auto;padding-inline:10px;line-height:1.2}
+@media(min-width:1000px){.rang .btn{flex:0 1 auto;padding-inline:18px}}
 
 /* ---------- Curseurs ----------
    Le navigateur fournit le clavier, le tactile et l'annonce vocale d'un <input type="range"> :
@@ -137,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:36px;border:0;border-radiu
 .champ{display:grid;grid-template-columns:1fr auto;align-items:center}
 .champ input{grid-column:1/-1}
 .champ label{font-weight:600}
-.champ .btn{min-height:44px;padding-block:4px}
+.champ .btn{white-space:nowrap;min-height:44px;padding-block:4px}
 .champ output{margin-left:6px;font-size:2rem;line-height:1;font-weight:650;font-stretch:80%}
 
 input[type=range]:focus-visible{outline-offset:0}
