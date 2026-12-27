@@ -2465,6 +2465,9 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
     remplirCodes($('l-hdr-c'), [['Décimal', `${milliers(hdr)} sur 1\u00a0023`], ['Hexadécimal', hexaLong(hdr)], ['Binaire', bits(hdr, 10)]]);
     $('l-texte').textContent = nits > 100
       ? 'L’image ordinaire est bloquée à 255\u00a0: tout ce qui dépasse 100 nits devient le même blanc. En HDR10, il reste des numéros pour distinguer cette lumière d’une autre encore plus vive. Encore faut-il un écran capable de briller autant.'
+      // En bas, rien n'est écrêté : zéro est une vraie limite physique. Seule la finesse change.
+      : nits < 1
+      ? 'Vers le noir, rien n’est coupé\u00a0: 0 veut dire «\u00a0aucune lumière\u00a0», et il n’existe rien plus bas. La différence est dans la finesse. Entre 0 et 1 nit, l’image ordinaire a une quarantaine de numéros, le HDR10 environ 150. Les ombres y gardent donc plus de détails.'
       : 'Les deux formats savent noter cette lumière. Le HDR10 lui consacre simplement plus de numéros, donc des nuances plus fines.';
   }
   $('l-nits').addEventListener('input', afficher);
