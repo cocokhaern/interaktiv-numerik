@@ -22,6 +22,6 @@ Ouvre `index.html` dans un navigateur récent. Le fichier contient tout (HTML, C
 
 Dans **Settings > Pages**, choisis **Deploy from a branch**, puis `main` et `/ (root)`.
 
-## Licence de la police
+## Licence des polices
 
-La police [Instrument Sans](https://github.com/Instrument/instrument-sans) est incluse sous licence SIL Open Font License 1.1 : voir `licences/InstrumentSans-OFL.txt`.
+La police [Instrument Sans](https://github.com/Instrument/instrument-sans) est incluse sous licence SIL Open Font License 1.1 : voir `licences/InstrumentSans-OFL.txt`. Un signe de [Noto Sans Cuneiform](https://github.com/notofonts/cuneiform) l'accompagne sous la même licence : voir `licences/NotoSansCuneiform-OFL.txt`.
