@@ -1,6 +1,6 @@
 /* Le glossaire. Chaque définition n'est écrite qu'ici, et sert à deux endroits :
    - la page glossaire.html, qui les montre toutes, rangées dans l'ordre du parcours ;
-   - les mots soulignés des ateliers, <button class="mot" data-mot="octet">, qui ouvrent la leur sur place.
+   - les mots soulignés des chapitres, <button class="mot" data-mot="octet">, qui ouvrent la leur sur place.
    Pour ajouter un mot, on complète cette liste. Sa clé sert aussi d'ancre dans la page. */
 (() => {
   const { $, creer } = Commun;
@@ -57,7 +57,7 @@
     if (location.hash) $(location.hash.slice(1))?.scrollIntoView();
   }
 
-  /* ---------- Les ateliers : une définition s'ouvre sans quitter la lecture ----------
+  /* ---------- Les chapitres : une définition s'ouvre sans quitter la lecture ----------
      L'attribut « popover » confie au navigateur la touche Échap, la fermeture quand on touche
      ailleurs, et l'affichage par-dessus tout le reste. */
   function brancherMots() {
@@ -88,5 +88,5 @@
     }
   }
 
-  if (document.body.dataset.atelier === 'glossaire') remplirPage(); else brancherMots();
+  if (document.body.dataset.chapitre === 'glossaire') remplirPage(); else brancherMots();
 })();

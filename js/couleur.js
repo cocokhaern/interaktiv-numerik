@@ -1,4 +1,4 @@
-/* Atelier de la couleur. Une couleur est toujours un tableau de trois nombres, [rouge, vert, bleu]. */
+/* Chapitre de la couleur. Une couleur est toujours un tableau de trois nombres, [rouge, vert, bleu]. */
 (() => {
   const {
     $, hasard, milliers, bits, hexa, rgb, codeHexa, couleurEnLettres, encreSur,

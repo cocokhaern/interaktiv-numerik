@@ -17,7 +17,7 @@
 <script src="js/glossaire.js" defer></script>
 <script src="js/fichier.js" defer></script>
 </head>
-<body data-atelier="fichier">
+<body data-chapitre="fichier">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <main id="contenu">
@@ -31,13 +31,13 @@
   </table>
 </header>
 
-<section class="chapitre" id="lecture" aria-labelledby="t-lecture">
+<section class="sous-chapitre" id="lecture" aria-labelledby="t-lecture">
   <div class="texte">
     <h2 id="t-lecture">Les octets défilent, l’image se dessine</h2>
     <p>Le fichier commence par un petit mode d’emploi de 54 octets. Tout le reste, ce sont les pixels, trois octets chacun.</p>
     <p>L’ordre a de quoi surprendre. La lecture commence en bas à gauche, comme sur un graphique dont l’axe monte. Et chaque pixel est rangé à l’envers&nbsp;: bleu, vert, rouge.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="lecteur">
         <canvas id="f-flux" role="img" aria-label="Les octets du fichier défilent sous une tête de lecture"></canvas>
@@ -63,13 +63,13 @@
   </div>
 </section>
 
-<section class="chapitre" id="entete" aria-labelledby="t-entete">
+<section class="sous-chapitre" id="entete" aria-labelledby="t-entete">
   <div class="texte">
     <h2 id="t-entete">Le mode d’emploi, champ par champ</h2>
     <p>Ces 54 octets, placés tout au début du fichier, s’appellent l’en-tête. Sans eux, le logiciel ne saurait ni où commencent les pixels, ni quand aller à la ligne.</p>
     <div class="morceaux" id="q-plan"></div>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="examen">
         <canvas id="q-image" role="img" aria-label="L’image telle que le logiciel l’affiche"></canvas>
@@ -111,7 +111,7 @@
     <details>
       <summary>Et une vraie photo&nbsp;?</summary>
       <div>
-        <p>Une photo de 12 millions de pixels pèserait ainsi 36 millions d’octets, soit 36 Mo. C’est pourquoi la plupart des images courantes, en JPEG ou en PNG, sont compressées. Un prochain atelier montrera comment.</p>
+        <p>Une photo de 12 millions de pixels pèserait ainsi 36 millions d’octets, soit 36 Mo. C’est pourquoi la plupart des images courantes, en JPEG ou en PNG, sont compressées. Un prochain chapitre montrera comment.</p>
       </div>
     </details>
     <details>
@@ -133,7 +133,7 @@
 </main>
 
 <nav aria-label="La suite du parcours">
-  <a class="porte" data-atelier="accueil" href="index.html#suite"><span>Et tout le reste&nbsp;?</span><strong>Un son, une forme&nbsp;: des nombres aussi</strong></a>
+  <a class="porte" data-chapitre="accueil" href="index.html#suite"><span>Et tout le reste&nbsp;?</span><strong>Un son, une forme&nbsp;: des nombres aussi</strong></a>
 </nav>
 </body>
 </html>

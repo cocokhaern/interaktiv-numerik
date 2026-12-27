@@ -1,4 +1,4 @@
-/* Atelier de la couleur. */
+/* Chapitre de la couleur. */
 
 /* ---------- À la loupe ---------- */
 #loupe{--commandes:11.75rem;--ideale:100vw}
@@ -7,8 +7,8 @@
 /* ---------- Additionner des lumières ---------- */
 #lumieres{--commandes:12rem;--ideale:85vw}
 #m-scene{width:100cqw;height:100cqh}
-.noyau .melanges{gap:6px 20px}
-.noyau .melanges dd{font-size:1.1rem}
+.atelier .melanges{gap:6px 20px}
+.atelier .melanges dd{font-size:1.1rem}
 .melanges i{display:inline-block;width:1.1em;height:1.1em;margin-right:10px;border:1px solid var(--texte);vertical-align:-.2em}
 
 /* ---------- Doser ----------
@@ -53,9 +53,9 @@
 @media(min-width:1000px){
   :is(#lumieres,#doser,#profondeur,#defi) .scene{padding:0} /* la couleur remplit toute la scène */
   #p-couleur .codes{font-size:1.4rem}
-  .noyau .commandes.canaux{gap:var(--e3)}
+  .atelier .commandes.canaux{gap:var(--e3)}
   .canaux .inter button{height:64px}
-  .echelles h3{font-size:var(--t-chapitre)}
+  .echelles h3{font-size:var(--t-sous-chapitre)}
   .echelles .codes{font-size:1.4rem;line-height:1.5}
   :is(.echelles,#p-couleur) .codes dd{font-size:1em}
   .duel p{font-size:var(--t-sous);padding-top:var(--marge)}

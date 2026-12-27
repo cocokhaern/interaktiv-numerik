@@ -1,4 +1,4 @@
-/* Atelier du fichier. Les octets ne sont pas une illustration : ce fichier en fabrique un vrai BMP,
+/* Chapitre du fichier. Les octets ne sont pas une illustration : ce fichier en fabrique un vrai BMP,
    le même que celui du bouton « Télécharger », et tout le reste de la page le lit. */
 (() => {
   const {
@@ -48,7 +48,7 @@
       faux: { valeur: 55, effet: 'Un seul octet de décalage, et tout glisse\u00a0: le vert est pris pour du bleu, le rouge pour du vert. Les couleurs n’ont plus de sens.' } },
     { n: 4, titre: 'La taille de la seconde partie', unite: 'octets', role: '40 octets, ces quatre-là compris. Il existe des versions plus longues\u00a0: ce nombre annonce donc quels champs vont suivre.',
       faux: { valeur: 41, refus: true, effet: 'Aucune version ne mesure 41 octets. Le logiciel ne sait plus lire la suite et abandonne.' } },
-    { n: 4, titre: 'La largeur', unite: 'pixels', role: 'Le nombre de pixels avant d’aller à la ligne. C’est l’information qui manquait à la file de l’atelier de l’image.',
+    { n: 4, titre: 'La largeur', unite: 'pixels', role: 'Le nombre de pixels avant d’aller à la ligne. C’est l’information qui manquait à la file du chapitre de l’image.',
       faux: { valeur: 20, effet: 'Avec 20 au lieu de 24, chaque ligne s’arrête quatre pixels trop tôt. L’image part en biais.' } },
     { n: 4, titre: 'La hauteur', unite: 'pixels', role: 'Le nombre de lignes. S’il est positif, la première ligne du fichier est celle du bas.',
       faux: { valeur: -16, effet: 'Avec −16, le logiciel lit la première ligne comme celle du haut. Le toucan a la tête en bas.' } },

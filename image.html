@@ -17,7 +17,7 @@
 <script src="js/glossaire.js" defer></script>
 <script src="js/image.js" defer></script>
 </head>
-<body data-atelier="image">
+<body data-chapitre="image">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <main id="contenu">
@@ -32,13 +32,13 @@
   </table>
 </header>
 
-<section class="chapitre" id="largeur" aria-labelledby="t-largeur">
+<section class="sous-chapitre" id="largeur" aria-labelledby="t-largeur">
   <div class="texte">
     <h2 id="t-largeur">Des pixels bout à bout</h2>
     <p>Pour faire une image de cette file, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;?</p>
     <div class="vignettes" id="r-images" role="group" aria-label="Image à reconstituer"></div>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="pliage">
         <canvas id="r-file" class="file" role="img" aria-label="384 pixels sur une seule ligne"></canvas>
@@ -62,13 +62,13 @@
   </div>
 </section>
 
-<section class="chapitre" id="creer" aria-labelledby="t-creer">
+<section class="sous-chapitre" id="creer" aria-labelledby="t-creer">
   <div class="texte">
     <h2 id="t-creer">Créer une image</h2>
     <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Poser un pixel les écrit au bon endroit de la file.</p>
     <p>Un appareil photo fait la même chose sans pinceau&nbsp;: derrière l’objectif, des millions de cases minuscules mesurent la lumière reçue, et chaque mesure devient un nombre.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="chevalet">
         <div class="toile" id="t-toile" role="grid" aria-label="Toile de 8 pixels sur 8"></div>
@@ -89,12 +89,12 @@
   </div>
 </section>
 
-<section class="chapitre" id="retoucher" aria-labelledby="t-retoucher">
+<section class="sous-chapitre" id="retoucher" aria-labelledby="t-retoucher">
   <div class="texte">
     <h2 id="t-retoucher">Retoucher, c’est calculer</h2>
     <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="observation">
         <div class="photo">
@@ -164,8 +164,8 @@
 </section>
 </main>
 
-<nav aria-label="Atelier suivant">
-  <a class="porte" data-atelier="fichier" href="fichier.html"><span>Continuer avec le fichier</span><strong>Entrez dans un fichier image</strong></a>
+<nav aria-label="Chapitre suivant">
+  <a class="porte" data-chapitre="fichier" href="fichier.html"><span>Continuer avec le fichier</span><strong>Entrez dans un fichier image</strong></a>
 </nav>
 </body>
 </html>

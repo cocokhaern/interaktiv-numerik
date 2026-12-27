@@ -1,9 +1,9 @@
-/* Fonctions partagées par les ateliers.
+/* Fonctions partagées par les chapitres.
 
    Les pages s'ouvrent aussi d'un double-clic (file://), où les navigateurs refusent les modules
    JavaScript externes. On charge donc des scripts classiques, dans l'ordre, avec « defer ». Leurs
    variables seraient communes à toute la page : chaque fichier est enfermé dans une fonction
-   appelée aussitôt, et n'expose qu'un seul nom. Un atelier y prend ce qu'il lui faut :
+   appelée aussitôt, et n'expose qu'un seul nom. Un chapitre y prend ce qu'il lui faut :
      const { $, toile } = Commun;                                                              */
 const Commun = (() => {
   const $ = id => document.getElementById(id);
@@ -107,24 +107,24 @@ const Commun = (() => {
   }
   mesurerTexte();
 
-  /* ---------- Cadrer le noyau ----------
-     Le noyau d'un chapitre tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
+  /* ---------- Cadrer l'atelier ----------
+     L'atelier d'un sous-chapitre tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
      qu'il dépasse en haut ou en bas. Dès qu'il agit, on fait glisser la page juste assez pour que
      l'effet et son explication soient visibles. Si tout l'est déjà, rien ne bouge. */
-  function cadrer(chapitre) {
-    const noyau = chapitre.querySelector('.noyau');
-    // Sur grand écran le noyau n'a plus de boîte : la scène est fixe, seules les commandes défilent.
-    const cible = noyau.getClientRects().length ? noyau : noyau.querySelector('.commandes');
+  function cadrer(sousChapitre) {
+    const atelier = sousChapitre.querySelector('.atelier');
+    // Sur grand écran l'atelier n'a plus de boîte : la scène est fixe, seules les commandes défilent.
+    const cible = atelier.getClientRects().length ? atelier : atelier.querySelector('.commandes');
     if (cible.offsetHeight <= innerHeight) cible.scrollIntoView({ block: 'nearest', behavior: REDUIT.matches ? 'auto' : 'smooth' });
   }
   // « change » : un curseur n'est cadré qu'une fois relâché, pour ne pas bouger sous le doigt.
   // On cherche dans le trajet de l'événement et non à partir de sa cible : la case touchée a déjà
   // été redessinée, et le nombre sur lequel le doigt s'est posé n'est plus dans la page.
-  for (const [type, declencheur] of [['click', '.noyau, button'], ['change', 'input']]) {
+  for (const [type, declencheur] of [['click', '.atelier, button'], ['change', 'input']]) {
     document.addEventListener(type, e => {
       const trajet = e.composedPath().filter(n => n instanceof Element);
-      const chapitre = trajet.find(n => n.matches('.chapitre'));
-      if (chapitre && trajet.some(n => n.matches(declencheur))) cadrer(chapitre);
+      const sousChapitre = trajet.find(n => n.matches('.sous-chapitre'));
+      if (sousChapitre && trajet.some(n => n.matches(declencheur))) cadrer(sousChapitre);
     });
   }
 

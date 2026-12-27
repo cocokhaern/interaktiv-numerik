@@ -1,4 +1,4 @@
-/* Atelier des lettres. Tout repose sur des tables : une liste de signes, où la place de chacun est
+/* Chapitre des lettres. Tout repose sur des tables : une liste de signes, où la place de chacun est
    son numéro. Encoder et décoder ne font que chercher dans ces listes. */
 (() => {
   const { $, pluriel, bits, hexa, creer, remplirCodes, choix, inactif } = Commun;

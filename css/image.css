@@ -1,4 +1,4 @@
-/* Atelier de l'image. */
+/* Chapitre de l'image. */
 
 /* La file de pixels est dessinée en bandeau, au-dessus ou au-dessous de l'image. */
 .pliage,.chevalet{--bandeau:28px;--ecart:8px;display:grid;gap:var(--ecart)}

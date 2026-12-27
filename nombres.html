@@ -16,7 +16,7 @@
 <script src="js/glossaire.js" defer></script>
 <script src="js/nombres.js" defer></script>
 </head>
-<body data-atelier="nombres">
+<body data-chapitre="nombres">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <main id="contenu">
@@ -25,12 +25,12 @@
   <p>Un ordinateur ne sait pas ce qu’est une lettre ou une image. Il sait seulement distinguer deux états. En les combinant de multiples fois, il peut représenter, calculer et stocker n’importe quelle information.</p>
 </header>
 
-<section class="chapitre" id="phare" aria-labelledby="t-phare">
+<section class="sous-chapitre" id="phare" aria-labelledby="t-phare">
   <div class="texte">
     <h2 id="t-phare">Le phare et le morse</h2>
     <p>Pour envoyer un message, ce phare n’a que deux états&nbsp;: un éclat court ou un éclat long. C’est assez, à condition de partager un code.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene"><canvas id="s-phare" role="img" aria-label="Un phare émet les chiffres 1, 2 et 3 en morse, par éclats courts et longs."></canvas></div>
     <div class="commandes">
       <p class="cle">En morse, cinq éclats courts ou longs forment un chiffre.</p>
@@ -44,12 +44,12 @@
   </div>
 </section>
 
-<section class="chapitre" id="supports" aria-labelledby="t-supports">
+<section class="sous-chapitre" id="supports" aria-labelledby="t-supports">
   <div class="texte">
     <h2 id="t-supports">Le même 0 et le même 1, partout</h2>
     <p>Peu importe la technologie derrière, il suffit de deux états faciles à distinguer.</p>
   </div>
-  <!-- Trois noyaux dans une seule scène : chaque signal garde son explication à côté de lui. -->
+  <!-- Trois ateliers dans une seule scène : chaque signal garde son explication à côté de lui. -->
   <div class="scene signaux">
     <figure><canvas id="s-cuivre" role="img" aria-label="Un courant électrique passe ou s’arrête dans un fil de cuivre et transmet 01010011."></canvas><figcaption><h3>Un fil de cuivre</h3><p>Le courant passe, on note 1. Il s’arrête, on note 0.</p></figcaption></figure>
     <figure><canvas id="s-fibre" role="img" aria-label="Un laser envoie des éclats dans une fibre de verre et transmet 01010011."></canvas><figcaption><h3>Une fibre optique</h3><p>Un laser clignote dans un fil de verre, des milliards de fois par seconde. La lumière rebondit jusqu’à l’autre bout. Éclat, on note 1. Noir, on note 0.</p></figcaption></figure>
@@ -58,12 +58,12 @@
   <div class="suites"><p class="cle">Un signal à deux états, 0 ou 1, s’appelle un bit.</p></div>
 </section>
 
-<section class="chapitre" id="paquets" aria-labelledby="t-paquets">
+<section class="sous-chapitre" id="paquets" aria-labelledby="t-paquets">
   <div class="texte">
     <h2 id="t-paquets">Pourquoi des paquets de huit&nbsp;?</h2>
     <p>Un bit seul ne dit que oui ou non. Pour en dire plus, on en groupe plusieurs. Chaque bit ajouté double le nombre de messages possibles.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene"><div class="messages" id="o-messages" role="group"></div></div>
     <div class="commandes">
       <div class="champ"><label for="o-bits">Bits dans le paquet <output id="o-bits-v" for="o-bits"></output></label><input type="range" id="o-bits" min="1" max="8" value="3"></div>
@@ -78,12 +78,12 @@
   </div>
 </section>
 
-<section class="chapitre" id="octet" aria-labelledby="t-octet">
+<section class="sous-chapitre" id="octet" aria-labelledby="t-octet">
   <div class="texte">
     <h2 id="t-octet">Un octet = un nombre de 0 à 255</h2>
     <p>Chaque bit est un interrupteur qui a une valeur, toujours le double de celle de son voisin de droite. Le nombre est la somme des interrupteurs allumés.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="tableau">
         <output id="n-total" for="n-inter"></output>
@@ -105,13 +105,13 @@
   </div>
 </section>
 
-<section class="chapitre" id="operations" aria-labelledby="t-operations">
+<section class="sous-chapitre" id="operations" aria-labelledby="t-operations">
   <div class="texte">
     <h2 id="t-operations">Additionner et soustraire</h2>
     <p>L’ordinateur pose ses opérations comme à l’école, de droite à gauche, avec des retenues. Il n’y a que deux chiffres, donc très peu de cas à connaître.</p>
     <div class="vues" id="pose-op" role="group" aria-label="Opération"></div>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene"><table class="pose" id="pose"></table></div>
     <div class="commandes">
       <div class="paire">
@@ -128,12 +128,12 @@
   </div>
 </section>
 
-<section class="chapitre" id="seize" aria-labelledby="t-seize">
+<section class="sous-chapitre" id="seize" aria-labelledby="t-seize">
   <div class="texte">
     <h2 id="t-seize">L’hexadécimal&nbsp;: compter par seize</h2>
     <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. Rien n’oblige à choisir dix. L’hexadécimal range les mêmes objets par paquets de seize.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene">
       <div class="paquets">
         <div><h3>Par dix</h3><p class="deuxsignes" id="x-dix-s" aria-hidden="true"></p><canvas id="x-dix" role="img" aria-label="Les carrés rangés par rangées de dix"></canvas></div>
@@ -155,12 +155,12 @@
   </div>
 </section>
 
-<section class="chapitre" id="moities" aria-labelledby="t-moities">
+<section class="sous-chapitre" id="moities" aria-labelledby="t-moities">
   <div class="texte">
     <h2 id="t-moities">Un octet, deux signes</h2>
     <p>Pourquoi seize&nbsp;? Parce que quatre bits donnent exactement seize possibilités. Un octet se coupe donc en deux moitiés, et chaque moitié s’écrit avec un seul signe.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene"><div class="coupe" id="h-coupe"></div></div>
     <div class="commandes">
       <p class="cle chiffres" id="h-texte" aria-live="polite"></p>
@@ -230,8 +230,8 @@
 </section>
 </main>
 
-<nav aria-label="Atelier suivant">
-  <a class="porte" data-atelier="lettres" href="lettres.html"><span>Continuer avec les lettres</span><strong>Une lettre, c’est un numéro</strong></a>
+<nav aria-label="Chapitre suivant">
+  <a class="porte" data-chapitre="lettres" href="lettres.html"><span>Continuer avec les lettres</span><strong>Une lettre, c’est un numéro</strong></a>
 </nav>
 </body>
 </html>

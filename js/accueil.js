@@ -3,7 +3,7 @@
   const { $, bits, rgb, transition } = Commun;
 
   /* Le site tenait autrefois dans cette seule page. Les adresses partagées à l'époque, comme
-     index.html#couleur ou index.html#couleur-3, mènent maintenant à la page de l'atelier. */
+     index.html#couleur ou index.html#couleur-3, mènent maintenant à la page du chapitre. */
   const ancienne = location.hash.match(/^#(?:a-)?(nombres|lettres|couleur|image|fichier)(?:-\d+)?$/);
   if (ancienne) location.replace(`${ancienne[1]}.html`); // « replace » : le bouton Retour ne ramène pas ici
 

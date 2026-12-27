@@ -16,16 +16,16 @@
 <script src="js/images.js" defer></script>
 <script src="js/accueil.js" defer></script>
 </head>
-<body data-atelier="accueil">
+<body data-chapitre="accueil">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <main id="contenu">
-<section class="chapitre" id="accueil">
+<section class="sous-chapitre" id="accueil">
   <div class="texte">
     <h1>Derrière cette image, il n’y a que des nombres</h1>
     <p>Un ordinateur ne range rien d’autre.</p>
   </div>
-  <div class="noyau">
+  <div class="atelier">
     <div class="scene"><canvas id="vue" role="img" aria-label="Un toucan dessiné avec 48 pixels sur 48. Son bec est orange."></canvas></div>
     <div class="commandes">
       <div>
@@ -43,13 +43,13 @@
 </section>
 
 <section class="parcours" id="parcours" aria-labelledby="t-parcours">
-  <h2 id="t-parcours">Du premier bit au fichier, en cinq ateliers</h2>
+  <h2 id="t-parcours">Du premier bit au fichier, en cinq chapitres</h2>
   <ol>
-    <li><a class="porte" data-atelier="nombres" href="nombres.html"><b aria-hidden="true">1</b><strong>Deux états suffisent pour compter</strong><span>Un phare, un fil de cuivre et huit interrupteurs.</span></a></li>
-    <li><a class="porte" data-atelier="lettres" href="lettres.html"><b aria-hidden="true">2</b><strong>Une lettre, c’est un numéro</strong><span>Pourquoi «&nbsp;Été&nbsp;» devient parfois «&nbsp;Ã‰tÃ©&nbsp;».</span></a></li>
-    <li><a class="porte" data-atelier="couleur" href="couleur.html"><b aria-hidden="true">3</b><strong>Une couleur, c’est trois nombres</strong><span>Un écran vu à la loupe, jusqu’au HDR.</span></a></li>
-    <li><a class="porte" data-atelier="image" href="image.html"><b aria-hidden="true">4</b><strong>Une image, c’est une file de pixels</strong><span>Repliez-la, peignez-la, retouchez-la.</span></a></li>
-    <li><a class="porte" data-atelier="fichier" href="fichier.html"><b aria-hidden="true">5</b><strong>Entrez dans un fichier image</strong><span>1&nbsp;206 octets, lus un par un.</span></a></li>
+    <li><a class="porte" data-chapitre="nombres" href="nombres.html"><b aria-hidden="true">1</b><strong>Deux états suffisent pour compter</strong><span>Un phare, un fil de cuivre et huit interrupteurs.</span></a></li>
+    <li><a class="porte" data-chapitre="lettres" href="lettres.html"><b aria-hidden="true">2</b><strong>Une lettre, c’est un numéro</strong><span>Pourquoi «&nbsp;Été&nbsp;» devient parfois «&nbsp;Ã‰tÃ©&nbsp;».</span></a></li>
+    <li><a class="porte" data-chapitre="couleur" href="couleur.html"><b aria-hidden="true">3</b><strong>Une couleur, c’est trois nombres</strong><span>Un écran vu à la loupe, jusqu’au HDR.</span></a></li>
+    <li><a class="porte" data-chapitre="image" href="image.html"><b aria-hidden="true">4</b><strong>Une image, c’est une file de pixels</strong><span>Repliez-la, peignez-la, retouchez-la.</span></a></li>
+    <li><a class="porte" data-chapitre="fichier" href="fichier.html"><b aria-hidden="true">5</b><strong>Entrez dans un fichier image</strong><span>1&nbsp;206 octets, lus un par un.</span></a></li>
   </ol>
 </section>
 
@@ -60,7 +60,7 @@
     <div><dt>Une forme</dt><dd class="cle chiffres">(0, 0), (4, 0), (2, 3)</dd><dd>Trois positions suffisent pour décrire un triangle. Pour le déplacer, on additionne.</dd></div>
     <div><dt>Une image compressée</dt><dd class="cle chiffres">12 × bleu</dd><dd>Au lieu de répéter douze fois le même pixel, on note combien de fois il revient.</dd></div>
   </dl>
-  <p>Ce sont les prochains ateliers. En attendant, le <a class="renvoi" href="glossaire.html">glossaire</a> rassemble les mots des cinq premiers.</p>
+  <p>Ce sont les prochains chapitres. En attendant, le <a class="renvoi" href="glossaire.html">glossaire</a> rassemble les mots des cinq premiers.</p>
 </section>
 </main>
 </body>

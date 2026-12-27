@@ -3,10 +3,10 @@
    Ouvert : un <dialog>, qui monte du bas sur téléphone et sort de la colonne sur PC.
    Il passe par-dessus la page au lieu de la pousser : l'atelier ne change pas de taille. */
 
-/* Le numéro d'un atelier, peint comme son mur */
+/* Le numéro d'un chapitre, peint comme son mur */
 .numero{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--mur);color:var(--texte);font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px #ffffff59}
 .numero svg{width:18px;height:18px}
-/* Une case par chapitre de la page, pleine pour celui qu'on lit */
+/* Une case par sous-chapitre de la page, pleine pour celui qu'on lit */
 .reperes{display:flex;gap:4px}
 .reperes i{width:8px;height:8px;border:1px solid var(--blanc)}
 .reperes .ici{background:var(--blanc)}
@@ -28,7 +28,7 @@
   .colonne button svg{width:26px;height:26px}
   .colonne a{flex:none;text-decoration:none}
   .colonne a:hover .numero{box-shadow:0 0 0 3px var(--blanc)}
-  /* L'atelier ouvert touche la page : sa case et le mur ne font qu'un. */
+  /* Le chapitre ouvert touche la page : sa case et le mur ne font qu'un. */
   .colonne [aria-current] .numero{width:var(--colonne);height:var(--colonne);box-shadow:none;font-size:1.3rem}
   .colonne .reperes{flex-direction:column}
   .colonne button:hover{background:var(--blanc);color:var(--encre)}
@@ -50,9 +50,9 @@
 .sommaire .deplier{display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;background:none}
 .sommaire .deplier svg{width:16px;height:16px}
 .sommaire [aria-expanded=true] .vertical{display:none} /* le « + » devient un « − » */
-.sommaire .chapitres{padding:0 0 10px 66px}
-.sommaire .chapitres a{display:flex;align-items:center;min-height:44px;padding-right:12px;line-height:1.3}
-.sommaire .chapitres [aria-current]{color:var(--safran);font-weight:650}
+.sommaire .sous-chapitres{padding:0 0 10px 66px}
+.sommaire .sous-chapitres a{display:flex;align-items:center;min-height:44px;padding-right:12px;line-height:1.3}
+.sommaire .sous-chapitres [aria-current]{color:var(--safran);font-weight:650}
 @media(min-width:1000px){
   .sommaire{inset:0 auto 0 0;width:380px;height:100%;max-height:none}
   @starting-style{.sommaire[open]{translate:-100% 0}}

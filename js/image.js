@@ -1,4 +1,4 @@
-/* Atelier de l'image. Dans chaque chapitre, l'état est un nombre ou un tableau de nombres, et
+/* Chapitre de l'image. Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et
    « afficher » redessine tout à partir de lui. Les gestes du visiteur modifient l'état, jamais
    l'affichage directement. */
 (() => {

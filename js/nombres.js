@@ -1,4 +1,4 @@
-/* Atelier des nombres. Dans chaque chapitre, l'état est un nombre (ou deux), et « afficher » redessine
+/* Chapitre des nombres. Dans chaque atelier, l'état est un nombre (ou deux), et « afficher » redessine
    tout à partir de lui. */
 (() => {
   const {
@@ -268,8 +268,8 @@
   function paquets() {
     const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
     const lettre = i => String.fromCharCode(65 + i);
-    const renvoi = '<a class="renvoi" href="lettres.html">l’atelier des lettres</a>';
-    // Un signe visible, ou rien : l'atelier des lettres expliquera ce que cachent les cases vides.
+    const renvoi = '<a class="renvoi" href="lettres.html">le chapitre des lettres</a>';
+    // Un signe visible, ou rien : le chapitre des lettres expliquera ce que cachent les cases vides.
     const ouest = new TextDecoder('windows-1252');
     const caractere = i => {
       const c = ouest.decode(new Uint8Array([i]));

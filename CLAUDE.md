@@ -13,38 +13,38 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 
 ## Principes directeurs du design
 
-Validés par le mainteneur sur l'atelier de l'image, ils valent pour toutes les pages.
+Validés par le mainteneur sur le chapitre de l'image, ils valent pour toutes les pages.
 
 1. **Le téléphone d'abord, au pouce.** Une zone interactive ne capture jamais le défilement vertical, et un doigt qui passe sur un curseur ne le dérègle pas.
-2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment le `noyau` d'un chapitre. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
+2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment un `atelier`. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
 3. **L'ensemble et son détail** se voient en même temps, au besoin côte à côte.
 4. **Rien ne saute.** La place du texte le plus long est réservée : le visuel garde sa taille quand le texte change.
 5. **Pas de défilement inutile.** Des boutons voisins partagent une seule ligne (`.rang`). S'ils sont trop nombreux, la ligne glisse (`.glissiere`).
-6. **Si un noyau ne tient pas,** raccourcis le texte, redispose ou sors un élément. Ne réduis pas les caractères du texte.
-7. **Le grand écran enrichit.** À partir de 1000 px, l'atelier devient une scène fixe qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
-8. **La même trame partout.** `entree` (titre et introduction), des `chapitre`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
-9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque atelier a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-atelier`.
+6. **Si un atelier ne tient pas,** raccourcis le texte, redispose ou sors un élément. Ne réduis pas les caractères du texte.
+7. **Le grand écran enrichit.** À partir de 1000 px, le visuel de l'atelier devient une scène fixe qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
+8. **La même trame partout.** `entree` (titre et introduction), des `sous-chapitre`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
+9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque chapitre a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-chapitre`.
 
 ## Glossaire de design
 
-Un même mot désigne toujours la même chose, dans les textes, le code, les issues et les échanges.
+Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-chapitre contient un atelier. Un même mot désigne toujours la même chose, dans les textes, le code, les issues et les échanges.
 
 | Mot | Rôle | Repère dans le code |
 |---|---|---|
-| Parcours | La suite conseillée des ateliers, présentée à l'accueil. | `#parcours` |
-| Atelier | Une page, une idée, annoncée par son titre. | `data-atelier` |
-| Mur | La couleur propre à un atelier. | `--mur` |
+| Parcours | La suite conseillée des chapitres, présentée à l'accueil. | `#parcours` |
+| Chapitre | Une page, un thème, annoncé par son titre : nombres, lettres, couleur, image, fichier. | `data-chapitre` |
+| Mur | La couleur propre à un chapitre. | `--mur` |
 | Introduction | Le titre et deux ou trois phrases : ce qu'un ordinateur ne sait pas faire, puis comment des nombres y répondent. | `.entree` |
 | Exemple d'ouverture | Un petit tableau qui place deux ou trois exemples face à leurs nombres. | `.codages` |
-| Chapitre | Une étape de l'idée, avec un seul noyau. | `.chapitre` |
+| Sous-chapitre | Une étape du chapitre, qui explique une seule notion. | `.sous-chapitre` |
 | Texte | Ce qu'il faut savoir avant de manipuler, et le choix d'un exemple. | `.texte` |
-| Noyau | Le visuel, le geste et l'explication, visibles ensemble. | `.noyau` |
-| Scène | Le visuel du noyau, fixe à droite sur grand écran. | `.scene` |
-| Commandes | Les gestes du noyau et le texte qui explique leur effet. | `.commandes` |
-| Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le chapitre. | `.cle` |
-| Suites | Un complément court, après le noyau. | `.suites` |
+| Atelier | L'élément interactif qui explique une notion : un visuel, un geste et l'explication de l'effet, visibles ensemble. | `.atelier` |
+| Scène | Le visuel de l'atelier, fixe à droite sur grand écran. | `.scene` |
+| Commandes | Les gestes de l'atelier et le texte qui explique leur effet. | `.commandes` |
+| Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le sous-chapitre. | `.cle` |
+| Suites | Un complément court, après l'atelier. | `.suites` |
 | Dans vos logiciels | L'idée retrouvée dans une application, sous Windows et macOS. | `.logiciels` |
-| À retenir | La conclusion, en deux paragraphes au plus. Le second mène à l'atelier suivant. | `.conclusion` |
+| À retenir | La conclusion, en deux paragraphes au plus. Le second mène au chapitre suivant. | `.conclusion` |
 | Pour aller plus loin | Des compléments repliés, inutiles pour comprendre la suite. | `.plus-loin` |
 | Porte | Le lien vers la suite, peint comme le mur où il mène. | `.porte` |
 | Sommaire | Le plan du site : barre ou colonne quand il est réduit, panneau quand il est ouvert. | `js/sommaire.js` |
@@ -53,25 +53,25 @@ Un même mot désigne toujours la même chose, dans les textes, le code, les iss
 
 ## Choix techniques
 
-- Une page HTML par atelier, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
+- Une page HTML par chapitre, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
 - Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
 - Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`).
 - Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`). Pas de duplication ni de code mort.
 - Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
-- Le sommaire se construit à partir de la liste `ATELIERS` de `js/sommaire.js` : ajoute-y tout nouvel atelier et tout nouveau chapitre. Ajoute aussi l'atelier au parcours d'`index.html`, et mets à jour la `porte` de l'atelier précédent.
-- Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre atelier devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouvel atelier complète la liste.
-- Chaque chapitre donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
+- Le sommaire se construit à partir de la liste `CHAPITRES` de `js/sommaire.js` : ajoute-y tout nouveau chapitre et tout nouveau sous-chapitre. Ajoute aussi le chapitre au parcours d'`index.html`, et mets à jour la `porte` du chapitre précédent.
+- Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre chapitre devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouveau chapitre complète la liste.
+- Chaque sous-chapitre donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
 - Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Les caractères qui font partie d'un dessin sont divisés par `--echelle`, ceux du texte suivent le choix du lecteur.
 - Un dessin se mesure à sa scène, en `cqw` et `cqh`, et non à l'écran.
 - La police (`css/police.css`) occupe des lignes très longues : cherche avec `grep -n` et lis par plages, sans charger ces lignes.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
-- Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans l'atelier des nombres : les suivants s'en servent sans les redéfinir.
+- Le parcours va des nombres aux lettres, à la couleur, à l'image, puis au fichier BMP. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans le chapitre des nombres : les suivants s'en servent sans les redéfinir.
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
-- Chaque atelier a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
-- Une animation lancée par le visiteur peut s'interrompre. Les signaux de l'atelier des nombres tournent en permanence, sans bouton : c'est un choix du mainteneur. Une animation qui tourne seule s'arrête hors de l'écran. Toutes respectent `prefers-reduced-motion`, sauf ces signaux, dont le mouvement est l'explication : garde-les lents, petits et sous trois éclats par seconde.
+- Chaque chapitre a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
+- Une animation lancée par le visiteur peut s'interrompre. Les signaux du chapitre des nombres tournent en permanence, sans bouton : c'est un choix du mainteneur. Une animation qui tourne seule s'arrête hors de l'écran. Toutes respectent `prefers-reduced-motion`, sauf ces signaux, dont le mouvement est l'explication : garde-les lents, petits et sous trois éclats par seconde.
 - Préfère une interaction qui fait comprendre une idée (retrouver la largeur d'une image) à un réglage pour le réglage. Si une image fixe suffit, garde-la fixe.
-- La compression, le son et les formes auront chacun leur atelier : ailleurs, une phrase suffit.
+- La compression, le son et les formes auront chacun leur chapitre : ailleurs, une phrase suffit.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
 
 ## Textes
@@ -90,7 +90,7 @@ Utilise ceux qui correspondent au travail, s'ils sont disponibles : `frontend-de
 
 Dans un vrai navigateur, sur chaque page modifiée :
 
-- **Noyaux** : mesure chacun dans tous ses états, pas seulement le premier. Il tient dans la hauteur visible, et le visuel ne change pas de taille. Formats : 360 × 560, 375 × 553, 436 × 848 avec un texte agrandi de 28 %, 1280 × 650 et 1536 × 730 px. Sur téléphone, retire les 56 px de la barre du sommaire.
+- **Ateliers** : mesure chacun dans tous ses états, pas seulement le premier. Il tient dans la hauteur visible, et le visuel ne change pas de taille. Formats : 360 × 560, 375 × 553, 436 × 848 avec un texte agrandi de 28 %, 1280 × 650 et 1536 × 730 px. Sur téléphone, retire les 56 px de la barre du sommaire.
 - **Débordements** : aucun défilement horizontal, de 320 à 2560 px de large. Aucun texte coupé, aucun élément qui en recouvre un autre. Vérifie aussi un écran agrandi à 125 % (`deviceScaleFactor` 1,25).
 - **Doigt** : un défilement qui commence sur une scène, un curseur ou une rangée de boutons fait bouger la page et laisse l'état intact.
 - **Calculs** : les limites (0 et 255), l'annulation, l'interruption des animations.
