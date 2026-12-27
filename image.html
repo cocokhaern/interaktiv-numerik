@@ -23,7 +23,13 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une image, c’est une file de pixels</h1>
-  <p>La mémoire d’un ordinateur n’a ni lignes ni colonnes&nbsp;: les <button type="button" class="mot" data-mot="octet">octets</button> y sont rangés l’un derrière l’autre. Une image y est donc une longue file de couleurs. Notée ainsi, <button type="button" class="mot" data-mot="pixel">pixel</button> par pixel, elle s’appelle un bitmap.</p>
+  <p>Un ordinateur ne sait pas ce qu’est une image. Sa mémoire n’a ni lignes ni colonnes&nbsp;: il sait seulement ranger des <button type="button" class="mot" data-mot="octet">octets</button> l’un derrière l’autre. Une image y devient donc une longue file de couleurs, notées <button type="button" class="mot" data-mot="pixel">pixel</button> par pixel. On appelle cela un bitmap.</p>
+  <table class="codages">
+    <tr><th scope="row">Pixel</th><th scope="col">1<sup>er</sup></th><th scope="col">2<sup>e</sup></th><th scope="col">3<sup>e</sup></th></tr>
+    <tr><th scope="row">Couleur</th><td><span class="pastille" style="--teinte:#ff8c28"></span> Orange</td><td><span class="pastille" style="--teinte:#ff0"></span> Jaune</td><td><span class="pastille" style="--teinte:#fff"></span> Blanc</td></tr>
+    <tr><th scope="row">Nombres</th><td>255<br>140<br>40</td><td>255<br>255<br>0</td><td>255<br>255<br>255</td></tr>
+    <tr><th scope="row">Octets</th><td>1 à 3</td><td>4 à 6</td><td>7 à 9</td></tr>
+  </table>
 </header>
 
 <section class="chapitre" id="largeur" aria-labelledby="t-largeur">
@@ -127,7 +133,7 @@
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
   <p>Une image, c’est une file de nombres et une largeur. La peindre, c’est écrire des nombres&nbsp;; la retoucher, c’est les recalculer.</p>
-  <p>Mais vous avez retrouvé la largeur à l’œil, et un programme n’a pas d’yeux. Il faut donc la noter quelque part, avec les pixels&nbsp;: c’est à cela que sert un fichier.</p>
+  <p>Mais vous avez retrouvé la largeur à l’œil, et un logiciel n’a pas d’yeux. Il faut donc la noter quelque part, avec les pixels&nbsp;: c’est à cela que sert un fichier.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
@@ -150,7 +156,7 @@
     <details>
       <summary>Comment noter un pixel transparent</summary>
       <div>
-        <p>Avec un quatrième nombre. À 0, on voit entièrement ce qui se trouve derrière&nbsp;; à 255, on ne voit que le pixel. Entre les deux, le programme mélange les deux couleurs.</p>
+        <p>Avec un quatrième nombre. À 0, on voit entièrement ce qui se trouve derrière&nbsp;; à 255, on ne voit que le pixel. Entre les deux, le logiciel mélange les deux couleurs.</p>
         <p>Un logo au fond transparent, au format PNG, est souvent rangé ainsi&nbsp;: quatre octets par pixel au lieu de trois.</p>
       </div>
     </details>
