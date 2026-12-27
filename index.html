@@ -316,7 +316,7 @@ canvas{display:block;width:100%}
 .nuancier button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px;border:1px solid var(--texte);background:none;font-weight:600}
 .nuancier i{flex:none;width:30px;height:30px;border:1px solid #ffffff80}
 #h-degrade{height:clamp(180px,20vw,260px)}
-#h-photo{aspect-ratio:1;max-width:min(100%,60svh);image-rendering:pixelated}
+#h-photo{aspect-ratio:1;max-width:min(100%,60svh);background:var(--encre)}
 .echelle{height:22px;margin-bottom:12px;border:1px solid var(--texte)}
 .echelle i{display:block;height:100%;background:var(--blanc)}
 .paire{display:grid;grid-template-columns:1fr 1fr;height:120px;overflow:hidden;border:1px solid var(--blanc)}
@@ -745,7 +745,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid var(--text
         <div class="champ"><label for="h-bits"><span>Bits par lumière</span><output id="h-bits-v" for="h-bits"></output></label><input type="range" id="h-bits" min="0" max="7" value="2"></div>
         <p class="gros chiffres" id="h-total"></p><p id="h-texte" aria-live="polite" style="min-height:6.4em"></p>
       </div>
-      <canvas id="h-photo" role="img" aria-label="Le toucan, dessiné avec cette profondeur"></canvas>
+      <canvas id="h-photo" role="img" aria-label="Un coucher de soleil sur un lac, dessiné avec cette profondeur"></canvas>
     </div>
     <p class="marge">Cette idée de profondeur reviendra avec le son.</p>
   </div>
@@ -2333,15 +2333,68 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
   const PROFONDEURS = [1, 2, 3, 4, 5, 6, 8, 10];
   const TEXTES = {
     1: 'Chaque lumière est éteinte ou allumée. On n’a que huit couleurs.',
-    2: 'Les premiers dégradés, très grossiers.',
+    2: 'Le ciel n’est qu’un empilement de bandes.',
     3: 'Les marches restent évidentes.',
-    4: 'C’est mieux, mais le fond du toucan reste rayé.',
+    4: 'C’est mieux, mais le ciel et l’eau restent rayés.',
     5: 'De nombreux écrans des années 1990 affichaient à peu près cela.',
     6: 'Il faut déjà regarder de près pour voir les marches.',
     8: 'Un octet par lumière, donc 24 bits par pixel. C’est la norme des photos et des pages web, et celle de tous les codes comme #FF8C28.',
     10: 'La profondeur du HDR, expliqué juste après. Cette page dessine avec 8 bits\u00a0: vous ne verrez donc pas de différence avec le cran précédent.',
   };
-  const COTE = 160, photo = peindreToucan(COTE);
+  /* Un coucher de soleil calculé point par point : ciel, halo, nuages, brume et reflets
+     ne sont que des dégradés, et c'est là qu'une faible profondeur se voit. Les valeurs
+     gardent leurs décimales : l'arrondi doit venir de la profondeur choisie, pas d'ici. */
+  function peindreCoucher(cote) {
+    const valeurs = new Float32Array(cote * cote * 3);
+    const entre = (v, a, b) => { const p = Math.min(1, Math.max(0, (v - a) / (b - a))); return p * p * (3 - 2 * p); };
+    const meler = (a, b, p) => a.map((v, k) => v + (b[k] - v) * p);
+    // Un relief flou, toujours le même : des hauteurs tirées sur une grille, puis lissées.
+    const tirage = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const flou = (x, y) => {
+      const i = Math.floor(x), j = Math.floor(y), p = entre(x - i, 0, 1), q = entre(y - j, 0, 1);
+      const haut = tirage(i, j) * (1 - p) + tirage(i + 1, j) * p, bas = tirage(i, j + 1) * (1 - p) + tirage(i + 1, j + 1) * p;
+      return haut * (1 - q) + bas * q;
+    };
+    const nuage = (x, y) => flou(x, y) * 0.55 + flou(x * 2.1 + 7, y * 2.1) * 0.28 + flou(x * 4.3, y * 4.3 + 3) * 0.17;
+    const CIEL = [[0, [22, 34, 92]], [0.3, [84, 62, 142]], [0.55, [196, 92, 128]], [0.8, [250, 146, 92]], [1, [255, 214, 138]]];
+    const HORIZON = 0.64, SOLEIL = { x: 0.64, y: 0.5 };
+    const ciel = (x, y, disque = true) => {
+      const h = Math.min(1, y / HORIZON), k = Math.max(1, CIEL.findIndex(([place]) => h <= place));
+      let c = meler(CIEL[k - 1][1], CIEL[k][1], (h - CIEL[k - 1][0]) / (CIEL[k][0] - CIEL[k - 1][0]));
+      const d = Math.hypot(x - SOLEIL.x, y - SOLEIL.y);
+      const n = entre(nuage(x * 3 + 1, y * 11), 0.46, 0.78) * entre(y, 0.02, 0.16) * (1 - entre(y, 0.42, 0.6));
+      c = meler(c, meler([255, 178, 140], [92, 66, 128], entre(d, 0.05, 0.6)), n * 0.75);
+      c = meler(c, [255, 226, 160], 0.85 * Math.exp(-d * 7)); // le halo
+      return disque ? meler(c, [255, 250, 224], 1 - entre(d, 0.05, 0.062)) : c;
+    };
+    // Trois lignes de collines : plus elles sont loin, plus la brume les éclaircit.
+    const COLLINES = [
+      [0.55, 0.035, 5, 1, [206, 118, 126], [255, 186, 136]],
+      [0.59, 0.04, 7, 4, [128, 72, 112], [226, 134, 122]],
+      [0.625, 0.045, 4, 9, [46, 30, 66], [120, 66, 96]],
+    ];
+    for (let j = 0; j < cote; j++) for (let i = 0; i < cote; i++) {
+      const x = (i + 0.5) / cote, y = (j + 0.5) / cote;
+      let c;
+      if (y < HORIZON) {
+        c = ciel(x, y);
+        for (const [base, ampleur, frequence, decalage, sommet, pied] of COLLINES) {
+          const crete = base - ampleur * (flou(x * frequence + decalage, decalage) * 1.6 + flou(x * frequence * 4, decalage) * 0.35 - 0.6);
+          if (y > crete) c = meler(sommet, pied, entre(y, crete, HORIZON + 0.02));
+        }
+      } else {
+        // L'eau renvoie le ciel à l'envers, étiré par les vagues et assombri vers nous.
+        const p = (y - HORIZON) / (1 - HORIZON), vague = flou(x * 9, 40 + 14 * Math.sqrt(p) * 3) - 0.5;
+        c = meler(ciel(x + vague * 0.05 * p, HORIZON * (1 - p * 0.95), false), [20, 26, 66], 0.18 + 0.5 * p);
+        const reflet = Math.exp(-((x - SOLEIL.x + vague * 0.09) ** 2) / (0.0016 + 0.012 * p)) * (1 - 0.65 * p);
+        c = meler(c, [255, 206, 138], reflet * 0.8);
+      }
+      valeurs.set(c, (j * cote + i) * 3);
+    }
+    return valeurs;
+  }
+  const COTE = 480;
+  let photo = null; // peinte à l'approche de l'écran, pour ne pas ralentir l'ouverture de la page
   function afficher() {
     const n = PROFONDEURS[$('h-bits').value], niveaux = 2 ** n;
     // On découpe la course en marches de même largeur, puis on répartit les nuances de 0 à 255.
@@ -2361,10 +2414,15 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
         g.fillRect(x, Math.round(r * rang), Math.round((i + 1) / marches * l) - x, Math.round((r + 1) * rang) - Math.round(r * rang));
       }
     });
-    const c = $('h-photo'), image = new ImageData(COTE, COTE);
-    c.width = c.height = COTE;
-    photo.forEach((v, i) => { image.data[i] = i % 4 === 3 ? 255 : arrondir(v); });
-    c.getContext('2d').putImageData(image, 0, 0);
+    if (photo) {
+      const c = $('h-photo'), image = new ImageData(COTE, COTE);
+      c.width = c.height = COTE;
+      for (let i = 0; i < COTE * COTE; i++) {
+        for (let k = 0; k < 3; k++) image.data[i * 4 + k] = arrondir(photo[i * 3 + k]);
+        image.data[i * 4 + 3] = 255;
+      }
+      c.getContext('2d').putImageData(image, 0, 0);
+    }
     $('h-bits-v').textContent = n;
     $('h-bits').setAttribute('aria-valuetext', `${n} bits`);
     $('h-total').textContent = `${milliers(niveaux)} nuances par lumière`;
@@ -2372,6 +2430,12 @@ const piste = (couleur, k, valeurs = [0, 255]) => {
   }
   $('h-bits').addEventListener('input', afficher);
   new ResizeObserver(afficher).observe($('h-degrade'));
+  new IntersectionObserver((entrees, observateur) => {
+    if (!entrees.some(e => e.isIntersecting)) return;
+    observateur.disconnect();
+    photo = peindreCoucher(COTE);
+    afficher();
+  }, { rootMargin: '800px' }).observe($('h-photo'));
   afficher();
 }
 
