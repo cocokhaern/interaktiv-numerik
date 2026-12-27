@@ -107,7 +107,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 
 @media(min-width:1000px){
   .entree{grid-template-columns:7fr 5fr;gap:var(--e4);align-items:end}
-  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto 1fr;padding:0}
+  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
   .noyau{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes de la partie */
   .texte,.noyau .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3)}
   .texte{padding-top:var(--e4)}
