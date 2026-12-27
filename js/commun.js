@@ -7,12 +7,12 @@
      const { $, toile } = Commun;                                                              */
 const Commun = (() => {
   const $ = id => document.getElementById(id);
+  const REDUIT = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Nombres et couleurs ---------- */
   const borner = v => Math.min(255, Math.max(0, v));
   const bits = (n, taille = 8) => n.toString(2).padStart(taille, '0');
   const hexa = n => n.toString(16).toUpperCase().padStart(2, '0');
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   const rgb = c => `rgb(${c.join(' ')})`;
   const codeHexa = c => '#' + c.map(hexa).join('');
   const couleurEnLettres = c => [['Décimal', c.join(', ')], ['Hexadécimal', codeHexa(c)], ['Binaire', c.map(n => bits(n)).join(' ')]];
@@ -61,6 +61,24 @@ const Commun = (() => {
     e.target.value = avantAppui;
     e.target.dispatchEvent(new Event('input', { bubbles: true }));
   });
+
+  /* ---------- Cadrer le noyau ----------
+     Le noyau d'une partie tient à l'écran (voir commun.css), mais le lecteur a pu s'arrêter alors
+     qu'il dépasse en haut ou en bas. Dès qu'il agit, on fait glisser la page juste assez pour que
+     l'effet et son explication soient visibles. Si tout l'est déjà, rien ne bouge. */
+  function cadrer(partie) {
+    const noyau = partie.querySelector('.noyau');
+    // Sur grand écran le noyau n'a plus de boîte : la scène est fixe, seules les commandes défilent.
+    const cible = noyau.getClientRects().length ? noyau : noyau.querySelector('.commandes');
+    if (cible.offsetHeight <= innerHeight) cible.scrollIntoView({ block: 'nearest', behavior: REDUIT.matches ? 'auto' : 'smooth' });
+  }
+  // « change » : un curseur n'est cadré qu'une fois relâché, pour ne pas bouger sous le doigt.
+  for (const type of ['click', 'change']) {
+    document.addEventListener(type, e => {
+      const partie = e.target.closest('.partie');
+      if (partie && e.target.closest(type === 'click' ? 'button' : 'input')) cadrer(partie);
+    });
+  }
 
   /* ---------- Grille de pixels ----------
      Un bouton par pixel. Une seule case est atteignable avec Tab, et les flèches font le reste :
@@ -130,7 +148,6 @@ const Commun = (() => {
 
   /* Fait passer une valeur de 0 à 1 en « duree » millisecondes. Renvoie une
      fonction qui interrompt le mouvement. Sans animation souhaitée, on saute à la fin. */
-  const REDUIT = matchMedia('(prefers-reduced-motion: reduce)');
   function transition(duree, etape) {
     let id = 0;
     const debut = performance.now();
@@ -172,5 +189,5 @@ const Commun = (() => {
     return arreter;
   }
 
-  return { $, borner, pluriel, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration };
+  return { $, borner, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration };
 })();

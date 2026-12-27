@@ -73,11 +73,21 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .entree,.partie,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
 .entree{display:grid;gap:var(--e2)}
 .partie,.logiciels{border-top:1px solid var(--texte)}
-.texte,.commandes{display:grid;gap:var(--e2);align-content:start}
-.scene{margin:var(--e3) calc(-1*var(--marge));background:var(--scene)} /* bord à bord : la largeur d'un téléphone est précieuse */
-/* La scène peut rester sous les yeux pendant qu'on manipule les commandes placées dessous,
-   sauf si l'écran est trop bas (téléphone couché, fort zoom) : elle le remplirait. */
-@media(max-width:600px) and (min-height:600px){.scene.suit{position:sticky;top:0;z-index:2}}
+.texte,.commandes,.suites{display:grid;gap:var(--e2);align-content:start}
+/* Le noyau d'une partie réunit ce qui se comprend ensemble : le visuel, le geste qui le change et
+   l'explication de ce qui vient de changer. Il tient toujours en entier à l'écran, pour qu'on
+   n'ait jamais à remonter puis redescendre. L'introduction et le choix d'un exemple viennent
+   avant (.texte), les compléments après (.suites).
+   Sur téléphone, les commandes et leur texte ont une hauteur réservée, et le visuel prend ce qui
+   reste, sans dépasser sa taille idéale. Chaque partie donne donc deux mesures :
+     --commandes, en rem, pour suivre la taille de texte choisie par le lecteur ;
+     --ideale, la hauteur du visuel quand il occupe toute la largeur. */
+.noyau{margin:var(--e3) calc(-1*var(--marge)) var(--e2)} /* bord à bord : la largeur d'un téléphone est précieuse */
+.scene{height:clamp(180px,100svh - var(--barre) - var(--commandes),var(--ideale));background:var(--scene);display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;container-type:size} /* le dessin se mesure à la scène : 100cqw de large, 100cqh de haut */
+.noyau .cle{font-size:1.1rem}
+.noyau .codes{gap:0 12px;line-height:1.45}
+.noyau .codes dd{font-size:var(--t-petit);font-stretch:75%} /* étroit, pour que trois octets en binaire tiennent sur une ligne */
+.noyau .commandes{gap:var(--e1);min-height:var(--commandes);padding:12px var(--marge) var(--e1)}
 
 .conclusion{display:grid;gap:var(--e2);background:var(--texte);color:var(--mur)} /* le mur inversé : on sait qu'on est arrivé */
 .conclusion p{max-width:46ch;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.35;font-weight:500}
@@ -97,10 +107,12 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 
 @media(min-width:1000px){
   .entree{grid-template-columns:7fr 5fr;gap:var(--e4);align-items:end}
-  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto 1fr;padding:0}
-  .texte,.commandes{grid-column:1;padding:var(--e4) var(--marge)}
-  .commandes{padding-top:0}
-  .scene{grid-area:1/2/-1/-1;position:sticky;top:0;height:100svh;margin:0;padding:var(--marge);display:grid;place-content:center;grid-template-columns:minmax(0,1fr);justify-items:center}
+  .partie{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto 1fr;padding:0}
+  .noyau{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes de la partie */
+  .texte,.noyau .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3)}
+  .texte{padding-top:var(--e4)}
+  .noyau .commandes{gap:var(--e2);min-height:0}
+  .scene{grid-area:1/2/-1/-1;position:sticky;top:0;height:100svh;padding:var(--marge)}
   .conclusion{min-height:60svh;align-content:center} /* assez haute pour être lue seule, même en bas de page */
   .plus-loin{display:grid;grid-template-columns:5fr 7fr;gap:var(--e4)}
 }
@@ -122,9 +134,11 @@ input[type=range]::-webkit-slider-runnable-track{height:10px;border:1px solid va
 input[type=range]::-moz-range-track{height:8px;border:1px solid var(--texte)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:36px;margin-top:-14px;border:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
 input[type=range]::-moz-range-thumb{width:18px;height:36px;border:0;border-radius:0;background:var(--texte);box-shadow:0 0 0 3px var(--mur)}
-.champ label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
-.champ label{margin-bottom:6px}
-.champ output{font-size:2rem;line-height:1;font-weight:650;font-stretch:80%}
+.champ{display:grid;grid-template-columns:1fr auto;align-items:center}
+.champ input{grid-column:1/-1}
+.champ label{font-weight:600}
+.champ .btn{min-height:44px;padding-block:4px}
+.champ output{margin-left:6px;font-size:2rem;line-height:1;font-weight:650;font-stretch:80%}
 
 input[type=range]:focus-visible{outline-offset:0}
 

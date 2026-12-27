@@ -2,7 +2,7 @@
    « afficher » redessine tout à partir de lui. Les gestes du visiteur modifient l'état, jamais
    l'affichage directement. */
 (() => {
-  const { $, borner, pluriel, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration } = Commun;
+  const { $, borner, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration } = Commun;
   const { TOUCAN, PAYSAGE, BALLON } = Images;
 
   /* Dessine des pixels les uns à côté des autres, sur toute la largeur du canevas. */
@@ -147,10 +147,8 @@
       boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(codeHexa(PALETTE[k][1]) === codeHexa(couleur))));
       $('t-choix').value = codeHexa(couleur).toLowerCase();
       $('t-titre').textContent = ecrit ? `Pixel écrit, ${lieu(choisi, N)}` : 'Couleur choisie';
-      remplirCodes($('t-codes'), couleurEnLettres(couleur));
-      $('t-texte').textContent = ecrit
-        ? `Ces trois octets occupent les places ${choisi * 3 + 1} à ${choisi * 3 + 3} de la file, qui en compte ${N * N * 3}.`
-        : 'Ce ne sont encore que trois nombres. Aucun pixel ne les a reçus.';
+      const place = ecrit ? `octets ${choisi * 3 + 1} à ${choisi * 3 + 3}, sur ${N * N * 3}` : 'aucun pixel pour l’instant';
+      remplirCodes($('t-codes'), [...couleurEnLettres(couleur), ['Dans la file', place]]);
     }
 
     /* La machine suit les gestes d'une personne : elle prend une couleur, pose
@@ -189,7 +187,7 @@
     // Certains filtres mélangent les trois lumières : chaque résultat est une somme pesée.
     const melanger = parts => c => parts.map(poids => [
       Math.round(poids.reduce((s, p, k) => s + p * c[k], 0)),
-      poids.map((p, k) => `${String(p).replace('.', ',')} × ${c[k]}`).join(' + '),
+      poids.map((p, k) => `${String(p).replace('.', ',')}×${c[k]}`).join(' + '),
     ]);
     const gris = [0.3, 0.59, 0.11]; // l'œil est plus sensible au vert qu'au bleu
     return [
@@ -245,17 +243,22 @@
       const deborde = ([brut]) => brut !== borner(brut);
       const resultats = image.map(calcul);
       const perdus = resultats.filter(r => r.some(deborde)).length;
-      const notes = [`Le même calcul a été fait sur les ${L * H} pixels.`, note,
-        perdus && `${pluriel(perdus, 'pixel')} ${perdus > 1 ? 'ont' : 'a'} buté sur 0 ou sur 255\u00a0: ces nuances sont perdues.`];
+      const bilan = perdus
+        ? `${perdus} ${perdus > 1 ? 'pixels' : 'pixel'} sur ${L * H} ${perdus > 1 ? 'ont' : 'a'} buté sur 0 ou 255\u00a0: ces nuances sont perdues.`
+        : `Même calcul pour les ${L * H} pixels.`;
       remplacer(resultats.map(r => r.map(([brut]) => borner(brut))), {
         titre: nom,
-        note: notes.filter(Boolean).join(' '),
-        lignes: resultats[choisi].map(([brut, ecriture], k) => {
-          if (ecriture === String(brut)) return [LUMIERES[k], `${brut}, inchangé`];
+        note: note ? `${bilan} ${note}` : bilan,
+        lignes: regrouper(resultats[choisi].map(([brut, ecriture]) => {
+          if (ecriture === String(brut)) return `${brut}, inchangé`;
           const fin = deborde([brut]) ? `, on garde ${borner(brut)}` : '';
-          return [LUMIERES[k], `${ecriture} = ${String(brut).replace('-', '−')}${fin}`];
-        }),
+          return `${ecriture} = ${String(brut).replace('-', '−')}${fin}`;
+        })),
       });
+    }
+    /* Une ligne par lumière, ou une seule quand le calcul est le même pour les trois. */
+    function regrouper(calculs) {
+      return new Set(calculs).size === 1 ? [['Les trois', calculs[0]]] : calculs.map((c, k) => [LUMIERES[k], c]);
     }
     function retourner({ nom }) {
       const miroir = i => i - i % L + (L - 1 - i % L), source = miroir(choisi);

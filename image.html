@@ -29,21 +29,25 @@
   <div class="texte">
     <h2 id="t-largeur">Des pixels bout à bout</h2>
     <p>Pour faire une image de cette file, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;?</p>
+    <div class="vignettes" id="r-images" role="group" aria-label="Image à reconstituer"></div>
   </div>
-  <div class="scene">
-    <div class="pliage">
-      <canvas id="r-file" class="file" role="img" aria-label="384 pixels sur une seule ligne"></canvas>
-      <canvas id="r-image" role="img" aria-label="Les mêmes pixels, repliés selon la largeur choisie"></canvas>
-      <div class="vignettes" id="r-images" role="group" aria-label="Image à reconstituer"></div>
+  <div class="noyau">
+    <div class="scene">
+      <div class="pliage">
+        <canvas id="r-file" class="file" role="img" aria-label="384 pixels sur une seule ligne"></canvas>
+        <canvas id="r-image" role="img" aria-label="Les mêmes pixels, repliés selon la largeur choisie"></canvas>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ">
+        <label for="r-largeur">Largeur, en pixels <output id="r-valeur" for="r-largeur"></output></label>
+        <button type="button" class="btn" id="r-animer">Tout essayer</button>
+        <input type="range" id="r-largeur" min="14" max="36" value="36">
+      </div>
+      <p class="cle" id="r-texte" aria-live="polite"></p>
     </div>
   </div>
-  <div class="commandes">
-    <div class="champ">
-      <label for="r-largeur"><span>Largeur, en pixels</span><output id="r-valeur" for="r-largeur"></output></label>
-      <input type="range" id="r-largeur" min="14" max="36" value="36">
-    </div>
-    <p class="cle" id="r-texte" aria-live="polite"></p>
-    <div class="rang"><button type="button" class="btn" id="r-animer">Essayer toutes les largeurs</button></div>
+  <div class="suites">
     <dl class="codes">
       <dt>Octets</dt><dd>384 × 3 = 1&nbsp;152, un par lumière</dd>
       <dt>Une photo</dt><dd>4&nbsp;000 × 3&nbsp;000 = 12 millions de pixels</dd>
@@ -57,20 +61,23 @@
     <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Poser un pixel les écrit au bon endroit de la file.</p>
     <p>Un appareil photo fait la même chose sans pinceau&nbsp;: derrière l’objectif, des millions de cases minuscules mesurent la lumière reçue, et chaque mesure devient un nombre.</p>
   </div>
-  <div class="scene">
-    <div class="chevalet">
-      <div class="toile" id="t-toile" role="grid" aria-label="Toile de 8 pixels sur 8"></div>
-      <canvas id="t-file" class="file" role="img" aria-label="Les 64 pixels de la toile, bout à bout"></canvas>
+  <div class="noyau">
+    <div class="scene">
+      <div class="chevalet">
+        <div class="toile" id="t-toile" role="grid" aria-label="Toile de 8 pixels sur 8"></div>
+        <canvas id="t-file" class="file" role="img" aria-label="Les 64 pixels de la toile, bout à bout"></canvas>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="palette" id="t-couleurs" role="group" aria-label="Palette"></div>
+      <div aria-live="polite">
+        <p class="cle" id="t-titre"></p>
+        <dl class="codes" id="t-codes"></dl>
+      </div>
     </div>
   </div>
-  <div class="commandes">
-    <div class="palette" id="t-couleurs" role="group" aria-label="Palette"></div>
+  <div class="suites">
     <label class="autre"><span>Autre couleur</span><input type="color" id="t-choix"></label>
-    <div aria-live="polite">
-      <p class="cle" id="t-titre"></p>
-      <dl class="codes" id="t-codes"></dl>
-      <p id="t-texte"></p>
-    </div>
     <div class="rang"><button type="button" class="btn" id="t-demo">Dessiner un sourire</button><button type="button" class="btn" id="t-effacer">Vider la toile</button></div>
   </div>
 </section>
@@ -80,16 +87,20 @@
     <h2 id="t-retoucher">Retoucher, c’est calculer</h2>
     <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres.</p>
   </div>
-  <div class="scene suit">
-    <div class="photo" id="i-grille" role="grid" aria-label="Toucan de 24 pixels sur 16"></div>
-  </div>
-  <div class="commandes">
-    <div class="filtres" id="i-filtres" role="group" aria-label="Filtres appliqués à toute l’image"></div>
-    <div class="calcul" aria-live="polite">
-      <p class="cle" id="i-titre"></p>
-      <dl class="codes" id="i-calcul"></dl>
-      <p id="i-note"></p>
+  <div class="noyau">
+    <div class="scene">
+      <div class="photo" id="i-grille" role="grid" aria-label="Toucan de 24 pixels sur 16"></div>
     </div>
+    <div class="commandes">
+      <div class="filtres" id="i-filtres" role="group" aria-label="Filtres appliqués à toute l’image"></div>
+      <div class="calcul" aria-live="polite">
+        <p class="cle" id="i-titre"></p>
+        <dl class="codes" id="i-calcul"></dl>
+        <p id="i-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
     <div class="rang">
       <button type="button" class="btn" id="i-annuler">Annuler</button>
       <button type="button" class="btn" id="i-origine">Revenir à l’original</button>
