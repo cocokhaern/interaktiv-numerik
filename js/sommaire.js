@@ -5,7 +5,7 @@
    qu'il faudrait sinon écrire à la main : la touche Échap, le focus gardé dans le panneau puis
    rendu au bouton, et le reste de la page rendu inerte. */
 (() => {
-  const { creer } = Commun;
+  const { creer, inactif, REDUIT } = Commun;
 
   /* Chaque sous-chapitre : [ancre dans la page, titre court]. Tous les chapitres finissent de la même façon. */
   const FIN = [['logiciels', 'Dans vos logiciels'], ['a-retenir', 'À retenir'], ['plus-loin', 'Pour aller plus loin']];
@@ -36,6 +36,8 @@
   const dessin = contenu => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${contenu}</svg>`;
   const PLAN = dessin('<path d="M3 5h4M3 12h4M3 19h4M10 5h11M10 12h11M10 19h11"/>');
   const CROIX = dessin('<path d="M4 4l16 16M20 4L4 20"/>');
+  const HAUT = dessin('<path d="M4 16l8-8 8 8"/>');
+  const BAS = dessin('<path d="M4 8l8 8 8-8"/>');
   const PLUS = dessin('<path d="M2 12h20"/><path class="vertical" d="M12 2v20"/>');
   const DAMIER = dessin('<path fill="currentColor" stroke="none" d="M3 3h9v9H3zM12 12h9v9h-9z"/><path d="M3 3h18v18H3z"/>');
   const LIVRE = dessin('<path d="M12 6v14M12 6C9 4 6 4 3 4v14c3 0 6 0 9 2 3-2 6-2 9-2V4c-3 0-6 0-9 2z"/>');
@@ -133,6 +135,70 @@
     reperer();
   }
 
+  /* ---------- Avancer d'une étape à l'autre ----------
+     Une étape est l'en-tête ou un sous-chapitre, calé en haut de l'écran. Si l'un d'eux est plus haut que
+     l'écran, on le parcourt d'abord jusqu'au bout : avancer ne fait jamais sauter un texte. */
+  function creerPas() {
+    const avant = creer('button', { type: 'button', innerHTML: HAUT });
+    const apres = creer('button', { type: 'button', innerHTML: BAS });
+    const MARGE = 40; // un reste plus petit n'est que du blanc
+    let arrivee = null; // pendant le défilement animé, l'endroit où il s'arrêtera
+
+    function etapes() {
+      const hautDe = e => e.getBoundingClientRect().top + scrollY;
+      const suites = courant.sousChapitres.map(([ancre, nom]) => ({ nom, haut: hautDe(document.getElementById(ancre)) }));
+      return suites[0].haut > 1 ? [{ nom: courant.nom, haut: 0 }, ...suites] : suites;
+    }
+    /* Un long glissement peut donner la nausée. À qui a demandé moins d'animations à son système, on montre
+       l'étape suivante par un fondu, sans mouvement. */
+    function defiler(top) {
+      scrollTo({ top, behavior: REDUIT.matches ? 'auto' : 'smooth' });
+      if (REDUIT.matches) document.querySelector('main').animate({ opacity: [0, 1] }, { duration: 350, easing: 'ease-out' });
+    }
+    /* Les deux destinations possibles depuis la position y, ou null au bout de la page. */
+    function destinations(y) {
+      const liste = etapes(), fin = document.documentElement.scrollHeight, max = fin - innerHeight;
+      const k = Math.max(0, liste.findLastIndex(e => e.haut <= y + 2));
+      const ici = liste[k], suivante = liste[k + 1], bas = suivante?.haut ?? fin;
+      const reste = bas - (y + innerHeight);
+      return {
+        avant: y <= 2 ? null : y > ici.haut + 2 ? ici : liste[k - 1],
+        apres: y >= max - 2 ? null
+          : reste > MARGE || !suivante ? { nom: ici.nom, haut: y + Math.min(reste, innerHeight * 0.85) }
+          : suivante,
+      };
+    }
+    function afficher() {
+      const d = destinations(arrivee ?? scrollY);
+      for (const [b, sens, e] of [[avant, 'Précédent', d.avant], [apres, 'Suivant', d.apres]]) {
+        b.title = e ? `${sens}\u00a0: ${e.nom}` : sens;
+        b.setAttribute('aria-label', b.title);
+        inactif(b, !e);
+      }
+    }
+    function aller(sens) {
+      // Un second clic pendant l'animation part de l'arrivée prévue : deux clics avancent de deux étapes.
+      const e = destinations(arrivee ?? scrollY)[sens];
+      if (!e) return;
+      arrivee = Math.max(0, Math.min(Math.round(e.haut), document.documentElement.scrollHeight - innerHeight));
+      defiler(arrivee);
+      afficher();
+    }
+    avant.addEventListener('click', () => aller('avant'));
+    apres.addEventListener('click', () => aller('apres'));
+    // Le visiteur reprend la main, ou le défilement est fini : la position réelle fait foi.
+    const oublier = () => { arrivee = null; afficher(); };
+    for (const type of ['scrollend', 'wheel', 'touchstart']) addEventListener(type, oublier, { passive: true });
+    // Certains navigateurs n'annoncent pas la fin du défilement : on la reconnaît aussi à la position.
+    addEventListener('scroll', () => { if (arrivee === null || Math.abs(scrollY - arrivee) < 2) oublier(); }, { passive: true });
+    addEventListener('resize', afficher);
+    afficher();
+    const pas = creer('div', { className: 'pas' }, avant, apres);
+    pas.setAttribute('role', 'group');
+    pas.setAttribute('aria-label', 'Avancer dans la page');
+    return pas;
+  }
+
   const { barre, titre } = creerBarre();
   const { colonne, bouton } = creerColonne();
   const panneau = creerPanneau();
@@ -151,4 +217,5 @@
     b.addEventListener('click', () => panneau.showModal());
   }
   suivreLecture(montrerSousChapitre);
+  colonne.append(creerPas());
 })();

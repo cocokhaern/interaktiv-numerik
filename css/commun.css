@@ -30,6 +30,7 @@
   /* Tailles de texte */
   --t-titre:clamp(2.4rem,5.4vw,4.6rem);
   --t-sous-chapitre:clamp(1.8rem,3vw,2.6rem);
+  --t-intro:clamp(1.15rem,1.9vw,1.8rem); /* l'introduction porte l'idée du chapitre : elle se lit avant le reste */
   --t-sous:1.3rem;
   --t-corps:1.0625rem;
   --t-petit:1rem;
@@ -78,6 +79,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
    Même ordre et mêmes classes sur toutes les pages. */
 .entree,.sous-chapitre,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
 .entree{display:grid;gap:var(--e2)}
+.entree>p{font-size:var(--t-intro);line-height:1.45}
 .sous-chapitre,.logiciels{border-top:1px solid var(--texte)}
 .texte,.commandes,.suites{display:grid;gap:var(--e2);align-content:start}
 /* L'atelier d'un sous-chapitre réunit ce qui se comprend ensemble : le visuel, le geste qui le change et
@@ -115,7 +117,11 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .porte:focus-visible{outline-offset:-6px}
 
 @media(min-width:1000px){
-  .entree{grid-template-columns:7fr 5fr;gap:var(--e4);align-items:end}
+  /* L'introduction suit le titre, dans la même colonne : l'œil n'a pas à la chercher. */
+  .entree{gap:var(--e3)}
+  .entree>p{max-width:46ch}
+  /* Avec un exemple d'ouverture, l'en-tête devient un écran entier, comme les sous-chapitres. */
+  .entree:has(.codages){grid-template:auto auto/7fr 5fr;column-gap:var(--e5);align-content:center;min-height:100svh}
   .sous-chapitre{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
   .atelier{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes du sous-chapitre */
   .texte,.atelier .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3)}
@@ -195,7 +201,7 @@ input[type=range]:focus-visible{outline-offset:0}
 .codages [scope=row]{width:23%;text-align:left;font-weight:400}
 .codages sup{font-size:.7em;line-height:0}
 .pastille{display:inline-block;width:.9em;height:.9em;background:var(--teinte);vertical-align:-.08em}
-@media(min-width:1000px){.entree .codages{grid-column:2}}
+@media(min-width:1000px){.entree .codages{grid-area:1/2/-1/-1;align-self:center;font-size:clamp(1.15rem,1.6vw,1.6rem)}}
 .codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
 .codes dd{font-weight:650;font-stretch:82%}
 .logiciels dl{display:grid;gap:var(--e3);margin-top:var(--e3)}
