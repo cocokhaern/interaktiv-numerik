@@ -23,7 +23,7 @@ Validés par le mainteneur sur le chapitre de l'image, ils valent pour toutes le
 6. **Si un atelier ne tient pas,** raccourcis le texte, redispose ou sors un élément. Ne réduis pas les caractères du texte.
 7. **Le grand écran enrichit.** À partir de 1000 px, le visuel de l'atelier devient une scène fixe qui remplit la droite de l'écran. Aucune notion n'existe que sur grand écran.
 8. **La même trame partout.** `entree` (titre et introduction), des `sous-chapitre`, `logiciels`, `conclusion` (« À retenir »), `plus-loin` (« Pour aller plus loin ») et `porte` (lien vers la suite), avec les mêmes classes.
-9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque chapitre a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-chapitre`.
+9. **Un style adulte et net,** entre musée et instrument : angles droits, filets fins, aplats de couleur, aucun arrondi ni ombre douce. Chaque chapitre a son mur, défini par `--mur`, `--texte` et `--scene` selon l'attribut `data-chapitre`, et `--accent`, sa couleur sur le noir de la barre.
 
 ## Glossaire de design
 
