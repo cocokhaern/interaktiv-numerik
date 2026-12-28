@@ -9,42 +9,45 @@
 .numero svg{width:18px;height:18px}
 
 /* ---------- Réduit ----------
-   La barre est peinte comme le mur du chapitre : elle se fait oublier, et un filet suffit à la détacher. */
-.barre{position:fixed;inset:auto 0 0;z-index:10;display:flex;height:var(--barre);background:var(--mur);color:var(--texte);box-shadow:0 -1px var(--texte);line-height:1.2}
+   La barre est toujours noire ; seule sa couleur d'accent (--accent) change avec le chapitre. */
+.barre{position:fixed;inset:auto 0 0;z-index:10;display:flex;height:var(--barre);background:var(--encre);color:var(--blanc);box-shadow:0 -1px #ffffff40;line-height:1.2}
 .fil{flex:1;display:flex;align-items:center;padding:0 var(--marge);border:0;background:none;text-align:left;white-space:nowrap}
 .fil svg{flex:none;width:20px;height:20px;margin-right:12px}
-.fil b{flex:none;font-weight:700}
-.fil b:has(+.lieu:not([hidden]))::after{content:"›";margin:0 .45em;font-weight:400}
+.fil b{flex:none;color:var(--accent);font-weight:700}
+.fil b:has(+.lieu:not([hidden]))::after{content:"›";margin:0 .45em;color:var(--blanc);font-weight:400}
 .lieu{overflow:hidden;text-overflow:ellipsis;font-stretch:88%}
-/* Le chemin parcouru dans la page, sur le filet : un segment par sous-chapitre, plein jusqu'à celui qu'on lit. */
-.reperes{position:absolute;inset:-1px 0 auto;display:flex;gap:2px;height:3px;pointer-events:none}
+/* Le chemin parcouru dans la page, un segment par sous-chapitre, plein jusqu'à celui qu'on lit.
+   Il longe le bord de l'écran, et non la page : il s'y confondrait avec un mur de la même couleur. */
+.reperes{position:absolute;inset:auto 0 0;display:flex;gap:2px;height:3px;pointer-events:none}
 .reperes i{flex:1}
-.reperes .lu{background:var(--texte)}
+.reperes .lu{background:var(--accent)}
 .chapitres{display:none}
-.barre :focus-visible{outline-offset:-4px}
+.barre :focus-visible{outline-color:currentColor;outline-offset:-4px}
 .sommaire :focus-visible{outline-color:var(--safran);outline-offset:-4px}
 
 .pas{display:none}
 @media(min-width:1000px){
-  .barre{inset:0 0 auto;padding-right:calc(var(--marge) - 12px);box-shadow:0 1px var(--texte);font-size:var(--t-petit)}
-  .fil{padding-left:26px}
-  .fil svg{margin-right:30px} /* le nom du chapitre s'aligne sur le texte de la page */
+  .barre{inset:0 0 auto;padding-right:calc(var(--marge) - 12px);box-shadow:0 1px #ffffff40;font-size:var(--t-petit)}
+  .fil{padding-left:18px}
+  .fil svg{margin-right:18px} /* le nom du chapitre s'aligne sur le texte de la page */
   .fil:hover .lieu,.chapitres a:hover{text-decoration:underline;text-underline-offset:5px}
-  .reperes{inset:auto 0 -2px}
+  .reperes{inset:0 0 auto}
   .chapitres{flex:none;display:flex}
   .chapitres a{display:grid;place-items:center;padding:0 12px;color:inherit;font-stretch:88%;text-decoration:none}
-  .chapitres [aria-current]{background:var(--texte);color:var(--mur);font-weight:650}
+  .chapitres [aria-current]{background:var(--accent);color:var(--encre);font-weight:650}
 
   /* Reculer et avancer d'une étape. Les flèches flottent à mi-hauteur, dans la marge que le texte leur
      laisse (--bord) : on les a sous les yeux en lisant, et elles ne recouvrent jamais rien. */
-  .pas{position:fixed;top:calc(50% + var(--barre)/2);left:16px;z-index:5;display:grid;translate:0 -50%;background:var(--encre);color:var(--blanc);box-shadow:0 0 0 1px var(--blanc)}
-  .pas button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none}
-  .pas button+button{border-top:1px solid #ffffff59}
-  .pas svg{width:22px;height:22px}
-  .pas button:not([aria-disabled=true]):hover{background:var(--blanc);color:var(--encre)}
+  .pas{position:fixed;top:calc(50% + var(--barre)/2);left:14px;z-index:5;display:grid;translate:0 -50%;background:var(--mur);color:var(--texte);box-shadow:0 0 0 1px color-mix(in srgb,var(--texte) 40%,var(--mur))}
+  .pas button{position:relative;display:grid;place-items:center;width:28px;height:32px;padding:0;border:0;background:none}
+  .pas button::after{content:"";position:absolute;inset:0 -14px} /* la zone à cliquer occupe toute la marge */
+  .pas button:first-child::after{top:-12px}
+  .pas button:last-child::after{bottom:-12px}
+  .pas svg{width:16px;height:16px}
+  .pas button:not([aria-disabled=true]):hover{background:var(--texte);color:var(--mur)}
   .pas [aria-disabled=true]{cursor:default}
   .pas [aria-disabled=true] svg{opacity:.35}
-  .pas :focus-visible{outline-color:var(--safran);outline-offset:-4px}
+  .pas :focus-visible{outline-offset:-2px}
 }
 
 /* ---------- Ouvert ---------- */

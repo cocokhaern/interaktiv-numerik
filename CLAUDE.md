@@ -48,7 +48,7 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | Pour aller plus loin | Des compléments repliés, inutiles pour comprendre la suite. | `.plus-loin` |
 | Porte | Le lien vers la suite, peint comme le mur où il mène. | `.porte` |
 | Précédent, Suivant | Sur grand écran, deux flèches qui flottent à gauche du texte, dans la marge `--bord` : elles ne recouvrent rien. Elles mènent d'une étape à l'autre (l'en-tête, puis chaque sous-chapitre) en défilement animé, réduit à un court glissement en fondu si le visiteur a limité les animations. | `.pas` |
-| Barre | Le sommaire réduit, un fil d'Ariane peint comme le mur : « Lettres › Les accents ». Les lieux y portent leur nom, jamais un numéro seul. En bas sur téléphone, en haut sur PC, où elle nomme aussi tous les chapitres. Son filet porte un segment par sous-chapitre, plein jusqu'à celui qu'on lit. | `.barre` |
+| Barre | Le sommaire réduit, un fil d'Ariane toujours noir : « Lettres › Les accents ». La couleur du chapitre y sert d'accent (`--accent`), éclaircie si le mur est trop sombre pour se lire sur du noir. Les lieux y portent leur nom, jamais un numéro seul. En bas sur téléphone, en haut sur PC, où elle nomme aussi tous les chapitres. Son bord porte un segment par sous-chapitre, plein jusqu'à celui qu'on lit. | `.barre` |
 | Sommaire | Le plan du site : la barre quand il est réduit, un panneau quand il est ouvert. | `js/sommaire.js` |
 | Glossaire | La page finale, qui définit les mots du site par thème, dans l'ordre du parcours. | `glossaire.html` |
 | Mot à toucher | Un mot souligné en pointillé, qui ouvre sa définition sur place. | `.mot` |

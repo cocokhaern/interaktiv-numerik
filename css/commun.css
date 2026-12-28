@@ -38,17 +38,18 @@
   --barre:48px;                /* hauteur de la barre du sommaire : en bas sur téléphone, en haut sur PC */
   --echelle:1;                 /* agrandissement du texte demandé au téléphone, mesuré par commun.js */
 }
-@media(min-width:1000px){:root{--marge:32px;--bord:76px;--barre:44px}}
+@media(min-width:1000px){:root{--marge:32px;--bord:56px;--barre:44px}}
 
 /* Chaque chapitre a son mur peint. L'attribut data-chapitre sert à la page entière, mais aussi à son
    numéro dans le sommaire et à la porte qui y mène : la couleur n'est écrite qu'ici.
-   --scene est le fond de la scène, assez proche du mur pour rester dans la même salle. */
-[data-chapitre=accueil],[data-chapitre=glossaire]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12}
-[data-chapitre=nombres]{--mur:var(--blanc);--texte:var(--encre);--scene:#ecebea}
-[data-chapitre=lettres]{--mur:var(--brique);--texte:var(--blanc);--scene:#822617}
-[data-chapitre=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000}
-[data-chapitre=image]{--mur:var(--pierre);--texte:var(--encre);--scene:#bfbebc} /* gris neutres, pour ne pas fausser les couleurs */
-[data-chapitre=fichier]{--mur:var(--petrole);--texte:var(--blanc);--scene:#06262b}
+   --scene est le fond de la scène, assez proche du mur pour rester dans la même salle.
+   --accent est la même couleur sur le noir de la barre, éclaircie quand le mur y serait illisible. */
+[data-chapitre=accueil],[data-chapitre=glossaire]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12;--accent:var(--safran)}
+[data-chapitre=nombres]{--mur:var(--blanc);--texte:var(--encre);--scene:#ecebea;--accent:var(--blanc)}
+[data-chapitre=lettres]{--mur:var(--brique);--texte:var(--blanc);--scene:#822617;--accent:#ec7a62}
+[data-chapitre=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000;--accent:var(--blanc)}
+[data-chapitre=image]{--mur:var(--pierre);--texte:var(--encre);--scene:#bfbebc;--accent:var(--pierre)} /* gris neutres, pour ne pas fausser les couleurs */
+[data-chapitre=fichier]{--mur:var(--petrole);--texte:var(--blanc);--scene:#06262b;--accent:#56b4be}
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box;min-width:0}
@@ -124,7 +125,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
   .entree>p{max-width:46ch}
   /* Avec un exemple d'ouverture, l'en-tête devient un écran entier, comme les sous-chapitres. */
   .entree:has(.codages){grid-template:auto auto/7fr 5fr;column-gap:var(--e5);align-content:center;min-height:calc(100svh - var(--barre))}
-  .sous-chapitre{display:grid;grid-template-columns:clamp(404px,30vw + 44px,524px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
+  .sous-chapitre{display:grid;grid-template-columns:clamp(424px,32vw + 40px,580px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
   .atelier{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes du sous-chapitre */
   .texte,.atelier .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3) var(--bord)}
   .texte{padding-top:var(--e4)}
