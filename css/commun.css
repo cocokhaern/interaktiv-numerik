@@ -34,12 +34,11 @@
   --t-sous:1.3rem;
   --t-corps:1.0625rem;
   --t-petit:1rem;
-  /* Place réservée au sommaire réduit : une barre en bas, ou une colonne à gauche */
-  --barre:56px;
-  --colonne:64px;
+  --bord:var(--marge);         /* du texte au bord gauche : plus large sur PC, où s'y logent les flèches */
+  --barre:48px;                /* hauteur de la barre du sommaire : en bas sur téléphone, en haut sur PC */
   --echelle:1;                 /* agrandissement du texte demandé au téléphone, mesuré par commun.js */
 }
-@media(min-width:1000px){:root{--marge:32px}}
+@media(min-width:1000px){:root{--marge:32px;--bord:76px;--barre:44px}}
 
 /* Chaque chapitre a son mur peint. L'attribut data-chapitre sert à la page entière, mais aussi à son
    numéro dans le sommaire et à la porte qui y mène : la couleur n'est écrite qu'ici.
@@ -53,9 +52,12 @@
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-padding-bottom:var(--barre)} /* la barre ne cache pas l'élément atteint au clavier */
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:var(--barre)} /* la barre ne cache ni le début d'un sous-chapitre, ni l'élément atteint au clavier */
 body{margin:0;padding-bottom:var(--barre);background:var(--mur);color:var(--texte);font:400 var(--t-corps)/1.55 "Instrument Sans",Cuneiforme,system-ui,sans-serif}
-@media(min-width:1000px){body{padding:0 0 0 var(--colonne)}}
+@media(min-width:1000px){
+  html{scroll-padding:var(--barre) 0 0}
+  body{padding:var(--barre) 0 0}
+}
 h1,h2,h3,p,dl,dd,ul{margin:0}
 h1,h2,h3{line-height:1.06;text-wrap:balance}
 h1{font-size:var(--t-titre);font-weight:650;font-stretch:88%;letter-spacing:-.03em}
@@ -77,7 +79,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 /* ---------- La trame d'un chapitre ----------
    entree, sous-chapitre (autant qu'il en faut), logiciels, conclusion, plus-loin, porte.
    Même ordre et mêmes classes sur toutes les pages. */
-.entree,.sous-chapitre,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge)}
+.entree,.sous-chapitre,.logiciels,.conclusion,.plus-loin{padding:var(--e5) var(--marge) var(--e5) var(--bord)}
 .entree{display:grid;gap:var(--e2)}
 .entree>p{font-size:var(--t-intro);line-height:1.45}
 .sous-chapitre,.logiciels{border-top:1px solid var(--texte)}
@@ -111,7 +113,7 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .plus-loin .codes{justify-content:start}
 
 /* La porte vers le chapitre suivant laisse voir la couleur de son mur. */
-.porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte);text-decoration:none}
+.porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge) var(--e4) var(--bord);background:var(--mur);color:var(--texte);text-decoration:none}
 .porte strong{font-size:var(--t-sous-chapitre);font-weight:650;font-stretch:88%;letter-spacing:-.02em;line-height:1.06}
 .porte:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .porte:focus-visible{outline-offset:-6px}
@@ -121,13 +123,13 @@ output,.chiffres{font-variant-numeric:tabular-nums}
   .entree{gap:var(--e3)}
   .entree>p{max-width:46ch}
   /* Avec un exemple d'ouverture, l'en-tête devient un écran entier, comme les sous-chapitres. */
-  .entree:has(.codages){grid-template:auto auto/7fr 5fr;column-gap:var(--e5);align-content:center;min-height:100svh}
-  .sous-chapitre{display:grid;grid-template-columns:clamp(360px,30vw,480px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
+  .entree:has(.codages){grid-template:auto auto/7fr 5fr;column-gap:var(--e5);align-content:center;min-height:calc(100svh - var(--barre))}
+  .sous-chapitre{display:grid;grid-template-columns:clamp(404px,30vw + 44px,524px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:0} /* « 0 » : sans lui, la hauteur de la scène s'ajouterait à celle des textes et laisserait un vide */
   .atelier{display:contents} /* sa boîte disparaît : la scène et les commandes se placent dans les colonnes du sous-chapitre */
-  .texte,.atelier .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3)}
+  .texte,.atelier .commandes,.suites{grid-column:1;padding:0 var(--marge) var(--e3) var(--bord)}
   .texte{padding-top:var(--e4)}
   .atelier .commandes{gap:var(--e2);min-height:0}
-  .scene{grid-area:1/2/-1/-1;position:sticky;top:0;height:100svh;padding:var(--marge)}
+  .scene{grid-area:1/2/-1/-1;position:sticky;top:var(--barre);height:calc(100svh - var(--barre));padding:var(--marge)}
   .conclusion{min-height:60svh;align-content:center} /* assez haute pour être lue seule, même en bas de page */
   .plus-loin{display:grid;grid-template-columns:5fr 7fr;gap:var(--e4)}
 }

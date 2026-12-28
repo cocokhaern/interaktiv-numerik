@@ -31,7 +31,6 @@
       ['mots-fichier', 'Le fichier']] },
   ];
   const courant = CHAPITRES.find(a => a.cle === document.body.dataset.chapitre);
-  const numero = CHAPITRES.indexOf(courant);
 
   const dessin = contenu => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${contenu}</svg>`;
   const PLAN = dessin('<path d="M3 5h4M3 12h4M3 19h4M10 5h11M10 12h11M10 19h11"/>');
@@ -50,38 +49,24 @@
     c.setAttribute('aria-hidden', 'true');
     return c;
   }
-  function creerReperes() {
-    const r = creer('span', { className: 'reperes', innerHTML: '<i></i>'.repeat(courant.sousChapitres.length) });
-    r.setAttribute('aria-hidden', 'true');
-    return r;
-  }
   function lien(chapitre, ...contenu) {
     const a = creer('a', { href: chapitre.page }, ...contenu);
     if (chapitre === courant) a.setAttribute('aria-current', 'page');
     return a;
   }
 
-  /* ---------- Réduit ---------- */
+  /* ---------- Réduit ----------
+     Un fil d'Ariane, qui dit où l'on est et ouvre le sommaire. Sur PC, les chapitres le suivent. */
   function creerBarre() {
-    const titre = creer('b');
-    const barre = creer('button', { type: 'button', className: 'barre' },
-      caseNumero(courant), ' ', creer('span', { className: 'ou' }, titre, creerReperes()));
-    barre.insertAdjacentHTML('beforeend', PLAN);
-    return { barre, titre };
-  }
-  function creerColonne() {
-    const bouton = creer('button', { type: 'button', innerHTML: PLAN, title: 'Sommaire' });
-    bouton.setAttribute('aria-label', 'Sommaire');
-    const colonne = creer('nav', { className: 'colonne' }, bouton);
-    colonne.setAttribute('aria-label', 'Chapitres');
-    for (const chapitre of CHAPITRES) {
-      const a = lien(chapitre, caseNumero(chapitre));
-      a.title = chapitre.nom;
-      a.setAttribute('aria-label', SIGNES[chapitre.cle] ? chapitre.nom : `${CHAPITRES.indexOf(chapitre)} ${chapitre.nom}`);
-      colonne.append(a);
-      if (chapitre === courant) colonne.append(creerReperes());
-    }
-    return { colonne, bouton };
+    const lieu = creer('span', { className: 'lieu' });
+    const fil = creer('button', { type: 'button', className: 'fil', innerHTML: PLAN }, creer('b', { textContent: courant.nom }), lieu,
+      creer('span', { className: 'sr', textContent: 'Ouvrir le sommaire' }));
+    fil.setAttribute('aria-haspopup', 'dialog');
+    const chapitres = creer('nav', { className: 'chapitres' }, ...CHAPITRES.map(c => lien(c, c.nom)));
+    chapitres.setAttribute('aria-label', 'Chapitres');
+    const reperes = creer('span', { className: 'reperes', innerHTML: '<i></i>'.repeat(courant.sousChapitres.length) });
+    reperes.setAttribute('aria-hidden', 'true');
+    return { barre: creer('div', { className: 'barre' }, fil, chapitres, reperes), fil, lieu, reperes };
   }
 
   /* ---------- Ouvert ---------- */
@@ -123,7 +108,7 @@
     const sections = courant.sousChapitres.map(([ancre]) => document.getElementById(ancre));
     let derniere;
     function reperer() {
-      const enBas = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const enBas = scrollY + innerHeight >= document.body.offsetHeight - 2;
       // Le sous-chapitre lu est le dernier dont le haut a dépassé une ligne placée au quart de l'écran.
       // Les plus courts, en bas de page, ne peuvent pas monter jusque-là : on les compte à la fin.
       const k = enBas ? sections.length - 1
@@ -137,34 +122,43 @@
 
   /* ---------- Avancer d'une étape à l'autre ----------
      Une étape est l'en-tête ou un sous-chapitre, calé en haut de l'écran. Si l'un d'eux est plus haut que
-     l'écran, on le parcourt d'abord jusqu'au bout : avancer ne fait jamais sauter un texte. */
+     l'écran, on le parcourt d'abord jusqu'au bout : avancer ne fait jamais sauter un texte.
+     Sur PC, la barre couvre le haut de l'écran : une étape se cale juste dessous. */
   function creerPas() {
     const avant = creer('button', { type: 'button', innerHTML: HAUT });
     const apres = creer('button', { type: 'button', innerHTML: BAS });
     const MARGE = 40; // un reste plus petit n'est que du blanc
     let arrivee = null; // pendant le défilement animé, l'endroit où il s'arrêtera
 
+    const sousBarre = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const principal = document.querySelector('main');
     function etapes() {
-      const hautDe = e => e.getBoundingClientRect().top + scrollY;
+      // Mesuré depuis le haut de <main>, qui bouge lui-même pendant le court glissement de « defiler ».
+      const repere = principal.getBoundingClientRect().top - principal.offsetTop + sousBarre();
+      const hautDe = e => e.getBoundingClientRect().top - repere;
       const suites = courant.sousChapitres.map(([ancre, nom]) => ({ nom, haut: hautDe(document.getElementById(ancre)) }));
       return suites[0].haut > 1 ? [{ nom: courant.nom, haut: 0 }, ...suites] : suites;
     }
-    /* Un long glissement peut donner la nausée. À qui a demandé moins d'animations à son système, on montre
-       l'étape suivante par un fondu, sans mouvement. */
+    /* Un long glissement peut donner la nausée. À qui a demandé moins d'animations à son système, on ne
+       montre que la fin du mouvement : l'étape arrive en fondu et glisse de 40 px, dans le sens du trajet. */
     function defiler(top) {
-      scrollTo({ top, behavior: REDUIT.matches ? 'auto' : 'smooth' });
-      if (REDUIT.matches) document.querySelector('main').animate({ opacity: [0, 1] }, { duration: 350, easing: 'ease-out' });
+      if (!REDUIT.matches) return scrollTo({ top, behavior: 'smooth' });
+      const sens = Math.sign(top - scrollY);
+      scrollTo({ top });
+      principal.animate(
+        { opacity: [0, 1], translate: [`0 ${40 * sens}px`, '0 0'] }, { duration: 400, easing: 'ease-out' });
     }
     /* Les deux destinations possibles depuis la position y, ou null au bout de la page. */
     function destinations(y) {
-      const liste = etapes(), fin = document.documentElement.scrollHeight, max = fin - innerHeight;
+      const liste = etapes(), fin = document.body.offsetHeight, max = fin - innerHeight;
       const k = Math.max(0, liste.findLastIndex(e => e.haut <= y + 2));
-      const ici = liste[k], suivante = liste[k + 1], bas = suivante?.haut ?? fin;
+      const ici = liste[k], suivante = liste[k + 1];
+      const bas = suivante ? suivante.haut + sousBarre() : fin; // là où finit l'étape en cours
       const reste = bas - (y + innerHeight);
       return {
         avant: y <= 2 ? null : y > ici.haut + 2 ? ici : liste[k - 1],
         apres: y >= max - 2 ? null
-          : reste > MARGE || !suivante ? { nom: ici.nom, haut: y + Math.min(reste, innerHeight * 0.85) }
+          : reste > MARGE || !suivante ? { nom: ici.nom, haut: y + Math.min(reste, (innerHeight - sousBarre()) * 0.85) }
           : suivante,
       };
     }
@@ -180,7 +174,7 @@
       // Un second clic pendant l'animation part de l'arrivée prévue : deux clics avancent de deux étapes.
       const e = destinations(arrivee ?? scrollY)[sens];
       if (!e) return;
-      arrivee = Math.max(0, Math.min(Math.round(e.haut), document.documentElement.scrollHeight - innerHeight));
+      arrivee = Math.max(0, Math.min(Math.round(e.haut), document.body.offsetHeight - innerHeight));
       defiler(arrivee);
       afficher();
     }
@@ -193,29 +187,24 @@
     addEventListener('scroll', () => { if (arrivee === null || Math.abs(scrollY - arrivee) < 2) oublier(); }, { passive: true });
     addEventListener('resize', afficher);
     afficher();
-    const pas = creer('div', { className: 'pas' }, avant, apres);
-    pas.setAttribute('role', 'group');
+    const pas = creer('nav', { className: 'pas' }, avant, apres);
     pas.setAttribute('aria-label', 'Avancer dans la page');
     return pas;
   }
 
-  const { barre, titre } = creerBarre();
-  const { colonne, bouton } = creerColonne();
+  const { barre, fil, lieu, reperes } = creerBarre();
   const panneau = creerPanneau();
-  document.body.prepend(barre, colonne, panneau);
+  document.body.prepend(barre, creerPas(), panneau);
   document.body.prepend(document.querySelector('.evitement')); // reste le premier élément atteint au clavier
 
   const liensSousChapitres = [...panneau.querySelectorAll(`#plan-${courant.cle} a`)];
   function montrerSousChapitre(k) {
-    titre.textContent = courant.sousChapitres[k]?.[1] ?? courant.nom;
-    barre.setAttribute('aria-label', `${SIGNES[courant.cle] ? '' : `${numero} `}${titre.textContent}, ouvrir le sommaire`);
-    document.querySelectorAll('.reperes').forEach(r => [...r.children].forEach((c, i) => c.classList.toggle('ici', i === k)));
+    const nom = courant.sousChapitres[k]?.[1];
+    lieu.textContent = nom ?? '';
+    lieu.hidden = !nom;
+    [...reperes.children].forEach((c, i) => c.classList.toggle('lu', i <= k));
     liensSousChapitres.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
   }
-  for (const b of [barre, bouton]) {
-    b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => panneau.showModal());
-  }
+  fil.addEventListener('click', () => panneau.showModal());
   suivreLecture(montrerSousChapitre);
-  colonne.append(creerPas());
 })();

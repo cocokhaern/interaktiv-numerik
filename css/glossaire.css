@@ -1,5 +1,5 @@
 /* Page du glossaire. Chaque thème est peint comme le mur de son chapitre. */
-.theme{display:grid;gap:var(--e3);padding:var(--e4) var(--marge);background:var(--mur);color:var(--texte)}
+.theme{display:grid;gap:var(--e3);padding:var(--e4) var(--marge) var(--e4) var(--bord);background:var(--mur);color:var(--texte)}
 .theme h2 a{display:inline-block;padding:8px 0;color:inherit;text-decoration-thickness:2px;text-underline-offset:6px}
 .theme dl>div{padding:12px 0;border-top:1px solid var(--texte);scroll-margin-top:var(--e3)}
 .theme dt{font-size:var(--t-sous);font-weight:600}

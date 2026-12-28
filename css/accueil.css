@@ -10,13 +10,13 @@
 /* ---------- Les chapitres ----------
    Une enfilade de portes, chacune peinte comme le mur de sa salle. */
 .parcours{padding-top:var(--e5)}
-.parcours h2{padding:0 var(--marge) var(--e3)}
+.parcours h2{padding:0 var(--marge) var(--e3) var(--bord)}
 .parcours ol{margin:0;padding:0;list-style:none}
 .parcours .porte{grid-template-columns:2.4rem minmax(0,1fr);padding-block:var(--e3)}
 .parcours b{font-size:var(--t-sous-chapitre);line-height:1.06;font-weight:650;font-variant-numeric:tabular-nums}
 .parcours span{grid-column:2}
 
-.reste{display:grid;gap:var(--e3);padding:var(--e5) var(--marge)}
+.reste{display:grid;gap:var(--e3);padding:var(--e5) var(--marge) var(--e5) var(--bord)}
 .reste dl{display:grid;gap:var(--e3)}
 .reste dl>div{display:grid;gap:6px;align-content:start;padding-top:12px;border-top:1px solid var(--texte)}
 .reste dt{font-size:var(--t-sous);font-weight:650}

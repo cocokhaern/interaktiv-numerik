@@ -47,8 +47,9 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | À retenir | La conclusion, en deux paragraphes au plus. Le second mène au chapitre suivant. | `.conclusion` |
 | Pour aller plus loin | Des compléments repliés, inutiles pour comprendre la suite. | `.plus-loin` |
 | Porte | Le lien vers la suite, peint comme le mur où il mène. | `.porte` |
-| Précédent, Suivant | Sur grand écran, les deux boutons en bas du sommaire réduit. Ils mènent d'une étape à l'autre : l'en-tête, puis chaque sous-chapitre, en défilement animé, ou en fondu si le visiteur a réduit les animations. | `.pas` |
-| Sommaire | Le plan du site : barre ou colonne quand il est réduit, panneau quand il est ouvert. | `js/sommaire.js` |
+| Précédent, Suivant | Sur grand écran, deux flèches qui flottent à gauche du texte, dans la marge `--bord` : elles ne recouvrent rien. Elles mènent d'une étape à l'autre (l'en-tête, puis chaque sous-chapitre) en défilement animé, réduit à un court glissement en fondu si le visiteur a limité les animations. | `.pas` |
+| Barre | Le sommaire réduit, un fil d'Ariane peint comme le mur : « Lettres › Les accents ». Les lieux y portent leur nom, jamais un numéro seul. En bas sur téléphone, en haut sur PC, où elle nomme aussi tous les chapitres. Son filet porte un segment par sous-chapitre, plein jusqu'à celui qu'on lit. | `.barre` |
+| Sommaire | Le plan du site : la barre quand il est réduit, un panneau quand il est ouvert. | `js/sommaire.js` |
 | Glossaire | La page finale, qui définit les mots du site par thème, dans l'ordre du parcours. | `glossaire.html` |
 | Mot à toucher | Un mot souligné en pointillé, qui ouvre sa définition sur place. | `.mot` |
 
@@ -93,7 +94,7 @@ Utilise ceux qui correspondent au travail, s'ils sont disponibles : `frontend-de
 
 Dans un vrai navigateur, sur chaque page modifiée :
 
-- **Ateliers** : mesure chacun dans tous ses états, pas seulement le premier. Il tient dans la hauteur visible, et le visuel ne change pas de taille. Formats : 360 × 560, 375 × 553, 436 × 848 avec un texte agrandi de 28 %, 1280 × 650 et 1536 × 730 px. Sur téléphone, retire les 56 px de la barre du sommaire.
+- **Ateliers** : mesure chacun dans tous ses états, pas seulement le premier. Il tient dans la hauteur visible, et le visuel ne change pas de taille. Formats : 360 × 560, 375 × 553, 436 × 848 avec un texte agrandi de 28 %, 1280 × 650 et 1536 × 730 px. Retire la barre du sommaire (`--barre`) : 48 px sur téléphone, 44 px sur PC.
 - **Débordements** : aucun défilement horizontal, de 320 à 2560 px de large. Aucun texte coupé, aucun élément qui en recouvre un autre. Vérifie aussi un écran agrandi à 125 % (`deviceScaleFactor` 1,25).
 - **Doigt** : un défilement qui commence sur une scène, un curseur ou une rangée de boutons fait bouger la page et laisse l'état intact.
 - **Calculs** : les limites (0 et 255), l'annulation, l'interruption des animations.

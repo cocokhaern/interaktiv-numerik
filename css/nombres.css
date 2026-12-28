@@ -82,7 +82,7 @@
 #n-saisie{min-height:4.7em;padding:0 14px 12px}
 
 @media(min-width:1000px){
-  .signaux{grid-area:1/2/-1/-1;height:100svh;margin:0;padding:0;background:var(--encre);color:var(--blanc);grid-template-rows:repeat(3,minmax(0,1fr));place-content:stretch}
+  .signaux{grid-area:1/2/-1/-1;height:calc(100svh - var(--barre));margin:0;padding:0;background:var(--encre);color:var(--blanc);grid-template-rows:repeat(3,minmax(0,1fr));place-content:stretch}
   .signaux figure{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--e3);align-items:center}
   .signaux figure+figure{border-top:1px solid #ffffff59}
   .signaux canvas{height:100%}
