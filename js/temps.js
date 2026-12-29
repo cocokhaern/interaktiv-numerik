@@ -217,7 +217,8 @@
       { nom: 'Premier pas\nsur la Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
         texte: 'Neil Armstrong pose le pied sur la Lune. On est avant 1970, donc le nombre est négatif.' },
       { nom: 'Zéro', instant: () => 0, texte: 'Tout part d’ici, pour tous les ordinateurs qui comptent de cette façon.' },
-      { nom: 'Un milliard', instant: () => MILLIARD, texte: 'Dans la nuit du 8 au 9 septembre 2001, le compteur est passé à dix chiffres.' },
+      { nom: '1\u00a0234\u00a0567\u00a0890', instant: () => 1234567890,
+        texte: 'Le 13 février 2009, tous les chiffres du compteur se sont suivis dans l’ordre.' },
       { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Et là, c’est maintenant\u00a0: le nombre prend 1 à chaque seconde.' },
     ];
     const curseur = $('c-voyage'), naissance = $('c-naissance');
@@ -407,12 +408,13 @@
 
   /* ---------- L'heure doublée ou sautée ---------- */
   function changement() {
-    const ZONE = 'Europe/Paris', DEPART = 90; // 02:30, une première fois
+    const ZONE = 'Europe/Paris', DEPART = 90; // en octobre, 02:30 une première fois
+    const MARS = 0, OCTOBRE = 1; // les rangs dans NUITS
     const NUITS = [
-      { nom: 'Octobre 2027', bascule: Date.UTC(2027, 9, 31, 1) / 1000 },
       { nom: 'Mars 2027', bascule: Date.UTC(2027, 2, 28, 1) / 1000 },
+      { nom: 'Octobre 2027', bascule: Date.UTC(2027, 9, 31, 1) / 1000 },
     ];
-    let nuit = 0;
+    let nuit = OCTOBRE; // la nuit qui donne son titre au sous-chapitre
     const curseur = $('d-minute');
     const debut = () => NUITS[nuit].bascule - 2 * HEURE; // on montre deux heures avant, et deux heures après
     const enEte = n => decalage(n, ZONE) === 2 * HEURE;
@@ -420,8 +422,8 @@
     function expliquer(n) {
       const { heure } = lire(n, ZONE), ete = enEte(n), apres = n >= NUITS[nuit].bascule;
       const regle = ete ? 'Heure d’été\u00a0: on ajoute 2 h à l’heure UTC.' : 'Heure d’hiver\u00a0: on ajoute 1 h à l’heure UTC.';
-      if (nuit === 0 && heure.startsWith('02')) return `${apres ? 'Second' : 'Premier'} passage à ${heure}. ${regle}`;
-      if (nuit === 1 && apres) return `${regle} On passe directement de 01:59 à 03:00, donc 02:30 n’existe pas\u00a0!`;
+      if (nuit === OCTOBRE && heure.startsWith('02')) return `${apres ? 'Second' : 'Premier'} passage à ${heure}. ${regle}`;
+      if (nuit === MARS && apres) return `${regle} On passe directement de 01:59 à 03:00, donc 02:30 n’existe pas\u00a0!`;
       return regle;
     }
     function dessinerFrise() {

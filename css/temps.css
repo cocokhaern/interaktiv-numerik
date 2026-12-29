@@ -49,8 +49,9 @@
 
 /* ---------- La nuit du changement d'heure ----------
    Quatre heures qui se suivent. Le fond dit laquelle des deux heures, d'été ou d'hiver, est en vigueur. */
-#double{--commandes:13rem;--ideale:270px}
-.nuit{display:grid;grid-template-columns:2fr 3fr;gap:7cqh var(--e2);width:min(100cqw - 2*var(--marge),1000px)}
+#double{--commandes:13rem;--ideale:294px}
+.nuit{display:grid;grid-template-columns:2fr 3fr;gap:5cqh var(--e2);width:min(100cqw - 2*var(--marge),1000px)}
+.nuit .vues{grid-column:1/-1}
 .nuit p span{display:block;font-size:calc(min(4.4cqw,8cqh,1.6rem)/var(--echelle));line-height:1.3}
 .nuit b{display:block;font-size:calc(min(8.4cqw,20cqh,5.4rem)/var(--echelle));line-height:1;font-weight:650;font-stretch:76%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .frise{--p:0;grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:38cqh}
