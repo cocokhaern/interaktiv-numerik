@@ -130,7 +130,7 @@
 <section class="sous-chapitre" id="seize" aria-labelledby="t-seize">
   <div class="texte">
     <h2 id="t-seize">L’hexadécimal&nbsp;: compter par seize</h2>
-    <p>Si nous comptons par paquets de dix, c’est sans doute parce que nous avons dix doigts. Mais rien ne nous y oblige&nbsp;! <strong>L’hexadécimal range les mêmes objets par paquets de seize.</strong></p>
+    <p>Nous comptons par paquets de dix, sans doute parce que nous avons dix doigts. <strong>L’hexadécimal range les mêmes objets par paquets de seize.</strong></p>
     <p>Attention, cela devient très bizarre, car ici <strong class="entier">23 = 35</strong>&nbsp;! C’est le même nombre, en hexadécimal puis en décimal.</p>
   </div>
   <div class="atelier">
@@ -150,11 +150,11 @@
   </div>
   <div class="suites">
     <h3>Pourquoi des lettres&nbsp;?</h3>
-    <p>Avec des paquets de seize, il peut rester jusqu’à quinze carrés, alors que nos chiffres s’arrêtent à 9. <strong>On emprunte donc six lettres, de A à F</strong>, pour noter les nombres de 10 à 15 avec un seul signe.</p>
+    <p>Il peut rester jusqu’à quinze carrés, mais nos chiffres s’arrêtent à 9. <strong>On emprunte donc six lettres, de A à F.</strong></p>
     <div class="signes" id="x-signes" role="img" aria-label="Les seize signes et leur valeur&nbsp;: 0 à 9, puis A pour 10, B pour 11, C pour 12, D pour 13, E pour 14 et F pour 15"></div>
-    <h3>Et pourquoi se compliquer la vie&nbsp;?</h3>
-    <p>Huit 0 et 1 à la suite sont pénibles à lire, et faciles à mal recopier. Le décimal est plus court, mais il cache les bits&nbsp;: rien, dans 255, ne dit que les huit interrupteurs sont allumés.</p>
-    <p>L’hexadécimal réunit les deux avantages, car quatre bits donnent exactement seize possibilités, donc un signe. <strong>Un octet s’écrit ainsi toujours avec deux signes, de 00 à FF.</strong> On ajoute souvent un repère devant, comme dans <span class="chiffres">0x23</span> ou <span class="chiffres">#23</span>, pour ne pas le confondre avec le décimal.</p>
+    <h3>Et à quoi cela sert-il&nbsp;?</h3>
+    <p>À écrire un octet en plus court, car <strong>deux signes suffisent toujours, de 00 à FF</strong>.</p>
+    <dl class="codes"><dt>Binaire</dt><dd>1111 1111</dd><dt>Décimal</dt><dd>255</dd><dt>Hexadécimal</dt><dd>FF</dd></dl>
   </div>
 </section>
 
@@ -209,9 +209,10 @@
     <details>
       <summary>Passer du binaire à l’hexadécimal, quatre bits à la fois</summary>
       <div>
-        <p>Un octet se coupe en deux moitiés de quatre bits, et <strong>chaque moitié se traduit toute seule</strong>, sans regarder l’autre. C’est pourquoi un informaticien passe si vite d’une écriture à l’autre&nbsp;: il ne calcule pas, il connaît les seize signes.</p>
+        <p>Un octet se coupe en deux moitiés de quatre bits, et <strong>chaque moitié se traduit toute seule</strong>, sans regarder l’autre. C’est ce que le décimal ne permet pas&nbsp;: rien, dans 255, ne dit que les huit interrupteurs sont allumés.</p>
         <div class="scene"><div class="coupe" id="h-coupe"></div></div>
         <p class="cle chiffres" id="h-texte" aria-live="polite"></p>
+        <p>Pour ne pas confondre 23 en hexadécimal et 23 en décimal, on ajoute souvent un repère devant&nbsp;: <span class="chiffres">0x23</span> ou <span class="chiffres">#23</span>.</p>
       </div>
     </details>
     <details>
