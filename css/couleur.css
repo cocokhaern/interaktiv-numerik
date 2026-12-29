@@ -37,6 +37,8 @@
 #h-photo{height:100%;object-fit:cover;object-position:50% 60%} /* on recadre autour du soleil, où les dégradés sont les plus visibles */
 #h-degrade{height:100%}
 
+#profondeur .codages [scope=row]{width:27%} /* la place du mot « Température » */
+
 /* ---------- Le HDR ---------- */
 #hdr{--commandes:14.5rem;--ideale:calc(270px*var(--echelle))} /* des textes, et non un dessin : la scène grandit avec eux */
 .echelles{display:grid;gap:min(5cqh,40px);width:min(100cqw - 2*var(--marge),900px)}
