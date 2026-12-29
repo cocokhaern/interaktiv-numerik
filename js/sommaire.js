@@ -188,8 +188,10 @@
     for (const type of ['scrollend', 'wheel', 'touchstart']) addEventListener(type, oublier, { passive: true });
     // Certains navigateurs n'annoncent pas la fin du défilement : on la reconnaît aussi à la position.
     addEventListener('scroll', () => { if (arrivee === null || Math.abs(scrollY - arrivee) < 2) oublier(); }, { passive: true });
+    // La page change aussi de hauteur sans défiler, quand un complément s'ouvre ou se referme : la
+    // flèche « Suivant » doit alors se réveiller. L'observateur prévient aussi dès son branchement.
     addEventListener('resize', afficher);
-    afficher();
+    new ResizeObserver(afficher).observe(document.body);
     const pas = creer('nav', { className: 'pas' }, avant, apres);
     pas.setAttribute('aria-label', 'Avancer dans la page');
     return pas;
