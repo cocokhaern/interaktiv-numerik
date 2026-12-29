@@ -377,7 +377,9 @@
       return b;
     });
     $('x-exemples').append(...boutons);
-    $('x-octets').textContent = `${[...BMP.octets.subarray(0, 14)].join(' ')}…`;
+    // Les titres des trois rangées, puis une colonne par octet.
+    $('x-octets').append(...['Décimal', 'Hexa', 'Binaire'].map(textContent => creer('b', { textContent })),
+      ...[...BMP.octets.subarray(0, 14)].flatMap(o => [o, hexa(o), bits(o)]).map(textContent => creer('span', { textContent })));
 
     function dessiner() {
       const { g, l, h } = toile($('x-image')), { L, H } = Images.TOUCAN, t = Math.min(l / L, h / H);
