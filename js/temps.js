@@ -1,7 +1,7 @@
 /* Chapitre du temps. Partout, l'état est un nombre : les secondes écoulées depuis le 1er janvier 1970
    à minuit UTC. Les dates et les heures affichées en sont toujours déduites. */
 (() => {
-  const { $, REDUIT, POLICE, milliers, creer, choix, inactif, toile, carre, transition } = Commun;
+  const { $, POLICE, milliers, creer, choix, inactif, toile, carre, transition } = Commun;
   const HEURE = 3600, JOUR = 86400;
   const deux = n => String(n).padStart(2, '0');
   /* Un vrai signe moins, aussi large qu'un chiffre, et des espaces pleines : en grands chiffres
@@ -41,14 +41,8 @@
      le compteur, et l'aiguille, qui avance d'un cran toutes les 32 768 vibrations. */
   function quartz() {
     const RYTHME = 32768;
-    /* « reste » : combien de vibrations manquent encore quand on choisit cette vitesse. Au ralenti,
-       on commence quatre secondes avant que l'aiguille avance, sinon il faudrait l'attendre 17 minutes. */
-    const REELLE = { lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
-      texte: 'Le diviseur compte les vibrations. Arrivé à 32\u00a0768, il prévient l’aiguille et repart de zéro.' };
-    const RALENTI = { lenteur: 1000, reste: 131, duree: 'Une seconde dure près de 17 minutes.',
-      texte: 'On voit le compte monter\u00a0: à 32\u00a0768 le signal part, et l’aiguille avance.' };
     const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420', CRISTAL = '#dfe6ff';
-    let vibrations = 0, vitesse = REELLE, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
+    let vibrations = 0, id = 0, avant = 0;
 
     /* Le composant tel qu'on le trouve dans une montre, ouvert pour montrer l'intérieur : un boîtier de
        métal, et dedans une lame de quartz fendue en deux branches, couvertes d'électrodes dorées. */
@@ -78,7 +72,7 @@
       g.lineWidth = Math.max(2, t * 0.014);
       g.fillRect(x - large / 2, haut, large, boitier);
       g.strokeRect(x - large / 2, haut, large, boitier);
-      // Le quartz bouge bien trop vite pour l'œil, même au ralenti : on voit toutes ses positions à la fois.
+      // Le quartz bouge bien trop vite pour l'œil : on voit toutes ses positions à la fois.
       g.globalAlpha = 0.4;
       for (const e of [0, 0.5, 1]) lame(g, x, dedans, t, t * 0.045 * e);
       g.globalAlpha = 1;
@@ -157,9 +151,9 @@
       g.fillRect(gauche, bas, (droite - gauche) * compte / RYTHME, jauge);
     }
     /* Les deux liaisons : les vibrations descendent du quartz, le signal remonte vers l'aiguille.
-       Il s'allume un quart de seconde, mesuré pour l'œil et non pour la montre, donc aussi au ralenti. */
+       Il s'allume un quart de seconde, le temps que l'œil le remarque. */
     function dessinerLiaisons(g, quartz, cadran, haut, bas, t) {
-      const depuis = vibrations % RYTHME / RYTHME * vitesse.lenteur;
+      const depuis = vibrations % RYTHME / RYTHME;
       const allume = vibrations >= RYTHME && depuis < 0.25, milieu = (haut + bas) / 2;
       g.strokeStyle = SAFRAN;
       g.lineWidth = t * 0.025;
@@ -197,33 +191,19 @@
       // Après une longue pause du navigateur, on ne rattrape pas le temps perdu.
       const ecoule = Math.min(100, Math.max(0, maintenant - avant));
       avant = maintenant;
-      vibrations += ecoule / 1000 * RYTHME / vitesse.lenteur;
+      vibrations += ecoule / 1000 * RYTHME;
       dessiner();
       id = requestAnimationFrame(boucle);
     }
-    /* L'animation ne tourne que si le visiteur la voit et ne l'a pas arrêtée. À qui a demandé moins
-       d'animations à son système, elle attend qu'il la lance. */
-    function regler() {
+    /* Le mouvement est ici l'explication : il tourne en permanence, sans bouton, comme les signaux du
+       chapitre des nombres. Il s'arrête seulement hors de l'écran, pour ne pas user la batterie. */
+    new IntersectionObserver(([e]) => {
       cancelAnimationFrame(id);
-      $('q-marche').textContent = marche ? 'Arrêter' : 'Démarrer';
-      if (!marche || !visible) return dessiner();
+      if (!e.isIntersecting) return;
       avant = performance.now();
       id = requestAnimationFrame(boucle);
-    }
-    function choisir(v) {
-      vitesse = v;
-      const { duree, texte, reste } = v;
-      $('q-ralenti').textContent = v === RALENTI ? 'Vitesse réelle' : 'Ralentir 1\u00a0000 fois';
-      vibrations = Math.ceil((vibrations + reste) / RYTHME) * RYTHME - reste;
-      $('q-duree').textContent = duree;
-      $('q-texte').textContent = texte;
-    }
-    $('q-ralenti').addEventListener('click', () => { choisir(vitesse === RALENTI ? REELLE : RALENTI); marche = true; regler(); });
-    $('q-marche').addEventListener('click', () => { marche = !marche; regler(); });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; regler(); }).observe(canevas);
+    }).observe(canevas);
     redessiner(canevas, dessiner);
-    choisir(REELLE);
-    regler();
   }
 
   /* ---------- Le compteur depuis 1970 ----------
