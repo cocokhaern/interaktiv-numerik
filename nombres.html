@@ -149,25 +149,40 @@
     </div>
   </div>
   <div class="suites">
-    <h3>Vous avez le tournis&nbsp;?</h3>
-    <p>C’est normal, car compter autrement que par dix demande une gymnastique particulièrement tordue. Si elle ne vous dit rien, voyez l’hexadécimal comme <strong>une simple table de correspondance</strong>&nbsp;: chaque nombre y a deux écritures, 35 d’un côté et 23 de l’autre. Cela suffit largement pour lire la suite&nbsp;!</p>
     <h3>Pourquoi des lettres&nbsp;?</h3>
     <p>Avec des paquets de seize, il peut rester jusqu’à quinze carrés, alors que nos chiffres s’arrêtent à 9. <strong>On emprunte donc six lettres, de A à F</strong>, pour noter les nombres de 10 à 15 avec un seul signe.</p>
     <div class="signes" id="x-signes" role="img" aria-label="Les seize signes et leur valeur&nbsp;: 0 à 9, puis A pour 10, B pour 11, C pour 12, D pour 13, E pour 14 et F pour 15"></div>
+    <h3>Et pourquoi se compliquer la vie&nbsp;?</h3>
+    <p>Huit 0 et 1 à la suite sont pénibles à lire, et faciles à mal recopier. Le décimal est plus court, mais il cache les bits&nbsp;: rien, dans 255, ne dit que les huit interrupteurs sont allumés.</p>
+    <p>L’hexadécimal réunit les deux avantages, car quatre bits donnent exactement seize possibilités, donc un signe. <strong>Un octet s’écrit ainsi toujours avec deux signes, de 00 à FF.</strong> On ajoute souvent un repère devant, comme dans <span class="chiffres">0x23</span> ou <span class="chiffres">#23</span>, pour ne pas le confondre avec le décimal.</p>
   </div>
 </section>
 
-<section class="sous-chapitre" id="moities" aria-labelledby="t-moities">
+<section class="sous-chapitre" id="notations" aria-labelledby="t-notations">
   <div class="texte">
-    <h2 id="t-moities">Un octet, deux signes</h2>
-    <p>Et pourquoi seize, plutôt que douze ou vingt&nbsp;? Parce que quatre bits donnent exactement seize possibilités. Un octet se coupe donc en deux moitiés, et <strong>chaque moitié s’écrit avec un seul signe</strong>.</p>
+    <h2 id="t-notations">Un même nombre, plusieurs écritures</h2>
+    <p>Ces calculs vous donnent le tournis&nbsp;? Ce n’est pas gênant pour la suite, à condition d’accepter une seule idée&nbsp;: <strong>ce ne sont que des façons différentes de noter un même nombre</strong>. Les Romains et les Mayas avaient déjà la leur, bien avant les ordinateurs&nbsp;!</p>
   </div>
   <div class="atelier">
-    <div class="scene"><div class="coupe" id="h-coupe"></div></div>
-    <div class="commandes">
-      <p class="cle chiffres" id="h-texte" aria-live="polite"></p>
-      <p>Avec deux signes au lieu de huit, on écrit moins et on se trompe moins. Pour signaler qu’un nombre est en hexadécimal, on ajoute souvent un repère devant&nbsp;: <span class="chiffres" id="h-reperes"></span>.</p>
+    <div class="scene">
+      <dl class="notations">
+        <div><dt>Décimal</dt><dd id="e-dec"></dd></div>
+        <div><dt>Hexadécimal</dt><dd id="e-hex"></dd></div>
+        <div><dt>Binaire</dt><dd id="e-bin"></dd></div>
+        <div><dt>Romain</dt><dd id="e-rom"></dd></div>
+        <div class="maya"><dt>Maya</dt><dd><svg id="e-maya" role="img" viewBox="0 0 100 190"></svg></dd></div>
+      </dl>
     </div>
+    <div class="commandes">
+      <div class="champ"><label for="e-n">Nombre à écrire <output id="e-n-v" for="e-n"></output></label><input type="range" id="e-n" min="0" max="255" value="35"></div>
+      <div aria-live="polite">
+        <p id="e-rom-t"></p>
+        <p id="e-maya-t"></p>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Dans les chapitres suivants, vous pourrez donc lire l’hexadécimal comme <strong>une simple table de correspondance</strong>&nbsp;: d’un côté 35, de l’autre 23, et toujours la même quantité.</p>
   </div>
 </section>
 
@@ -191,6 +206,14 @@
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
   <h2 id="t-plus-loin">Pour aller plus loin</h2>
   <div>
+    <details>
+      <summary>Passer du binaire à l’hexadécimal, quatre bits à la fois</summary>
+      <div>
+        <p>Un octet se coupe en deux moitiés de quatre bits, et <strong>chaque moitié se traduit toute seule</strong>, sans regarder l’autre. C’est pourquoi un informaticien passe si vite d’une écriture à l’autre&nbsp;: il ne calcule pas, il connaît les seize signes.</p>
+        <div class="scene"><div class="coupe" id="h-coupe"></div></div>
+        <p class="cle chiffres" id="h-texte" aria-live="polite"></p>
+      </div>
+    </details>
     <details>
       <summary>Bit ou <span lang="en">byte</span>&nbsp;? Le piège des débits internet</summary>
       <div>

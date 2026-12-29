@@ -15,7 +15,7 @@
     { cle: 'nombres', nom: 'Nombres', page: 'nombres.html', sousChapitres: [
       ['phare', 'Le phare et le morse'], ['supports', 'Le même 0 et le même 1'], ['paquets', 'Des paquets de huit'],
       ['octet', 'Un nombre de 0 à 255'], ['operations', 'Additionner et soustraire'], ['seize', 'Compter par seize'],
-      ['moities', 'Un octet, deux signes'], ...FIN] },
+      ['notations', 'De simples notations'], ...FIN] },
     { cle: 'lettres', nom: 'Lettres', page: 'lettres.html', sousChapitres: [
       ['ascii', 'La table ASCII'], ['accents', 'Les accents'], ['unicode', 'Unicode et UTF-8'],
       ['tables', 'Encoder, décoder'], ['relire', 'Relire ou convertir'], ...FIN] },

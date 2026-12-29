@@ -421,7 +421,44 @@
     afficher();
   }
 
-  /* ---------- Un octet, deux signes ---------- */
+  /* ---------- Un même nombre, plusieurs écritures ---------- */
+  function notations() {
+    // Du plus grand au plus petit. Un signe placé avant un plus grand se retranche : IV vaut 5 − 1.
+    const ROMAINS = [[100, 'C'], [90, 'XC', '(100 − 10)'], [50, 'L'], [40, 'XL', '(50 − 10)'], [10, 'X'], [9, 'IX', '(10 − 1)'], [5, 'V'], [4, 'IV', '(5 − 1)'], [1, 'I']];
+    function romain(n) {
+      const signes = [], valeurs = [];
+      for (const [valeur, signe, detail] of ROMAINS) {
+        for (; n >= valeur; n -= valeur) { signes.push(signe); valeurs.push(detail ?? valeur); }
+      }
+      return { ecrit: signes.join(''), somme: valeurs.join(' + ') };
+    }
+    /* Un chiffre maya va de 0 à 19 : un point vaut 1, une barre vaut 5, et un coquillage note le zéro.
+       « bas » est la ligne sur laquelle le chiffre repose. */
+    function chiffreMaya(v, bas) {
+      if (!v) return `<path d="M14 ${bas - 14}q36 -34 72 0q-36 30 -72 0zM32 ${bas - 24}q-6 10 0 20M50 ${bas - 30}v29M68 ${bas - 24}q6 10 0 20" fill="none" stroke="currentColor" stroke-width="3"/>`;
+      const barres = Math.floor(v / 5), points = v % 5;
+      return Array.from({ length: barres }, (_, i) => `<rect x="10" y="${bas - 12 - i * 18}" width="80" height="12"/>`).join('')
+        + Array.from({ length: points }, (_, i) => `<circle cx="${50 + (i - (points - 1) / 2) * 21}" cy="${bas - 9 - barres * 18}" r="8"/>`).join('');
+    }
+    function afficher() {
+      const n = +$('e-n').value, { ecrit, somme } = romain(n), vingtaines = Math.floor(n / 20), reste = n % 20;
+      $('e-n-v').textContent = n;
+      $('e-dec').textContent = n;
+      $('e-hex').textContent = n.toString(16).toUpperCase();
+      $('e-bin').textContent = bits(n).replace(/(....)/, '$1 ');
+      $('e-rom').textContent = ecrit || '–';
+      // Les étages se lisent de haut en bas : les vingtaines, puis les unités.
+      $('e-maya').innerHTML = (vingtaines ? chiffreMaya(vingtaines, 80) : '') + chiffreMaya(reste, 180);
+      $('e-maya').setAttribute('aria-label', vingtaines ? `En haut, ${vingtaines}. En bas, ${reste}.` : `${reste}`);
+      $('e-rom-t').textContent = n ? `Les Romains additionnaient des lettres\u00a0: ${somme}.` : 'Les Romains n’avaient pas de signe pour le zéro.';
+      $('e-maya-t').textContent = n < 20 ? (n ? 'Chez les Mayas, un point vaut 1, et une barre vaut 5.' : 'Les Mayas en avaient un, en forme de coquillage.')
+        : `Les Mayas comptaient par vingt\u00a0: ${pluriel(vingtaines, 'vingtaine')} en haut, et ${reste} en bas.`;
+    }
+    $('e-n').addEventListener('input', afficher);
+    afficher();
+  }
+
+  /* ---------- Quatre bits, un signe ---------- */
   function moities() {
     let n = 43;
     const QUATRE = [8, 4, 2, 1];
@@ -445,7 +482,6 @@
         ecrit.textContent = signe(v);
       }
       $('h-texte').textContent = `${bits(n).replace(/(....)/, '$1 ')} s’écrit ${hexa(n)}, et vaut ${n} en décimal.`;
-      $('h-reperes').textContent = `0x${hexa(n)} ou #${hexa(n)}`;
     }
     afficher();
   }
@@ -544,6 +580,7 @@
   octet();
   operations();
   seize();
+  notations();
   moities();
   calculatrice();
   multiplierEtDiviser();

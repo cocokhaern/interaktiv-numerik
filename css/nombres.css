@@ -63,8 +63,21 @@
 .signes b{display:block;font-size:1.4rem}
 .signes .ici{background:var(--scene)}
 
-/* ---------- Deux moitiés ---------- */
-#moities{--commandes:13rem;--ideale:78vw}
+/* ---------- Un même nombre, plusieurs écritures ----------
+   Quatre écritures en lignes, et la maya à droite sur toute la hauteur, car elle s'empile. */
+#notations{--commandes:14rem;--ideale:80vw}
+.notations{display:grid;grid-template:repeat(4,minmax(0,1fr))/minmax(0,2.1fr) minmax(0,1fr);grid-auto-flow:column;column-gap:var(--marge);width:min(100cqw - 2*var(--marge),860px);height:min(100cqh - 24px,600px)}
+.notations>div{display:grid;align-content:center;min-width:0;border-top:1px solid var(--texte)}
+.notations dt{font-size:calc(min(4.6cqh,1rem)/var(--echelle));line-height:1.3}
+.notations dd{font-size:calc(min(12cqh,10cqw,4rem)/var(--echelle));line-height:1.1;font-weight:650;font-stretch:80%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.notations .maya{grid-row:1/-1;grid-column:2;grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding-top:6px}
+.maya dd{min-height:0}
+.maya svg{display:block;width:100%;height:100%;fill:currentColor}
+
+/* ---------- Deux moitiés ----------
+   Ce dessin vit dans un complément replié : il a sa propre hauteur, sans commandes à réserver,
+   et reste à sa place dans le texte sur grand écran, au lieu de se fixer à droite. */
+.plus-loin .scene{grid-area:auto;position:static;height:min(340px,60svh);padding:0}
 .coupe{display:grid;grid-template-columns:1fr 1fr;width:min(100cqw,1000px);height:min(100cqh,640px);text-align:center;font-variant-numeric:tabular-nums}
 .coupe>div{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:2cqh;padding:12px clamp(10px,2cqw,28px)}
 .coupe p{font-size:calc(min(9cqh,2.4rem)/var(--echelle));font-weight:600;line-height:1.1}
