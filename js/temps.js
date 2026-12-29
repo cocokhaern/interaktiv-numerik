@@ -214,7 +214,7 @@
     const DEBUT = Date.UTC(1930) / 1000, FIN = Date.UTC(2040) / 1000; // les bords de la ligne du temps
     const maintenant = () => Math.floor(Date.now() / 1000);
     const MOMENTS = [
-      { nom: 'La Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
+      { nom: 'Premier pas\nsur la Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
         texte: 'Neil Armstrong pose le pied sur la Lune. On est avant 1970, donc le nombre est négatif.' },
       { nom: 'Zéro', instant: () => 0, texte: 'Tout part d’ici, pour tous les ordinateurs qui comptent de cette façon.' },
       { nom: 'Un milliard', instant: () => MILLIARD, texte: 'Dans la nuit du 8 au 9 septembre 2001, le compteur est passé à dix chiffres.' },

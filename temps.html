@@ -51,13 +51,13 @@
 <section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
-    <p>Compter les secondes, c’est bien, mais à partir de quand&nbsp;? Pour la plupart des ordinateurs, <strong>on part du 1<sup>er</sup> janvier 1970 à minuit</strong>. Après cette date le nombre est positif, avant il est négatif, et chaque instant a le sien.</p>
+    <p>Compter les secondes, c’est bien, mais à partir de quand&nbsp;? Pour la plupart des ordinateurs, <strong>on part du 1<sup>er</sup> janvier 1970 à minuit</strong>. Chaque seconde qui passe ajoute 1, et avant cette date, le nombre est négatif.</p>
     <p>Les informaticiens appellent ce point de départ l’<span lang="en">epoch</span> («&nbsp;époque&nbsp;» en anglais), et on parle donc de <strong>temps <span lang="en">epoch</span></strong>.</p>
   </div>
   <div class="atelier">
     <div class="scene">
       <div class="compteur">
-        <p class="unite">Secondes depuis 1970</p>
+        <p class="unite">Secondes depuis le 1<sup>er</sup> janvier 1970 à minuit</p>
         <p class="grand" id="c-nombre"></p>
         <p class="date" id="c-date"></p>
         <div class="epoque" id="c-epoque" aria-hidden="true"></div>
@@ -288,6 +288,19 @@
       <div>
         <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Sauf qu’à ce rythme, quatre octets étaient pleins au bout de deux ans et demi&nbsp;!</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ils en ont profité pour choisir une date bien ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Et pour compter plus finement que la seconde&nbsp;?</summary>
+      <div>
+        <p>Une seconde, c’est long pour un ordinateur&nbsp;! Si on ne compte qu’en secondes, deux messages envoyés coup sur coup portent le même nombre, et on ne sait plus lequel est arrivé en premier.</p>
+        <p>La solution la plus simple, c’est de <strong>garder le même point de départ, mais de compter dans une unité plus petite</strong>. Beaucoup de sites et d’applications comptent ainsi en millisecondes, donc mille fois plus vite&nbsp;:</p>
+        <table class="codages">
+          <tr><th scope="row">Secondes</th><td>1&nbsp;000&nbsp;000&nbsp;000</td></tr>
+          <tr><th scope="row">Millisecondes</th><td>1&nbsp;000&nbsp;000&nbsp;000&nbsp;000</td></tr>
+        </table>
+        <p>L’autre solution, c’est de garder les secondes et d’ajouter un deuxième nombre à côté, pour les nanosecondes (des milliardièmes de seconde). C’est ce que font Linux et macOS.</p>
+        <p>Attention quand même&nbsp;: écrire une heure à la nanoseconde près ne veut pas dire que l’horloge est aussi précise&nbsp;!</p>
       </div>
     </details>
     <details>
