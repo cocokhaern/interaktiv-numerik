@@ -537,7 +537,7 @@
        un morceau du précédent : il reste hors du morceau, sinon « -04 » se lirait comme un nombre négatif. */
     const MORCEAUX = [
       { nom: 'année', avant: '', unite: 'un an', changer: s => ajouterMois(12 * s), valeur: () => d.getUTCFullYear(),
-        titre: 'L’année, toujours sur quatre chiffres', texte: () => 'Avec 27 tout court, on ne saurait pas si on parle de 1927 ou de 2027.' },
+        titre: 'L’année, toujours sur quatre chiffres', texte: () => 'Avec 27 seulement, on ne saurait pas si on parle de 1927 ou de 2027.' },
       { nom: 'mois', avant: '-', unite: 'un mois', changer: ajouterMois, valeur: () => deux(d.getUTCMonth() + 1),
         titre: 'Le mois, toujours en deuxième', texte: () => `Plus de doute possible\u00a0: ${deux(d.getUTCMonth() + 1)}, c’est le mois ${/^[ao]/.test(nomDuMois()) ? 'd’' : 'de '}${nomDuMois()}. Et les tirets ne sont là que pour séparer.` },
       { nom: 'jour', avant: '-', unite: 'un jour', changer: s => plusTard(s * JOUR), valeur: () => deux(d.getUTCDate()),

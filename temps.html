@@ -32,7 +32,7 @@
 <section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
-    <p>Il y a un petit morceau de quartz dans presque toutes les montres à pile. Quand la pile l’alimente, il se met à vibrer, un peu comme une corde de guitare, et <strong>toujours au même rythme</strong>, ou presque. Rien de magique là-dedans&nbsp;: c’est une propriété physique du cristal, qui dépend de sa matière, de sa taille et de sa forme.</p>
+    <p>Il y a un petit morceau de quartz dans presque toutes les montres à pile. Quand la pile l’alimente, il se met à vibrer, un peu comme une corde de guitare, et <strong>toujours au même rythme</strong>, ou presque. Ce n’est pas magique&nbsp;: c’est une propriété physique du cristal, qui dépend de sa matière, de sa taille et de sa forme.</p>
     <p>On le taille donc exprès pour qu’il vibre 32&nbsp;768 fois par seconde, et il n’y a plus qu’à compter.</p>
   </div>
   <div class="atelier">
@@ -44,7 +44,7 @@
   </div>
   <div class="suites">
     <p class="cle">Mesurer le temps, ce n’est donc <strong>rien d’autre que compter quelque chose qui se répète</strong>.</p>
-    <p>Votre ordinateur fait pareil. Il a en général sa propre horloge à quartz, avec une petite pile rien que pour elle, et c’est grâce à ça qu’il est encore à l’heure quand vous le rallumez.</p>
+    <p>Votre ordinateur fait pareil. Il a en général une horloge à quartz, avec sa propre petite pile, et c’est grâce à elle qu’il est encore à l’heure quand vous le rallumez.</p>
   </div>
 </section>
 
@@ -72,7 +72,7 @@
   </div>
   <div class="suites">
     <p class="cle">Ce nombre, c’est le <strong>temps absolu&nbsp;: au même instant, il est le même partout dans le monde</strong>.</p>
-    <p>Mais minuit, minuit où ça&nbsp;? Il a bien fallu se mettre d’accord sur une heure de référence, et c’est <strong>le temps universel, ou UTC</strong>. Il correspond à l’heure de Londres en hiver, et c’est aussi celui que l’aviation utilise dans le monde entier. Les dates que vous venez de voir sont écrites à cette heure-là.</p>
+    <p>Mais minuit à quel endroit&nbsp;? Il a bien fallu se mettre d’accord sur une heure de référence, et c’est <strong>le temps universel, ou UTC</strong>. Il correspond à l’heure de Londres en hiver, et c’est aussi celui que l’aviation utilise dans le monde entier. Les dates que vous venez de voir sont écrites à cette heure-là.</p>
     <p>Ce n’est sans doute pas celle de votre montre, et c’est tout le sujet de la suite.</p>
   </div>
 </section>
@@ -105,14 +105,14 @@
       <p>Temps relatif</p>
     </div>
     <p>Et ne cherchez pas trop de logique du côté du Soleil, car les fuseaux suivent surtout les frontières et les décisions de chaque pays. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30, le Népal de 5&nbsp;h&nbsp;45, et la Chine, qui s’étend sur 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
-    <p>Certains pays changent même de décalage en cours d’année, et la nuit où ça se passe, il arrive de drôles de choses.</p>
+    <p>Certains pays changent même de décalage en cours d’année, et cela crée des situations étonnantes.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="double" aria-labelledby="t-double">
   <div class="texte">
     <h2 id="t-double">L’heure qui existe deux fois</h2>
-    <p>En Europe, on change d’heure deux fois par an, dans la nuit d’un samedi à un dimanche. Du coup, si vous fixez un rendez-vous cette nuit-là, méfiez-vous&nbsp;: l’heure choisie peut <strong>exister deux fois, ou pas du tout</strong>.</p>
+    <p>En Europe, on change d’heure deux fois par an, dans la nuit d’un samedi à un dimanche. Si vous fixez un rendez-vous cette nuit-là, l’heure choisie peut donc <strong>exister deux fois, ou pas du tout</strong>.</p>
     <div class="vues" id="d-sens" role="group" aria-label="Changement d’heure"></div>
   </div>
   <div class="atelier">
@@ -141,7 +141,7 @@
       <tr><th scope="row">Fuseau horaire</th><td>Europe/Paris</td></tr>
       <tr><th scope="row">Heure affichée</th><td>3 avril 2027, 14:30</td></tr>
     </table>
-    <p>Il suffit qu’un seul logiciel l’oublie en route, et plus personne après lui ne peut retrouver l’heure de départ. Et non, noter «&nbsp;+2 heures&nbsp;» ne suffit pas, puisque Paris passe à +1 en hiver.</p>
+    <p>Il suffit qu’un seul logiciel l’oublie en route, et plus personne après lui ne peut retrouver l’heure de départ. Et noter «&nbsp;+2 heures&nbsp;» ne suffit pas, puisque Paris passe à +1 en hiver.</p>
   </div>
 </section>
 
@@ -221,7 +221,7 @@
 <section class="sous-chapitre" id="limite" aria-labelledby="t-limite">
   <div class="texte">
     <h2 id="t-limite">2038, le compteur déborde</h2>
-    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255, donc pour compter plus loin on en met plusieurs côte à côte. Beaucoup de systèmes anciens en ont prévu quatre pour leurs secondes, et quatre, ça finit par être trop peu. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
+    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255, donc pour compter plus loin on en met plusieurs côte à côte. Beaucoup de systèmes anciens en ont prévu quatre pour leurs secondes, mais cette place finit par manquer. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -242,7 +242,7 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Un compteur a toujours une limite</strong>, qui dépend de la place qu’on lui a donnée.</p>
-    <p>Pas de panique pour votre ordinateur ou votre téléphone&nbsp;: s’ils sont récents, ils comptent déjà sur huit octets. Le vrai travail, c’est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
+    <p>Si votre ordinateur et votre téléphone sont récents, ils comptent déjà sur huit octets. Le vrai travail, c’est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
   </div>
 </section>
 
@@ -279,14 +279,14 @@
       <summary>Pourquoi 32&nbsp;768 vibrations&nbsp;?</summary>
       <div>
         <p>Parce que c’est 2 multiplié par lui-même&nbsp;: 2 × 2 × 2…, avec quinze fois le nombre 2. Un compteur de quinze bits a donc exactement 32&nbsp;768 états, et une fois plein, il revient tout seul à zéro. C’est ce retour qui donne le signal de la seconde.</p>
-        <p>Le quartz a aussi un talent plutôt rare&nbsp;: une tension électrique le déforme, et quand il se déforme, il crée à son tour une tension. Du coup, la pile peut entretenir sa vibration, et le diviseur peut la capter.</p>
+        <p>Le quartz a aussi un talent plutôt rare&nbsp;: une tension électrique le déforme, et quand il se déforme, il crée à son tour une tension. La pile peut donc entretenir sa vibration, et le diviseur peut la capter.</p>
         <p>Il ne reste plus qu’à tailler le quartz pour qu’il vibre à ce rythme précis.</p>
       </div>
     </details>
     <details>
       <summary>Pourquoi 1970&nbsp;?</summary>
       <div>
-        <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Sauf qu’à ce rythme, quatre octets étaient pleins au bout de deux ans et demi&nbsp;!</p>
+        <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Mais à ce rythme, quatre octets étaient pleins au bout de deux ans et demi&nbsp;!</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ils en ont profité pour choisir une date bien ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
       </div>
     </details>
@@ -313,7 +313,7 @@
     <details>
       <summary>Comment un ordinateur reste-t-il à l’heure&nbsp;?</summary>
       <div>
-        <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. Ça a l’air de rien, mais ça finit par se voir&nbsp;! L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et il corrige son compteur.</p>
+        <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. C’est peu, mais l’écart finit par se voir. L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et il corrige son compteur.</p>
         <p>Et ces serveurs, qui leur donne l’heure&nbsp;? Des horloges atomiques. Depuis 1967, c’est même comme ça qu’on définit la seconde&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
       </div>
     </details>
@@ -321,7 +321,7 @@
       <summary>Les secondes ajoutées, que le compteur ignore</summary>
       <div>
         <p>La Terre ne tourne pas tout à fait régulièrement. Entre 1972 et 2016, on a donc ajouté 27 secondes à l’heure officielle pour qu’elle suive le Soleil. Le compteur des ordinateurs, lui, fait comme si elles n’existaient pas, et un jour y dure toujours 86&nbsp;400 secondes.</p>
-        <p>Ces ajouts ont provoqué pas mal de pannes, au point qu’on a fini par y renoncer&nbsp;: en octobre 2026, la Conférence générale des poids et mesures a décidé de les arrêter à partir du 20 mai 2027.</p>
+        <p>Ces ajouts ont provoqué de nombreuses pannes, au point qu’on a fini par y renoncer&nbsp;: en octobre 2026, la Conférence générale des poids et mesures a décidé de les arrêter à partir du 20 mai 2027.</p>
       </div>
     </details>
     <details>
