@@ -292,7 +292,7 @@
     }
 
     const boutons = MOMENTS.map(m => {
-      const b = creer('button', { type: 'button', className: 'btn', textContent: m.nom });
+      const b = creer('button', { type: 'button', textContent: m.nom });
       b.addEventListener('click', () => voyager(m.instant(), m.texte, m));
       return b;
     });

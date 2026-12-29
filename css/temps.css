@@ -33,8 +33,7 @@
 .schema li{position:relative;padding:8px 2px;border:1px solid;font-stretch:88%}
 .schema li::before{content:"";position:absolute;bottom:100%;left:calc(50% - 1px);height:18px;border-left:2px solid}
 .serrees button{padding-inline:2px;font-stretch:80%}
-#c-moments .btn{padding-inline:12px;font-stretch:85%}
-#c-moments [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+#c-moments{grid-auto-columns:auto} /* des largeurs selon les mots : « Zéro » laisse sa place à « Maintenant » */
 .naissance{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
 .naissance .nom{margin:0}
 
