@@ -1,8 +1,8 @@
 /* Chapitre du temps. */
 
 /* ---------- Le quartz ---------- */
-#quartz{--commandes:13.6rem;--ideale:360px}
-#q-rythmes{width:min(100cqw - 2*var(--marge),1100px);height:min(100cqh - 24px,760px)}
+#quartz{--commandes:15.4rem;--ideale:330px}
+#q-montre{width:100cqw;height:100cqh}
 
 /* ---------- Le compteur ----------
    Les nombres sont le dessin : ils se mesurent à la scène. « .grand » loge « −2 147 483 648 ». */

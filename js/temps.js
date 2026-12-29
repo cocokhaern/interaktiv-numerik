@@ -1,7 +1,7 @@
 /* Chapitre du temps. Partout, l'état est un nombre : les secondes écoulées depuis le 1er janvier 1970
    à minuit UTC. Les dates et les heures affichées en sont toujours déduites. */
 (() => {
-  const { $, POLICE, milliers, creer, choix, inactif, toile, carre } = Commun;
+  const { $, REDUIT, POLICE, milliers, creer, choix, inactif, toile, carre } = Commun;
   const HEURE = 3600, JOUR = 86400;
   const deux = n => String(n).padStart(2, '0');
   /* Un vrai signe moins, aussi large qu'un chiffre, et des espaces pleines : en grands chiffres
@@ -37,43 +37,122 @@
   }
 
   /* ---------- Le quartz ----------
-     Chaque ligne montre la même seconde. Un battement est une bande claire puis une bande sombre. */
+     L'état est le nombre de vibrations comptées. Il donne tout le dessin : la position du quartz,
+     le compteur, et l'aiguille, qui avance d'un cran toutes les 32 768 vibrations. */
   function quartz() {
-    const DIVISIONS = 15; // 2 × 2 × 2…, quinze fois, font 32 768
-    const canevas = $('q-rythmes');
-    const rythme = k => 2 ** (DIVISIONS - k);
-    function dessiner() {
-      const { g, l, h } = toile(canevas), n = +$('q-n').value;
-      const ligne = h / (DIVISIONS + 1), corps = Math.min(ligne * 0.86, 22);
-      g.font = `700 ${corps}px ${POLICE}`;
-      const marge = g.measureText(nombre(rythme(0))).width + 10, large = l - marge;
-      g.textAlign = 'right';
-      g.textBaseline = 'middle';
-      for (let k = 0; k <= DIVISIONS; k++) {
-        const y = k * ligne, epais = ligne - 2, battement = large / rythme(k);
-        g.globalAlpha = k <= n ? 1 : 0.22;
-        g.fillStyle = k === n ? '#f4ab25' : '#fff';
-        g.font = `${k === n ? 700 : 500} ${corps}px ${POLICE}`;
-        g.fillText(nombre(rythme(k)), marge - 8, y + ligne / 2);
-        if (battement < 3) { // trop serré pour l'écran : les bandes se fondent en un gris uniforme
-          g.globalAlpha /= 2;
-          g.fillRect(marge, y, large, epais);
-        } else for (let i = 0; i < rythme(k); i++) g.fillRect(marge + i * battement, y, battement / 2, epais);
-      }
+    const RYTHME = 32768;
+    /* « reste » : combien de vibrations manquent encore quand on choisit cette vitesse. Au ralenti,
+       on commence juste avant que l'aiguille avance, sinon il faudrait l'attendre des heures. */
+    const VITESSES = [
+      { nom: 'Vitesse réelle', lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
+        texte: 'Le quartz et le compteur vont trop vite pour nos yeux. À 32\u00a0768, on repart de zéro et l’aiguille avance.' },
+      { nom: '100 fois plus lent', lenteur: 100, reste: RYTHME / 20, duree: 'Une seconde dure 1 min 40.',
+        texte: 'Le quartz est encore flou, mais on voit le compteur se remplir.' },
+      { nom: '20\u00a0000 fois plus lent', lenteur: 20000, reste: 8, duree: 'Une seconde dure plus de 5 heures.',
+        texte: 'On voit enfin le quartz vibrer. Chaque aller-retour ajoute 1 au compteur.' },
+    ];
+    const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420';
+    let vibrations = 0, vitesse = 0, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
+
+    /* Un diapason : deux branches qui s'écartent et se rapprochent ensemble. */
+    function diapason(g, x, y, t, ecart) {
+      const demi = t * 0.17, bas = y + t * 0.18;
+      g.beginPath();
+      g.moveTo(x - demi - ecart, y - t * 0.5);
+      g.lineTo(x - demi, bas);
+      g.lineTo(x + demi, bas);
+      g.lineTo(x + demi + ecart, y - t * 0.5);
+      g.moveTo(x, bas);
+      g.lineTo(x, y + t * 0.5);
+      g.stroke();
+    }
+    function dessinerQuartz(g, x, y, t) {
+      const ampleur = t * 0.1;
+      g.strokeStyle = SAFRAN;
+      g.lineWidth = t * 0.13;
+      g.lineJoin = 'miter';
+      if (VITESSES[vitesse].lenteur > 1000) return diapason(g, x, y, t, ampleur * Math.sin(2 * Math.PI * vibrations));
+      // Trop rapide pour l'œil : on voit toutes les positions à la fois, sans clignotement.
+      g.globalAlpha = 0.28;
+      for (const e of [-1, -0.5, 0, 0.5, 1]) diapason(g, x, y, t, ampleur * e);
       g.globalAlpha = 1;
     }
-    function afficher() {
-      const n = +$('q-n').value, r = rythme(n);
-      $('q-n-v').textContent = n;
-      $('q-rythme').textContent = r === 1 ? '1 battement par seconde' : `${nombre(r)} battements par seconde`;
-      $('q-texte').textContent = n === 0 ? 'C’est la vibration du cristal, avant toute division.'
-        : n === DIVISIONS ? 'Quinze divisions, et il reste une seconde exacte. Voilà pourquoi on taille le cristal pour 32\u00a0768 vibrations.'
-        : `Il reste ${DIVISIONS - n} division${DIVISIONS - n > 1 ? 's' : ''} avant d’arriver à la seconde.`;
-      dessiner();
+    function dessinerCadran(g, x, y, t) {
+      const r = t / 2, tour = 2 * Math.PI, angle = Math.floor(vibrations / RYTHME) % 60 / 60 * tour;
+      g.fillStyle = BLANC;
+      g.beginPath();
+      g.arc(x, y, r, 0, tour);
+      g.fill();
+      g.strokeStyle = ENCRE;
+      for (let i = 0; i < 60; i++) {
+        const a = i / 60 * tour, debut = r * (i % 5 ? 0.88 : 0.78);
+        g.lineWidth = i % 5 ? 1 : 2.5;
+        g.beginPath();
+        g.moveTo(x + Math.sin(a) * debut, y - Math.cos(a) * debut);
+        g.lineTo(x + Math.sin(a) * r * 0.95, y - Math.cos(a) * r * 0.95);
+        g.stroke();
+      }
+      g.lineWidth = t * 0.035;
+      g.beginPath();
+      g.moveTo(x - Math.sin(angle) * r * 0.18, y + Math.cos(angle) * r * 0.18);
+      g.lineTo(x + Math.sin(angle) * r * 0.74, y - Math.cos(angle) * r * 0.74);
+      g.stroke();
     }
-    $('q-n').addEventListener('input', afficher);
+    function dessinerCompteur(g, x, y, large, haut) {
+      const compte = Math.floor(vibrations) % RYTHME, jauge = haut * 0.2;
+      g.fillStyle = BLANC;
+      g.textBaseline = 'alphabetic';
+      g.textAlign = 'left';
+      g.font = `650 ${haut * 0.62}px ${POLICE}`;
+      g.fillText(nombre(compte), x, y + haut * 0.52);
+      g.textAlign = 'right';
+      g.font = `500 ${haut * 0.22}px ${POLICE}`;
+      g.fillText(`sur ${nombre(RYTHME)} vibrations`, x + large, y + haut * 0.52);
+      g.globalAlpha = 0.25;
+      g.fillRect(x, y + haut - jauge, large, jauge);
+      g.globalAlpha = 1;
+      g.fillStyle = SAFRAN;
+      g.fillRect(x, y + haut - jauge, large * compte / RYTHME, jauge);
+    }
+    function dessiner() {
+      const { g, l, h } = toile(canevas);
+      const large = Math.min(l - 32, h * 1.5, 900), x = (l - large) / 2;
+      const dessin = Math.min(h * 0.54, large * 0.46), haut = Math.min(h * 0.27, large * 0.24);
+      const vide = (h - dessin - haut) / 3;
+      dessinerQuartz(g, x + large * 0.24, vide + dessin / 2, dessin);
+      dessinerCadran(g, x + large - dessin / 2, vide + dessin / 2, dessin);
+      dessinerCompteur(g, x, vide * 2 + dessin, large, haut);
+    }
+    function boucle(maintenant) {
+      // Après une longue pause du navigateur, on ne rattrape pas le temps perdu.
+      const ecoule = Math.min(100, Math.max(0, maintenant - avant));
+      avant = maintenant;
+      vibrations += ecoule / 1000 * RYTHME / VITESSES[vitesse].lenteur;
+      dessiner();
+      id = requestAnimationFrame(boucle);
+    }
+    /* L'animation ne tourne que si le visiteur la voit et ne l'a pas arrêtée. À qui a demandé moins
+       d'animations à son système, elle attend qu'il la lance. */
+    function regler() {
+      cancelAnimationFrame(id);
+      $('q-marche').textContent = marche ? 'Arrêter' : 'Démarrer';
+      if (!marche || !visible) return dessiner();
+      avant = performance.now();
+      id = requestAnimationFrame(boucle);
+    }
+    function choisir(i) {
+      actif(vitesse = i);
+      const { duree, texte, reste } = VITESSES[i];
+      vibrations = Math.ceil((vibrations + reste) / RYTHME) * RYTHME - reste;
+      $('q-duree').textContent = duree;
+      $('q-texte').textContent = texte;
+    }
+    const actif = choix($('q-vitesses'), VITESSES.map(v => v.nom), i => { choisir(i); marche = true; regler(); });
+    $('q-marche').addEventListener('click', () => { marche = !marche; regler(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; regler(); }).observe(canevas);
     redessiner(canevas, dessiner);
-    afficher();
+    choisir(0);
+    regler();
   }
 
   /* ---------- Le compteur depuis 1970 ---------- */

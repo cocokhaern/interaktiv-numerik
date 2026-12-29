@@ -32,17 +32,19 @@
 <section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
-    <p>Dans une montre, un petit cristal de quartz vibre 32&nbsp;768 fois par seconde. C’est bien trop rapide pour une aiguille. Un circuit divise donc ce rythme par deux, plusieurs fois de suite.</p>
+    <p>Dans une montre, un minuscule morceau de quartz vibre comme un diapason&nbsp;: 32&nbsp;768 fois par seconde, toujours au même rythme. La montre n’a plus qu’à compter.</p>
   </div>
   <div class="atelier">
-    <div class="scene"><canvas id="q-rythmes" role="img" aria-label="Une seconde de vibrations. Chaque ligne bat deux fois moins vite que la précédente."></canvas></div>
+    <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un compteur ajoute 1 à chaque vibration, et l’aiguille avance d’un cran quand il atteint 32 768."></canvas></div>
     <div class="commandes">
-      <div class="champ"><label for="q-n">Divisions par deux <output id="q-n-v" for="q-n"></output></label><input type="range" id="q-n" min="0" max="15" value="4"></div>
-      <p class="cle chiffres" id="q-rythme"></p>
+      <div class="vues serrees" id="q-vitesses" role="group" aria-label="Vitesse"></div>
+      <div class="rang"><button type="button" class="btn" id="q-marche"></button></div>
+      <p class="cle" id="q-duree"></p>
       <p id="q-texte" aria-live="polite"></p>
     </div>
   </div>
   <div class="suites">
+    <p class="cle">Mesurer le temps, c’est donc compter.</p>
     <p>Un ordinateur contient en général une horloge de ce type. Une petite pile l’alimente&nbsp;: elle compte encore quand il est éteint.</p>
   </div>
 </section>
@@ -50,7 +52,7 @@
 <section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
-    <p>Mesurer la seconde ne suffit pas&nbsp;: il faut aussi savoir d’où l’on compte. La plupart des ordinateurs partent du 1<sup>er</sup> janvier 1970 à minuit. Cette heure est donnée en UTC, l’heure de référence du monde entier.</p>
+    <p>Compter les secondes ne suffit pas&nbsp;: il faut aussi savoir d’où l’on part. Pour la plupart des ordinateurs, c’est le 1<sup>er</sup> janvier 1970 à minuit. Cette heure est donnée en UTC, l’heure de référence du monde entier.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -211,6 +213,13 @@
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
   <h2 id="t-plus-loin">Pour aller plus loin</h2>
   <div>
+    <details>
+      <summary>Pourquoi 32&nbsp;768 vibrations&nbsp;?</summary>
+      <div>
+        <p>C’est 2 multiplié par lui-même&nbsp;: 2 × 2 × 2…, avec quinze fois le nombre 2. Un compteur de quinze bits a exactement 32&nbsp;768 états. Une fois plein, il revient tout seul à zéro, et ce retour donne le signal de la seconde.</p>
+        <p>On taille donc le quartz pour qu’il vibre à ce rythme précis.</p>
+      </div>
+    </details>
     <details>
       <summary>Pourquoi 1970&nbsp;?</summary>
       <div>
