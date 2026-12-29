@@ -7,6 +7,7 @@
 #f-flux{height:100%}
 .bmp{display:grid;grid-template-columns:repeat(24,1fr);width:min(100cqw,(100cqh - var(--ruban) - var(--e1))*24/16);aspect-ratio:24/16;cursor:pointer}
 .bmp i{box-shadow:inset 0 0 0 .5px #ffffff38}
+.bmp .pleine{box-shadow:inset 0 2px var(--blanc),inset 0 -2px var(--blanc)}
 .bmp .ici{position:relative;z-index:1;outline:2px solid var(--blanc);box-shadow:0 0 0 4px var(--encre)}
 
 /* ---------- L'en-tête ---------- */

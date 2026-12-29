@@ -2,7 +2,7 @@
    le même que celui du bouton « Télécharger », et tout le reste de la page le lit. */
 (() => {
   const {
-    $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, creer, remplirCodes, toile, carre,
+    $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, encreSur, creer, remplirCodes, toile, carre,
   } = Commun;
   const cite = t => `«\u00a0${t}\u00a0»`;
 
@@ -87,8 +87,9 @@
     const couleur = e => [...octets.subarray(e.debut, e.debut + 3)].reverse(); // bleu, vert, rouge remis à l'endroit
     const rang = e => H - 1 - e.ligne; // la première ligne lue est celle du bas
     /* Les premiers pixels passent lentement, pour qu'on lise leurs octets. La lecture accélère
-       ensuite peu à peu, et l'image entière se dessine en une vingtaine de secondes. */
-    const DUREES = { depart: 900, fin: 25, part: 0.88 }; // en millisecondes par pixel, puis la part gardée à chaque pixel
+       ensuite peu à peu, et l'image entière se dessine en une trentaine de secondes.
+       Au bout d'une ligne, elle marque un temps : on voit pourquoi elle remonte. */
+    const DUREES = { depart: 900, fin: 25, part: 0.88, ligne: 600 }; // en millisecondes ; « part » est ce qu'on garde de la durée à chaque pixel
     let pos = 0, duree = DUREES.depart, minuterie = 0, defile = 0, idFlux = 0;
 
     const image = $('f-image');
@@ -96,51 +97,77 @@
     const cellules = [...image.children];
 
     /* --- Le ruban d'octets : une tête de lecture fixe, et les octets qui défilent --- */
-    const CASE = 84, HAUT = 165;
+    const CASE = 84, HAUT = 165, SAUT = 150; // SAUT : le vide laissé entre deux lignes de l'image
     // L'ordre du fichier est bleu, vert, rouge. Chaque octet est écrit dans la couleur de sa lumière.
     const LUMIERES = [['bleu', '#8fb2ff'], ['vert', '#3fd873'], ['rouge', '#ff7d76']];
-    const centre = () => pos === FIN ? FIN * 3 : pos * 3 + 1.5;
-    function dessinerFlux() {
-      // Le ruban est composé sur 165 de haut, puis agrandi ou réduit avec la scène.
-      const { g, l: largeur, h: hauteur } = toile($('f-flux')), zoom = hauteur / HAUT, l = largeur / zoom, h = HAUT;
-      g.scale(zoom, zoom);
-      const x0 = l / 2 - defile * CASE;
-      const de = Math.max(0, Math.floor(-x0 / CASE)), a = Math.min(FIN * 3, Math.ceil((l - x0) / CASE));
-      g.textAlign = 'center';
-      for (let i = de; i < a; i++) {
-        const e = etapes[Math.floor(i / 3)], k = i % 3, x = x0 + i * CASE, o = octets[ENTETE + i];
-        const [nom, encre] = LUMIERES[k];
-        g.globalAlpha = Math.floor(i / 3) <= pos ? 1 : 0.55;
-        if (k === 0 || i === de) { // une seule bande : la couleur que donnent ensemble les trois octets
-          g.fillStyle = rgb(couleur(e));
-          g.fillRect(x - k * CASE + 1, 12, 3 * CASE - 2, 24);
-        }
+    // Où commence un pixel sur le ruban : trois cases par pixel, et un saut après chaque ligne pleine.
+    const place = k => k * 3 * CASE + Math.floor(k / L) * SAUT;
+    const centre = () => pos === FIN ? place(FIN) - SAUT : place(pos) + 1.5 * CASE;
+
+    // Entre deux lignes : la flèche de retour, encadrée par sa raison.
+    function dessinerSaut(g, x) {
+      const m = x + SAUT / 2;
+      g.fillStyle = g.strokeStyle = '#fff';
+      g.font = `600 17px ${POLICE}`;
+      g.fillText(`${L} pixels lus`, m, 60);
+      g.fillText('à la ligne\u00a0!', m, 128);
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(m + 24, 76); g.lineTo(m + 24, 94); g.lineTo(m - 22, 94);
+      g.moveTo(m - 13, 85); g.lineTo(m - 23, 94); g.lineTo(m - 13, 103);
+      g.stroke();
+    }
+    function dessinerPixel(g, k, x) {
+      const e = etapes[k], c = couleur(e);
+      // Une seule bande : la couleur que donnent ensemble les trois octets, et son code.
+      g.fillStyle = rgb(c);
+      g.fillRect(x + 1, 12, 3 * CASE - 2, 28);
+      g.fillStyle = encreSur(c);
+      g.font = `700 19px ${POLICE}`;
+      g.fillText(codeHexa(c), x + 1.5 * CASE, 33);
+      LUMIERES.forEach(([nom, encre], i) => {
+        const o = octets[e.debut + i], m = x + (i + 0.5) * CASE;
         g.fillStyle = encre;
         g.font = `500 14px ${POLICE}`;
-        g.fillText(nom, x + CASE / 2, 60);
+        g.fillText(nom, m, 60);
         g.font = `700 30px ${POLICE}`;
-        g.fillText(hexa(o), x + CASE / 2, 94);
+        g.fillText(hexa(o), m, 94);
         g.fillStyle = '#fff';
         g.font = `600 18px ${POLICE}`;
-        g.fillText(o, x + CASE / 2, 124);
+        g.fillText(o, m, 124);
         g.font = `600 13.5px ${POLICE}`;
-        g.fillText(bits(o), x + CASE / 2, 150);
+        g.fillText(bits(o), m, 150);
+      });
+    }
+    function dessinerFlux() {
+      // Le ruban est composé sur 165 de haut, puis agrandi ou réduit avec la scène.
+      const { g, l: largeur, h: hauteur } = toile($('f-flux')), zoom = hauteur / HAUT, l = largeur / zoom;
+      g.scale(zoom, zoom);
+      g.textAlign = 'center';
+      const x0 = l / 2 - defile;
+      for (let k = 0; k < FIN; k++) {
+        const x = x0 + place(k);
+        if (x + 3 * CASE + SAUT < 0) continue; // déjà sorti par la gauche
+        if (x > l) break;
+        g.globalAlpha = k <= pos ? 1 : 0.55;
+        dessinerPixel(g, k, x);
+        if (etapes[k].x === L - 1 && k < FIN - 1) dessinerSaut(g, x + 3 * CASE);
       }
       g.globalAlpha = 1;
       if (pos < FIN) { // le cadre de lecture entoure les trois octets du pixel en cours
         g.strokeStyle = '#fff';
         g.lineWidth = 3;
-        g.strokeRect(x0 + pos * 3 * CASE + 1.5, 5.5, 3 * CASE - 3, h - 11);
+        g.strokeRect(x0 + place(pos) + 1.5, 5.5, 3 * CASE - 3, HAUT - 11);
       }
     }
     function glisser() {
       cancelAnimationFrame(idFlux);
       const pas = () => {
         const reste = centre() - defile;
-        if (REDUIT.matches || Math.abs(reste) < 0.02) defile = centre();
+        if (REDUIT.matches || Math.abs(reste) < 2) defile = centre();
         else {
           // On parcourt une part du chemin restant : le mouvement ralentit en arrivant.
-          defile += reste * (Math.abs(reste) > 40 ? 0.3 : 0.14);
+          defile += reste * (Math.abs(reste) > 40 * CASE ? 0.3 : 0.14);
           idFlux = requestAnimationFrame(pas);
         }
         dessinerFlux();
@@ -151,7 +178,9 @@
     /* --- Le détail du pixel lu --- */
     function decrire(e) {
       if (!e) return ['Tous les pixels sont lus', `${milliers(FIN * 3)} octets ont donné ${FIN} pixels.`];
-      return [`Pixel ${pos + 1} sur ${FIN}\u00a0: ligne ${rang(e) + 1}, colonne ${e.x + 1}`, `Rouge, vert, bleu, dans l’ordre\u00a0: ${codeHexa(couleur(e))}`];
+      const titre = `Pixel ${pos + 1} sur ${FIN}\u00a0: ligne ${rang(e) + 1}, colonne ${e.x + 1}`;
+      if (e.x < L - 1) return [titre, `Rouge, vert, bleu, dans l’ordre\u00a0: ${codeHexa(couleur(e))}`];
+      return [titre, `${L} pixels lus\u00a0: ${rang(e) ? 'on passe à la ligne' : 'l’image est finie'}.`];
     }
     function afficher() {
       const e = etapes[pos];
@@ -160,6 +189,8 @@
         if (k > pos) return;
         const c = cellules[rang(p) * L + p.x];
         c.style.background = rgb(couleur(p));
+        // La ligne qui vient de se remplir se souligne d'un trait, le temps de passer à la suivante.
+        if (e?.x === L - 1 && p.ligne === e.ligne) c.className = 'pleine';
         if (k === pos) c.className = 'ici';
       });
       const [titre, texte] = decrire(e);
@@ -188,7 +219,7 @@
     function tic() {
       pos++;
       if (pos < FIN) {
-        minuterie = setTimeout(tic, duree);
+        minuterie = setTimeout(tic, etapes[pos].x === L - 1 ? Math.max(duree, DUREES.ligne) : duree);
         duree = Math.max(DUREES.fin, duree * DUREES.part);
       } else pause();
       afficher();
