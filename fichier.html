@@ -23,12 +23,12 @@
 <main id="contenu">
 <header class="entree">
   <h1>Entrez dans un fichier image</h1>
-  <p>Un ordinateur ne sait pas ce que contient un fichier, car il n’y trouve que des <button type="button" class="mot" data-mot="octet">octets</button> les uns derrière les autres. <strong>C’est le format qui donne un sens à chacun.</strong></p>
-  <p>Et ne vous fiez pas trop à son nom&nbsp;! L’extension, ces quelques lettres après le point, n’est qu’une étiquette. <strong>On peut donner n’importe quelle extension à n’importe quel fichier</strong>, et pas un octet ne change.</p>
+  <p>Un ordinateur ne sait pas ce que contient un fichier, car il n’y trouve que des <button type="button" class="mot" data-mot="octet">octets</button> les uns derrière les autres. <strong>C’est le format qui donne un sens à chacun.</strong> Selon le format, les mêmes octets peuvent en effet être un mot, une couleur ou un grand nombre.</p>
   <table class="codages">
-    <tr><th scope="row">Nom</th><th scope="col">toucan.bmp</th><th scope="col">toucan.jpg</th><th scope="col">toucan.txt</th></tr>
-    <tr><th scope="row">Octets</th><td>66 77…</td><td>66 77…</td><td>66 77…</td></tr>
-    <tr><th scope="row">Format</th><td>BMP</td><td>BMP</td><td>BMP</td></tr>
+    <tr><th scope="row">Trois octets</th><td>66 111 110</td></tr>
+    <tr><th scope="row">Un mot</th><td>Bon</td></tr>
+    <tr><th scope="row">Une couleur</th><td><span class="pastille" style="--teinte:#426f6e"></span> #426F6E</td></tr>
+    <tr><th scope="row">Un nombre</th><td>7&nbsp;237&nbsp;442</td></tr>
   </table>
 </header>
 
@@ -89,6 +89,36 @@
   </div>
 </section>
 
+<section class="sous-chapitre" id="extension" aria-labelledby="t-extension">
+  <div class="texte">
+    <h2 id="t-extension">Renommer un fichier ne le transforme pas</h2>
+    <p>On croit souvent qu’il suffit de remplacer .bmp par .jpg pour convertir une image. Mais ces quelques lettres après le point, l’extension, <strong>font partie du nom du fichier, et non de son contenu</strong>. On peut donc donner n’importe quelle extension à n’importe quel fichier&nbsp;!</p>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="renommage">
+        <label class="nom">toucan.<input class="saisie" id="x-libre" maxlength="6" value="jpg" aria-label="Extension du fichier" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div><h3>Dans le dossier</h3><p class="icone"><span id="x-type"></span></p><p class="affiche" id="x-nom"></p></div>
+        <div><h3>À l’ouverture</h3><canvas id="x-image" role="img" aria-label="Le toucan s’affiche"></canvas><p id="x-contenu"></p></div>
+        <div class="dedans"><h3>Dans le fichier</h3><p class="chiffres" id="x-octets"></p></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="rang" id="x-exemples" role="group" aria-label="Exemples d’extensions"></div>
+      <label class="coche"><input type="checkbox" id="x-masquer">Masquer l’extension</label>
+      <p id="x-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Pour vraiment convertir une image, <strong>un logiciel doit la réécrire dans l’autre format</strong>. C’est ce que fait Paint avec Enregistrer sous, ou Aperçu avec Exporter.</p>
+    <h3>Le piège de l’extension masquée</h3>
+    <p>Par défaut, Windows et macOS masquent la plupart des extensions, ce qui entretient la confusion. Sous Windows, c’est même un danger&nbsp;: <strong>un fichier nommé facture.pdf.exe s’affiche «&nbsp;facture.pdf&nbsp;»</strong>, alors que c’est un logiciel, peut-être malveillant.</p>
+    <p>Pour les voir, ouvrez le menu Afficher de l’Explorateur de Windows 11, et cochez Extensions de noms de fichiers. Sur Mac, l’option Afficher toutes les extensions de fichier se trouve dans les réglages avancés du Finder.</p>
+    <h3>À quoi reconnaît-on alors un format&nbsp;?</h3>
+    <p>Souvent à ses premiers octets, que l’on appelle sa <strong>signature</strong>. Un BMP commence par les lettres BM, un PDF par %PDF, et un fichier ZIP par PK, les initiales de Phil Katz, son inventeur.</p>
+  </div>
+</section>
+
 <section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
   <h2 id="t-logiciels">Dans vos logiciels&nbsp;: voir les octets d’un fichier</h2>
   <p class="telecharger"><a class="btn" id="f-telecharger" download="toucan.bmp">Télécharger toucan.bmp</a></p>
@@ -111,13 +141,6 @@
       <summary>Et une vraie photo&nbsp;?</summary>
       <div>
         <p>Une photo de 12 millions de pixels pèserait ainsi 36 millions d’octets, soit 36 Mo. C’est pourquoi <strong>la plupart des images courantes, en JPEG ou en PNG, sont compressées</strong>. Un prochain chapitre montrera comment.</p>
-      </div>
-    </details>
-    <details>
-      <summary>Comment un logiciel reconnaît-il un format&nbsp;?</summary>
-      <div>
-        <p>Certains logiciels se fient à l’extension, et peuvent donc refuser d’ouvrir toucan.jpg. D’autres lisent les premiers octets du fichier, que l’on appelle sa signature. Ils y trouvent les lettres «&nbsp;BM&nbsp;», et reconnaissent un BMP quel que soit son nom.</p>
-        <p>Beaucoup de formats se présentent ainsi dès leurs premiers octets. Un PNG contient les lettres PNG, un PDF commence par %PDF, et un fichier ZIP par PK, les initiales de Phil Katz, son inventeur.</p>
       </div>
     </details>
     <details>

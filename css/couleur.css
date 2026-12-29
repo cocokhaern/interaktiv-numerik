@@ -15,9 +15,13 @@
    La couleur et ses trois lampes en haut, une rangée de réglages par lumière en dessous. Les
    interrupteurs montrent le binaire, et le code complet s'écrit sur la couleur. */
 #doser{--commandes:18.75rem;--ideale:max(60vw,212px)}
-.ecran{display:grid;grid-template-columns:2fr 1fr;width:100cqw;height:100cqh}
-#p-couleur{display:grid;place-content:center start;grid-template-columns:minmax(0,17rem);padding:0 var(--marge)}
-#p-couleur .saisie{margin-bottom:6px;border-color:currentColor} /* le blanc de la page se perdrait sur une couleur claire */
+.ecran{display:grid;grid-template-columns:5fr 2fr;width:100cqw;height:100cqh}
+#p-couleur{display:grid;place-content:center start;grid-template-columns:minmax(0,max-content);padding:0 var(--marge)}
+#p-couleur .saisie{max-width:17rem;margin-bottom:6px;border-color:currentColor} /* le blanc de la page se perdrait sur une couleur claire */
+/* Les trois octets en binaire se lisent d'un trait. Dans une scène étroite, ils passent sous leur nom et prennent toute la largeur. */
+#p-codes dd{white-space:nowrap}
+@container(max-width:680px){#p-codes dd:last-child{grid-column:1/-1}}
+#p-hex-t{max-width:17rem}
 #p-hex-t:not(:empty){margin-bottom:0}
 #p-codes:has(+:not(:empty)){display:none} /* un code incomplet n'a pas de couleur : l'explication prend la place des nombres */
 .lampes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000}

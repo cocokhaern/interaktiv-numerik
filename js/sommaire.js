@@ -25,7 +25,7 @@
     { cle: 'image', nom: 'Image', page: 'image.html', sousChapitres: [
       ['largeur', 'Des pixels bout à bout'], ['creer', 'Créer une image'], ['retoucher', 'Retoucher, c’est calculer'], ...FIN] },
     { cle: 'fichier', nom: 'Fichier', page: 'fichier.html', sousChapitres: [
-      ['lecture', 'Les octets défilent'], ['entete', 'Le mode d’emploi du fichier'], ...FIN] },
+      ['lecture', 'Les octets défilent'], ['entete', 'Le mode d’emploi du fichier'], ['extension', 'Renommer n’est pas convertir'], ...FIN] },
     { cle: 'temps', nom: 'Temps', page: 'temps.html', sousChapitres: [
       ['quartz', 'D’où vient la seconde\u00a0?'], ['compteur', 'Compter depuis 1970'], ['villes', 'Un instant, plusieurs heures'],
       ['double', 'L’heure qui existe deux fois'], ['fuseaux', 'La table des fuseaux'], ['norme', 'Écrire une date'], ['limite', 'Le bug de 2038'], ...FIN] },

@@ -4,6 +4,7 @@
   const {
     $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, encreSur, creer, remplirCodes, toile, carre,
   } = Commun;
+  const minuscules = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
   const cite = t => `«\u00a0${t}\u00a0»`;
 
   const BMP = (() => {
@@ -76,6 +77,27 @@
     c.octets = [...BMP.octets.subarray(c.debut, debut)];
     // Petit bout d'abord : le premier octet compte les unités, le deuxième les 256.
     c.valeur = c.octets.reduce((s, o, i) => s + o * 256 ** i, 0);
+  }
+
+  /* Un petit lecteur de BMP, qui obéit à la lettre à l'en-tête. En lui donnant
+     un fichier au champ faussé, on obtient l'erreur réelle et non un dessin truqué. */
+  function lireBmp(o) {
+    const v = new DataView(o.buffer);
+    const debut = v.getUint32(10, true), largeur = v.getInt32(18, true), hauteur = v.getInt32(22, true), parPixel = v.getUint16(28, true) / 8;
+    const ligne = Math.ceil(largeur * parPixel / 4) * 4, H = Math.abs(hauteur), sortie = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < largeur; x++) {
+      const i = debut + (hauteur > 0 ? H - 1 - y : y) * ligne + x * parPixel;
+      sortie.push(i + 2 < o.length ? [o[i + 2], o[i + 1], o[i]] : null); // null : le fichier est fini
+    }
+    return { largeur, hauteur: H, sortie };
+  }
+  // Peint les pixels lus par lireBmp, chacun sur « t » points de côté.
+  function peindre(g, { largeur, sortie }, t) {
+    sortie.forEach((p, i) => {
+      if (!p) return;
+      g.fillStyle = rgb(p);
+      carre(g, i % largeur, Math.floor(i / largeur), t);
+    });
   }
 
   /* ---------- La lecture animée ---------- */
@@ -264,18 +286,6 @@
     // Sur téléphone, la bande des champs s'ouvre sur celui qui est choisi, et montre qu'elle glisse.
     $('q-champs').scrollLeft = boutons[choisi].offsetLeft - boutons[0].offsetLeft - 40;
 
-    /* Un petit lecteur de BMP, qui obéit à la lettre à l'en-tête. En lui donnant
-       un fichier au champ faussé, on obtient l'erreur réelle et non un dessin truqué. */
-    function lireBmp(o) {
-      const v = new DataView(o.buffer);
-      const debut = v.getUint32(10, true), largeur = v.getInt32(18, true), hauteur = v.getInt32(22, true), parPixel = v.getUint16(28, true) / 8;
-      const ligne = Math.ceil(largeur * parPixel / 4) * 4, H = Math.abs(hauteur), sortie = [];
-      for (let y = 0; y < H; y++) for (let x = 0; x < largeur; x++) {
-        const i = debut + (hauteur > 0 ? H - 1 - y : y) * ligne + x * parPixel;
-        sortie.push(i + 2 < o.length ? [o[i + 2], o[i + 1], o[i]] : null); // null : le fichier est fini
-      }
-      return { largeur, hauteur: H, sortie };
-    }
     function fausser(c) {
       const o = BMP.octets.slice(), v = new DataView(o.buffer);
       if (c.faux.octets) o.set(c.faux.octets, c.debut);
@@ -303,12 +313,7 @@
         g.fillText('Fichier illisible', l / 2, h * 0.8);
         return;
       }
-      const { largeur, sortie } = lireBmp(fausse ? fausser(c) : BMP.octets), t = l / Images.TOUCAN.L;
-      sortie.forEach((p, i) => {
-        if (!p) return;
-        g.fillStyle = rgb(p);
-        carre(g, i % largeur, Math.floor(i / largeur), t);
-      });
+      peindre(g, lireBmp(fausse ? fausser(c) : BMP.octets), l / Images.TOUCAN.L);
     }
     function afficher() {
       const c = CHAMPS[choisi];
@@ -334,6 +339,64 @@
     afficher();
   }
 
+  /* ---------- L'extension ----------
+     L'état est l'extension choisie. Le nom, l'icône et le logiciel qui s'ouvre en dépendent ;
+     les octets, jamais. */
+  function extension() {
+    const SIGNATURE = cite('BM');
+    const refus = signature => ext => `Un fichier .${ext} commence par ${cite(signature)}. Ici, le logiciel trouve ${SIGNATURE}, et refuse donc de l’ouvrir. Le toucan est pourtant intact.`;
+    const image = () => `Le fichier commence toujours par ${SIGNATURE}, comme un BMP. Un logiciel qui lit ces lettres l’affiche, un autre peut le refuser.`;
+    const son = () => 'Un lecteur de musique y cherche du son, et n’en trouve pas. Le toucan est pourtant intact.';
+    const bureau = refus('PK'); // un document Office récent est un fichier ZIP
+    // Ce que chaque extension annonce : l'icône, ce que montre le logiciel, et l'explication.
+    const CONNUES = {
+      bmp: ['Image', 'image', () => `Cette fois, le nom dit vrai\u00a0: le fichier commence par ${SIGNATURE}, comme tous les BMP.`],
+      jpg: ['Image', 'image', image], jpeg: ['Image', 'image', image], png: ['Image', 'image', image], gif: ['Image', 'image', image],
+      txt: ['Texte', 'texte', () => 'Un éditeur de texte lit chaque octet comme une lettre. Le toucan est intact, mais on ne le reconnaît plus\u00a0!'],
+      mp3: ['Son', 'refus', son], wav: ['Son', 'refus', son],
+      pdf: ['PDF', 'refus', refus('%PDF')], zip: ['ZIP', 'refus', bureau],
+      docx: ['Texte', 'refus', bureau], xlsx: ['Tableur', 'refus', bureau], pptx: ['Présen\u00adtation', 'refus', bureau],
+      exe: ['Logiciel', 'refus', () => 'Windows essaie de lancer un logiciel, n’en trouve pas, et affiche une erreur. Le toucan est pourtant intact.'],
+    };
+    const EXEMPLES = ['bmp', 'jpg', 'txt', 'mp3', 'pdf'];
+    // Les mêmes octets, lus comme des lettres. Les commandes, invisibles, laissent un blanc.
+    const enLettres = new TextDecoder('windows-1252').decode(BMP.octets.subarray(0, 400)).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
+    let ext = 'jpg';
+
+    const boutons = EXEMPLES.map(e => {
+      const b = creer('button', { type: 'button', className: 'btn', textContent: `.${e}` });
+      b.addEventListener('click', () => { $('x-libre').value = ext = e; afficher(); });
+      return b;
+    });
+    $('x-exemples').append(...boutons);
+    $('x-octets').textContent = `${[...BMP.octets.subarray(0, 14)].join(' ')}…`;
+
+    function dessiner() {
+      const { g, l, h } = toile($('x-image')), { L, H } = Images.TOUCAN, t = Math.min(l / L, h / H);
+      g.translate((l - t * L) / 2, (h - t * H) / 2);
+      peindre(g, lireBmp(BMP.octets), t);
+    }
+    function afficher() {
+      const [type, vue, dire] = CONNUES[ext] ?? ['?', 'inconnu', () => ext
+        ? `Si aucun logiciel n’est associé à ${cite(`.${ext}`)}, l’ordinateur demande lequel utiliser. Avec un logiciel de dessin, le toucan réapparaît.`
+        : 'Sans extension, l’ordinateur ne sait plus quel logiciel ouvrir, et vous le demande. Le toucan est pourtant intact.'];
+      const masque = $('x-masquer').checked && ext in CONNUES; // une extension inconnue reste toujours visible
+      $('x-type').textContent = type;
+      $('x-nom').textContent = masque || !ext ? 'toucan' : `toucan.${ext}`;
+      $('x-image').hidden = vue !== 'image';
+      $('x-contenu').hidden = vue === 'image';
+      $('x-contenu').textContent = { texte: enLettres, refus: 'Fichier illisible', inconnu: 'Avec quel logiciel l’ouvrir\u00a0?' }[vue] ?? '';
+      $('x-texte').textContent = dire(ext);
+      boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(EXEMPLES[i] === ext)));
+      if (vue === 'image') dessiner();
+    }
+    $('x-libre').addEventListener('input', e => { ext = minuscules(e.target.value); afficher(); });
+    $('x-masquer').addEventListener('change', afficher);
+    new ResizeObserver(() => { if (!$('x-image').hidden) dessiner(); }).observe($('x-image'));
+    afficher();
+  }
+
   lecture();
   entete();
+  extension();
 })();
