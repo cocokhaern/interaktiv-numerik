@@ -1,7 +1,7 @@
 /* Chapitre du temps. Partout, l'état est un nombre : les secondes écoulées depuis le 1er janvier 1970
    à minuit UTC. Les dates et les heures affichées en sont toujours déduites. */
 (() => {
-  const { $, POLICE, milliers, creer, choix, inactif, toile, carre, transition } = Commun;
+  const { $, POLICE, milliers, hasard, creer, choix, inactif, toile, carre, transition } = Commun;
   const HEURE = 3600, JOUR = 86400;
   const deux = n => String(n).padStart(2, '0');
   /* Un vrai signe moins, aussi large qu'un chiffre, et des espaces pleines : en grands chiffres
@@ -441,8 +441,6 @@
       $('d-frise').style.setProperty('--p', m / 240);
       curseur.setAttribute('aria-valuetext', `${heure}, heure d’${enEte(n) ? 'été' : 'hiver'}, nombre ${nombre(n)}`);
       $('d-texte').textContent = expliquer(n);
-      inactif($('d-avant'), m < 60);
-      inactif($('d-apres'), m + 60 > +curseur.max);
     }
     const actif = choix($('d-sens'), NUITS.map(n => n.nom), i => {
       actif(nuit = i);
@@ -452,70 +450,129 @@
     });
     curseur.value = DEPART;
     curseur.addEventListener('input', afficher);
-    for (const [id, pas] of [['d-avant', -60], ['d-apres', 60]]) {
-      $(id).addEventListener('click', () => { curseur.value = +curseur.value + pas; afficher(); });
-    }
     actif(nuit);
     dessinerFrise();
     afficher();
   }
 
   /* ---------- La grande table des fuseaux ----------
-     Les lignes viennent telles quelles de la « tz database », publique et libre de droits. Chaque ligne
-     vaut jusqu'à la date de sa dernière colonne. L'heure affichée, elle, vient du navigateur, qui en a une copie. */
-  const LIEUX = [
-    { nom: 'Samoa, 2011', ville: 'Apia, capitale des Samoa', bascule: 1325239200, ligne: 3,
-      avant: 'La table donne −11 h, plus une heure d’été, et cette ligne s’arrête ce jeudi à minuit.',
-      apres: 'Ligne suivante\u00a0: +13 h. On était jeudi, et nous voilà samedi\u00a0: 24 heures ont sauté\u00a0!',
-      table: [
-        ['Pacific/Apia', [['12:33:04', '-', 'LMT', '1892 Jul 5'], ['-11:26:56', '-', 'LMT', '1911'], ['-11:30', '-', '%z', '1950'], ['-11:00', 'WS', '%z', '2011 Dec 29 24:00'], ['13:00', 'WS', '%z', '']]],
-        ['Pacific/Guadalcanal', [['10:39:48', '-', 'LMT', '1912 Oct 1'], ['11:00', '-', '%z', '']]],
-        ['Pacific/Fakaofo', [['-11:24:56', '-', 'LMT', '1901'], ['-11:00', '-', '%z', '2011 Dec 30'], ['13:00', '-', '%z', '']]],
-      ] },
-    { nom: 'Paris, 1940', ville: 'Paris', bascule: -932436000, ligne: 2,
-      avant: 'Paris vit à l’heure de Londres\u00a0: aucun décalage avec UTC, à part l’heure d’été.',
-      apres: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin, soit une heure de plus.',
-      table: [
-        ['Europe/Paris', [['0:09:21', '-', 'LMT', '1891 Mar 16'], ['0:09:21', '-', 'PMT', '1911 Mar 11'], ['0:00', 'France', 'WE%sT', '1940 Jun 14 23:00'], ['1:00', 'C-Eur', 'CE%sT', '1944 Aug 25'], ['0:00', 'France', 'WE%sT', '1945 Sep 16 3:00'], ['1:00', 'France', 'CE%sT', '1977'], ['1:00', 'EU', 'CE%sT', '']]],
-        ['Europe/Berlin', [['0:53:28', '-', 'LMT', '1893 Apr'], ['1:00', 'C-Eur', 'CE%sT', '1945 May 24 2:00'], ['1:00', 'SovietZone', 'CE%sT', '1946'], ['1:00', 'Germany', 'CE%sT', '1980'], ['1:00', 'EU', 'CE%sT', '']]],
-      ] },
-    { nom: 'Corée, 2015', ville: 'Pyongyang, capitale de la Corée du Nord', bascule: 1439564400, ligne: 3,
-      avant: 'Pyongyang a la même heure que Séoul et Tokyo, 9 heures d’avance sur UTC.',
-      apres: 'On recule d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.',
-      table: [
-        ['Asia/Pyongyang', [['8:23:00', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Aug 24'], ['9:00', '-', 'KST', '2015 Aug 15 00:00'], ['8:30', '-', 'KST', '2018 May 4 23:30'], ['9:00', '-', 'KST', '']]],
-        ['Asia/Seoul', [['8:27:52', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Sep 8'], ['9:00', 'ROK', 'K%sT', '1954 Mar 21'], ['8:30', 'ROK', 'K%sT', '1961 Aug 10'], ['9:00', 'ROK', 'K%sT', '']]],
-      ] },
+     La table entière est dans fuseaux.js. On la déroule comme un seul long rouleau, zone après zone :
+     le nom de la zone sur une rangée, ses lignes sur les suivantes. L'état est le rang du changement
+     choisi dans sa zone : le passage de la ligne « rang - 1 » à la ligne « rang ». */
+  const HISTOIRES = [
+    { nom: 'Samoa, 2011', lieu: 'Pacific/Apia', rang: 4,
+      texte: 'Le pays rejoint ceux qui ont un jour d’avance. On était jeudi, nous voilà samedi\u00a0: 24 heures ont sauté\u00a0!' },
+    { nom: 'Alaska, 1867', lieu: 'America/Juneau', rang: 1,
+      texte: 'Les États-Unis viennent d’acheter l’Alaska à la Russie. La date recule d’un jour, comme en Amérique.' },
+    { nom: 'Paris, 1940', lieu: 'Europe/Paris', rang: 3,
+      texte: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin, soit une heure de plus.' },
+    { nom: 'Népal, 1986', lieu: 'Asia/Kathmandu', rang: 2,
+      texte: 'Le Népal quitte l’heure de l’Inde et ajoute un quart d’heure\u00a0: 5 h 45 d’avance sur UTC.' },
+    { nom: 'Kiribati, 1994', lieu: 'Pacific/Kiritimati', rang: 3,
+      texte: 'Une partie du pays avait un jour de retard sur l’autre. Pour la rattraper, elle saute le 31 décembre 1994.' },
+    { nom: 'Corée, 2015', lieu: 'Asia/Pyongyang', rang: 4,
+      texte: 'On recule d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.' },
   ];
+  const CONTINENTS = {
+    Africa: 'Afrique', America: 'Amérique', Antarctica: 'Antarctique', Arctic: 'Arctique', Asia: 'Asie', Atlantic: 'Atlantique',
+    Australia: 'Australie', Europe: 'Europe', Indian: 'Océan Indien', Pacific: 'Pacifique',
+  };
   function fuseaux() {
-    const LARGE = 5; // autant de secondes de part et d'autre du changement
-    let lieu = 0, ecart = -1; // on commence une seconde avant : le premier geste fait basculer la table
-    function dessinerTable() {
-      $('f-table').querySelectorAll('tbody').forEach(t => t.remove());
-      $('f-table').append(...LIEUX[lieu].table.map(([nom, lignes], i) => creer('tbody', { className: i ? 'voisin' : '' },
-        creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: `Zone ${nom}` })),
-        ...lignes.map(cases => creer('tr', {}, ...cases.map(textContent => creer('td', { textContent })))))));
+    const { ZONES, LIEUX } = Fuseaux, VOYAGE = 900; // en millisecondes, le temps de dérouler la table
+    const menu = $('f-lieu'), curseur = $('f-change'), scene = $('f-scene'), corps = $('f-table').tBodies[0];
+    const rouleau = [], debuts = new Map(); // toutes les rangées, et le rang de la première de chaque zone
+    let total = 0; // les lignes seules, sans les noms des zones
+    for (const zone of ZONES) {
+      debuts.set(zone, rouleau.length);
+      rouleau.push({ titre: `Zone ${zone.nom}` }, ...zone.lignes.map(l => ({ cases: l.cases, numero: ++total })));
+    }
+    let lieu, rang, position = 0, rangees = 5, arreterVoyage = () => {};
+
+    const zone = () => LIEUX.get(lieu);
+    const ville = nom => nom.split('/').at(-1).replaceAll('_', ' ');
+    const signer = s => { // « +05:45 », avec les secondes quand il y en a
+      const a = Math.abs(s), reste = a % 60;
+      return `${s < 0 ? '−' : '+'}${deux(Math.floor(a / HEURE))}:${deux(Math.floor(a / 60) % 60)}${reste ? `:${deux(reste)}` : ''}`;
+    };
+    const enDuree = s => [[Math.floor(s / HEURE), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']].filter(([n]) => n).map(p => p.join('\u00a0')).join(' ');
+
+    /* Une phrase pour n'importe quel changement de la table, déduite de ses deux lignes. */
+    function expliquer() {
+      const histoire = HISTOIRES.find(h => h.lieu === lieu && h.rang === rang);
+      if (histoire) return histoire.texte;
+      const [a, b] = zone().lignes.slice(rang - 1), ecart = a.apres - a.avant, nom = ville(zone().nom);
+      if (a.cases[2] === '-00') return 'Avant cette date, personne n’habitait ici\u00a0: il n’y avait pas d’heure à donner.';
+      if (b.cases[2] === '-00') return 'À partir de cette date, plus personne n’habite ici\u00a0: il n’y a plus d’heure à donner.';
+      if (Math.abs(ecart) > JOUR / 2) return `${nom} rejoint les pays qui ont un jour ${ecart > 0 ? 'd’avance\u00a0: une journée disparaît.' : 'de retard\u00a0: la même journée recommence.'}`;
+      if (a.cases[2] === 'LMT') return `Jusqu’ici, ${nom} vivait à l’heure de son Soleil. ${ecart
+        ? `Avec l’heure commune, la ville ${ecart > 0 ? 'avance' : 'recule'} de ${enDuree(Math.abs(ecart))}.` : 'Cette heure devient officielle.'}`;
+      if (ecart) return `À ${nom}, on ${ecart > 0 ? 'avance' : 'recule'} de ${enDuree(Math.abs(ecart))}. Le décalage passe de ${signer(a.avant)} à ${signer(a.apres)}.`;
+      if (a.cases[1] !== b.cases[1]) return `À ${nom}, l’heure ne bouge pas ce jour-là. Ce sont les règles de l’heure d’été qui changent.`;
+      return `À ${nom}, l’heure ne bouge pas ce jour-là, seul son nom change.`;
+    }
+    /* N'affiche que les rangées qui tiennent, le changement au milieu. */
+    function derouler() {
+      const haut = Math.min(rouleau.length - rangees, Math.max(0, Math.round(position) - Math.floor(rangees / 2)));
+      const arrivee = debuts.get(zone()) + rang;
+      corps.replaceChildren(...rouleau.slice(haut, haut + rangees).map(({ titre, cases }, i) => titre
+        ? creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: titre }))
+        : creer('tr', { className: { [arrivee]: 'avant', [arrivee + 1]: 'apres' }[haut + i] ?? '' }, ...cases.map(textContent => creer('td', { textContent })))));
     }
     function afficher() {
-      const { ville, table, bascule, ligne, avant, apres } = LIEUX[lieu], n = bascule + ecart, l = lire(n, table[0][0]);
-      const passe = ecart >= 0, lignes = $('f-table').querySelector('tbody').rows;
-      $('f-ville').textContent = ville;
-      $('f-date').textContent = l.date;
-      $('f-heure').textContent = `${l.heure}:${l.secondes}`;
-      $('f-nombre').textContent = nombre(n);
-      // La première rangée porte le nom du lieu : les lignes de la table commencent à la suivante.
-      [...lignes].forEach((r, i) => r.classList.toggle('active', i === ligne + 1 + passe));
-      annoncer('f-texte', passe ? apres : avant, `${l.date}, ${l.heure}:${l.secondes}`);
-      inactif($('f-avant'), ecart <= -LARGE);
-      inactif($('f-apres'), ecart >= LARGE);
+      const { lignes, nom } = zone(), { fin, avant, apres } = lignes[rang - 1];
+      const moments = [[fin - 1, avant], [fin, apres]].map(([n, decalage]) => ({ n, ...lire(n + decalage) }));
+      $('f-bascule').replaceChildren(...moments.map(m => creer('p', {},
+        creer('span', { textContent: nombre(m.n) }), creer('span', { textContent: m.date }), creer('b', { textContent: `${m.heure}:${m.secondes}` }))));
+      $('f-rang').textContent = lieu === nom
+        ? `Ligne ${nombre(rouleau[debuts.get(zone()) + rang + 1].numero)} sur ${nombre(total)}`
+        : `${ville(lieu)} a la même heure que ${ville(nom)} depuis 1970`;
+      curseur.max = lignes.length - 1;
+      curseur.value = rang;
+      curseur.disabled = lignes.length === 2; // un seul changement : rien à parcourir
+      const lu = moments.map(m => `${m.date}, ${m.heure}:${m.secondes}`).join(', puis ');
+      curseur.setAttribute('aria-valuetext', lu);
+      annoncer('f-texte', expliquer(), lu);
     }
-    const changer = pas => { ecart = Math.max(-LARGE, Math.min(LARGE, ecart + pas)); afficher(); };
-    const actif = choix($('f-lieux'), LIEUX.map(x => x.nom), i => { actif(lieu = i); ecart = -1; dessinerTable(); afficher(); });
-    $('f-avant').addEventListener('click', () => changer(-1));
-    $('f-apres').addEventListener('click', () => changer(1));
-    actif(lieu);
-    dessinerTable();
-    afficher();
+    function aller(vers, r) {
+      lieu = vers;
+      rang = r;
+      afficher();
+      arreterVoyage();
+      const depart = position, arrivee = debuts.get(zone()) + rang;
+      arreterVoyage = transition(VOYAGE, p => {
+        position = depart + (arrivee - depart) * (1 - (1 - p) ** 3); // part vite, puis ralentit
+        derouler();
+      });
+    }
+
+    const groupe = (label, options) => creer('optgroup', { label }, ...options.map(([texte, valeur]) => creer('option', { textContent: texte, value: valeur })));
+    const noms = [...LIEUX.keys()].sort((a, b) => ville(a).localeCompare(ville(b)));
+    menu.append(groupe('Des histoires', HISTOIRES.map((h, i) => [h.nom, i])),
+      ...Object.entries(CONTINENTS).map(([dossier, label]) => groupe(label, noms.filter(n => n.startsWith(`${dossier}/`)).map(n => [ville(n), n]))));
+    menu.addEventListener('change', () => {
+      const histoire = HISTOIRES[menu.value];
+      if (histoire) aller(histoire.lieu, histoire.rang);
+      else aller(menu.value, LIEUX.get(menu.value).lignes.length - 1); // le changement le plus récent
+    });
+    $('f-hasard').addEventListener('click', () => {
+      const vers = noms[hasard(noms.length)], { lignes } = LIEUX.get(vers);
+      const sauts = lignes.flatMap((l, i) => (i + 1 < lignes.length && l.avant !== l.apres ? [i + 1] : []));
+      menu.value = vers;
+      aller(vers, sauts.length ? sauts[hasard(sauts.length)] : 1);
+    });
+    curseur.addEventListener('input', () => {
+      if (HISTOIRES[menu.value]) menu.value = lieu; // on quitte l'histoire, le menu redonne le nom du lieu
+      aller(lieu, +curseur.value);
+    });
+    /* La place dépend de l'écran : on compte combien de rangées y tiennent. */
+    function mesurer() {
+      const occupe = [...scene.children].reduce((h, e) => h + (e === corps.parentNode ? corps.parentNode.tHead.offsetHeight : e.offsetHeight), 0);
+      const libre = scene.clientHeight - occupe - 3 * parseFloat(getComputedStyle(scene).rowGap);
+      rangees = Math.max(3, Math.floor(libre / corps.parentNode.tHead.offsetHeight));
+      derouler();
+    }
+    aller(HISTOIRES[0].lieu, HISTOIRES[0].rang);
+    new ResizeObserver(mesurer).observe(scene);
   }
 
   /* ---------- La norme ISO 8601 ----------

@@ -14,6 +14,7 @@
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
 <script src="js/glossaire.js" defer></script>
+<script src="js/fuseaux.js" defer></script>
 <script src="js/temps.js" defer></script>
 </head>
 <body data-chapitre="temps">
@@ -125,10 +126,6 @@
     </div>
     <div class="commandes">
       <input type="range" id="d-minute" min="0" max="235" step="5" aria-label="Moment de la nuit">
-      <div class="rang">
-        <button type="button" class="btn" id="d-avant">Une heure avant</button>
-        <button type="button" class="btn" id="d-apres">Une heure après</button>
-      </div>
       <p id="d-texte" aria-live="polite"></p>
     </div>
   </div>
@@ -149,30 +146,31 @@
   <div class="texte">
     <h2 id="t-fuseaux">La grande table des fuseaux</h2>
     <p>Aux Samoa, dans le Pacifique, personne n’a vécu le vendredi 30&nbsp;décembre 2011. Le pays a sauté cette journée pour vivre aux mêmes jours que l’Australie, avec qui il commerce beaucoup.</p>
-    <p>Aucun calcul ne peut deviner ça, <strong>il faut donc le noter</strong> dans une table.</p>
-    <div class="vues serrees" id="f-lieux" role="group" aria-label="Changement de fuseau"></div>
+    <p>Aucun calcul ne peut deviner une telle décision, <strong>il faut donc la noter dans une table</strong>. C’est la <strong><span lang="en">tz database</span></strong>, où des bénévoles notent les changements d’heure de 418 lieux depuis le XIX<sup>e</sup>&nbsp;siècle.</p>
   </div>
   <div class="atelier">
     <div class="scene">
-      <div class="fuseaux">
-        <p><span id="f-ville"></span><b id="f-date"></b><b id="f-heure"></b></p>
+      <div class="fuseaux" id="f-scene">
+        <div class="rang">
+          <select class="saisie" id="f-lieu" aria-label="Lieu"></select>
+          <button type="button" class="btn" id="f-hasard">Au hasard</button>
+        </div>
+        <div class="bascule" id="f-bascule"></div>
         <table id="f-table">
           <thead><tr><th scope="col">Décalage</th><th scope="col">Heure d’été</th><th scope="col">Nom</th><th scope="col">Jusqu’au</th></tr></thead>
+          <tbody></tbody>
         </table>
+        <p id="f-rang"></p>
       </div>
     </div>
     <div class="commandes">
-      <div class="champ"><span>Temps absolu</span> <output id="f-nombre"></output></div>
-      <div class="rang">
-        <button type="button" class="btn" id="f-avant">− 1 seconde</button>
-        <button type="button" class="btn" id="f-apres">+ 1 seconde</button>
-      </div>
+      <input type="range" id="f-change" min="1" aria-label="Changement d’heure">
       <p id="f-texte" aria-live="polite"></p>
     </div>
   </div>
   <div class="suites">
     <p class="cle"><strong>Un décalage horaire ne se calcule pas, il se lit dans une table.</strong></p>
-    <p>Et celle que vous voyez est la vraie&nbsp;! Des bénévoles y notent les décisions de tous les pays, pour plus de 400 lieux, certaines remontant au XIX<sup>e</sup> siècle, et ils la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’elle est toujours valable aujourd’hui.</p>
+    <p>Vous venez de parcourir la vraie table, et ses bénévoles la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’elle est toujours valable aujourd’hui.</p>
     <p>Il y en a une copie dans presque tous les téléphones, les navigateurs et les serveurs. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom de fuseau, comme <code>Europe/Paris</code>, et <strong>c’est la table qui donne l’heure</strong>.</p>
   </div>
 </section>
@@ -221,7 +219,7 @@
 <section class="sous-chapitre" id="limite" aria-labelledby="t-limite">
   <div class="texte">
     <h2 id="t-limite">2038, le compteur déborde</h2>
-    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255, donc pour compter plus loin on en met plusieurs côte à côte. Beaucoup de systèmes anciens en ont prévu quatre pour leurs secondes, mais cette place finit par manquer. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
+    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255, donc pour compter plus loin on en met plusieurs côte à côte. Beaucoup de systèmes anciens en ont prévu quatre pour leurs secondes, et <strong>le 19 janvier 2038, ces quatre octets seront pleins</strong>. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -242,7 +240,8 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Un compteur a toujours une limite</strong>, qui dépend de la place qu’on lui a donnée.</p>
-    <p>Si votre ordinateur et votre téléphone sont récents, ils comptent déjà sur huit octets. Le plus long est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
+    <p>Le danger est proche. En janvier 2038, <strong>un système resté à quatre octets se trompera de plus d’un siècle</strong>, et tout ce qui dépend de la date sera faux avec lui&nbsp;: une échéance, une alarme, un contrat.</p>
+    <p>Si votre ordinateur et votre téléphone sont récents, <strong>ils comptent déjà sur huit octets</strong>. Le plus long est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
   </div>
 </section>
 
@@ -268,8 +267,8 @@
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un instant est <strong>un nombre de secondes, le même partout dans le monde</strong>&nbsp;: c’est le temps absolu. La date et l’heure sont un temps relatif, <strong>une simple convention d’affichage</strong>, que chaque pays choisit pour que midi suive plus ou moins le Soleil.</p>
-  <p>Des nombres, des lettres, des couleurs, une image, un fichier et maintenant une date&nbsp;: depuis le premier bit, vous n’avez croisé que des nombres, et <strong>des gens qui se sont mis d’accord sur la façon de les lire</strong>.</p>
+  <p>Un instant est <strong>un nombre de secondes, le même partout dans le monde</strong>&nbsp;: c’est le temps absolu. La date et l’heure sont un temps relatif, <strong>une simple convention d’affichage</strong>, que chaque pays choisit pour suivre plus ou moins le Soleil, mais aussi pour s’accorder avec ses voisins et ses partenaires commerciaux.</p>
+  <p><strong>Une heure n’a donc de sens qu’avec son fuseau horaire</strong>. Sans lui, impossible de savoir de quel instant on parle, ni de l’écrire pour quelqu’un qui vit ailleurs.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">

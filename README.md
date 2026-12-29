@@ -9,7 +9,7 @@ Le site propose six chapitres, à suivre dans l'ordre ou à ouvrir directement :
 - **Couleur** : un écran vu à la loupe montre ses sous-pixels, qui se mélangent quand on recule. Suivent le dosage de chaque lumière par un octet, la profondeur de couleur, le HDR et un défi.
 - **Image** : une file de pixels devient une image dès que l'on trouve sa largeur, avec trois images à reconstituer. On peint ensuite pixel par pixel, puis on applique des filtres en couleur en suivant le calcul.
 - **Fichier** : les pixels d'un vrai BMP défilent octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
-- **Temps** : un quartz vibre et un diviseur en tire la seconde, puis on voyage dans le temps avec le compteur parti de 1970, jusqu'à sa propre naissance. Une carte du monde montre le même instant dans cinq villes, de jour et de nuit. Suivent l'heure qui existe deux fois en octobre, un extrait de la vraie table des fuseaux (dont le vendredi sauté par les Samoa en 2011), la norme ISO 8601 morceau par morceau, et le compteur qui déborde en 2038.
+- **Temps** : un quartz vibre et un diviseur en tire la seconde, puis on voyage dans le temps avec le compteur parti de 1970, jusqu'à sa propre naissance. Une carte du monde montre le même instant dans cinq villes, de jour et de nuit. Suivent l'heure qui existe deux fois en octobre, la vraie table des fuseaux, à parcourir en entier (dont le vendredi sauté par les Samoa en 2011), la norme ISO 8601 morceau par morceau, et le compteur qui déborde en 2038.
 
 Un chapitre se divise en sous-chapitres. Chacun explique une notion, le plus souvent avec un atelier : un élément interactif à manipuler.
 
@@ -37,4 +37,4 @@ Dans **Settings > Pages**, choisis **Deploy from a branch**, puis `main` et `/ (
 
 La police [Instrument Sans](https://github.com/Instrument/instrument-sans) est incluse sous licence SIL Open Font License 1.1 : voir `licences/InstrumentSans-OFL.txt`. Un signe de [Noto Sans Cuneiform](https://github.com/notofonts/cuneiform) l'accompagne sous la même licence : voir `licences/NotoSansCuneiform-OFL.txt`.
 
-La carte du chapitre du temps est tracée d'après [Natural Earth](https://www.naturalearthdata.com/), dans le domaine public.
+La carte du chapitre du temps est tracée d'après [Natural Earth](https://www.naturalearthdata.com/), et sa table des fuseaux vient de la [tz database](https://github.com/eggert/tz), version 2026f. Toutes deux sont dans le domaine public.

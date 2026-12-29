@@ -16,7 +16,7 @@ Ce dépôt est public et son historique aussi : ce qui est poussé doit être co
 Validés par le mainteneur sur le chapitre de l'image, ils valent pour toutes les pages.
 
 1. **Le téléphone d'abord, au pouce.** Une zone interactive ne capture jamais le défilement vertical, et un doigt qui passe sur un curseur ne le dérègle pas.
-2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment un `atelier`. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction et le choix d'un exemple avant (`texte`), les compléments après (`suites`).
+2. **Tout voir ensemble.** Le visuel, le geste qui le change et l'explication de l'effet forment un `atelier`. Il tient en entier dans la hauteur visible, sans remonter ni redescendre. Autour : l'introduction avant (`texte`), les compléments après (`suites`). Un bouton qui change le visuel fait partie de l'atelier : place-le dans la scène, ou dans les commandes. Ne le sors vers le `texte` que s'il ne tient pas.
 3. **L'ensemble et son détail** se voient en même temps, au besoin côte à côte.
 4. **Rien ne saute.** La place du texte le plus long est réservée : le visuel garde sa taille quand le texte change.
 5. **Pas de défilement inutile.** Des boutons voisins partagent une seule ligne (`.rang`). S'ils sont trop nombreux, la ligne glisse (`.glissiere`).
@@ -37,14 +37,14 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | Introduction | Le titre et deux ou trois phrases : ce qu'un ordinateur ne sait pas faire, puis comment des nombres y répondent. | `.entree` |
 | Exemple d'ouverture | Un petit tableau qui place deux ou trois exemples face à leurs nombres. | `.codages` |
 | Sous-chapitre | Une étape du chapitre, qui explique une seule notion. | `.sous-chapitre` |
-| Texte | Ce qu'il faut savoir avant de manipuler, et le choix d'un exemple. | `.texte` |
+| Texte | Ce qu'il faut savoir avant de manipuler. | `.texte` |
 | Atelier | L'élément interactif qui explique une notion : un visuel, un geste et l'explication de l'effet, visibles ensemble. | `.atelier` |
 | Scène | Le visuel de l'atelier, fixe à droite sur grand écran. | `.scene` |
 | Commandes | Les gestes de l'atelier et le texte qui explique leur effet. | `.commandes` |
 | Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le sous-chapitre. | `.cle` |
 | Suites | Un complément court, après l'atelier. | `.suites` |
 | Dans vos logiciels | L'idée retrouvée dans une application, sous Windows et macOS. | `.logiciels` |
-| À retenir | La conclusion, en deux paragraphes au plus. Le second mène au chapitre suivant. | `.conclusion` |
+| À retenir | La conclusion du chapitre, en deux paragraphes au plus. Elle ne parle que de lui : la porte se charge de la suite. | `.conclusion` |
 | Pour aller plus loin | Des compléments repliés, inutiles pour comprendre la suite. | `.plus-loin` |
 | Porte | Le lien vers la suite, peint comme le mur où il mène. | `.porte` |
 | Précédent, Suivant | Sur grand écran, deux flèches qui flottent à gauche du texte, dans la marge `--bord` : elles ne recouvrent rien. Elles mènent d'une étape à l'autre (l'en-tête, puis chaque sous-chapitre) en défilement animé, réduit à un court glissement en fondu si le visiteur a limité les animations. | `.pas` |
@@ -57,8 +57,8 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 
 - Une page HTML par chapitre, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
 - Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
-- Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`).
-- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`). Pas de duplication ni de code mort.
+- Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`, `Fuseaux`).
+- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`), et au besoin un fichier de données, comme `js/fuseaux.js`. Pas de duplication ni de code mort.
 - Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
 - Le sommaire se construit à partir de la liste `CHAPITRES` de `js/sommaire.js` : ajoute-y tout nouveau chapitre et tout nouveau sous-chapitre. Ajoute aussi le chapitre au parcours d'`index.html`, et mets à jour la `porte` du chapitre précédent.
 - Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre chapitre devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouveau chapitre complète la liste.
@@ -72,13 +72,33 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
 - Chaque chapitre a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
 - Une animation lancée par le visiteur peut s'interrompre. Les signaux du chapitre des nombres et le quartz du chapitre du temps tournent en permanence, sans bouton : c'est un choix du mainteneur. Une animation qui tourne seule s'arrête hors de l'écran. Toutes respectent `prefers-reduced-motion`, sauf ces deux-là, dont le mouvement est l'explication : garde-les lents, petits et sous trois éclats par seconde.
-- Préfère une interaction qui fait comprendre une idée (retrouver la largeur d'une image) à un réglage pour le réglage. Si une image fixe suffit, garde-la fixe.
 - La compression, le son et les formes auront chacun leur chapitre : ailleurs, une phrase suffit.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
 
+## Pédagogie
+
+Ces règles viennent des relectures du mainteneur.
+
+- **Une idée par sous-chapitre.** Elle est claire, dite en une phrase, et mise en gras. Si un danger ou une limite est en jeu, le lecteur doit comprendre en quoi il est concerné.
+- **Chaque chapitre se lit seul.** Sa conclusion ne porte que sur son sujet. Un sous-chapitre peut annoncer le suivant, et deux voisins ne se répètent pas.
+- **Montre le phénomène lui-même,** pas un schéma abstrait de son mécanisme : un quartz qui vibre, une vraie table, un vrai fichier.
+- **Laisse explorer la vraie étendue.** Un atelier montre la quantité réelle de ce qu'on représente (les 1 937 lignes de la table des fuseaux) si elle reste légère, avec un geste simple et ludique. Quelques exemples choisis servent d'entrée, pas de limite.
+- **Aucune commande inutile.** Retire un bouton qui double un curseur, une vitesse ou un réglage qui n'apprend rien. Si une image fixe suffit, garde-la fixe.
+- **Un libellé se comprend seul :** « Premier pas sur la Lune », pas « La Lune » ; « Secondes depuis le 1er janvier 1970 à minuit », pas « Secondes depuis 1970 ». Des dates se rangent dans l'ordre du calendrier.
+- **Réponds aux questions que le lecteur se pose :** par rapport à quoi, depuis quand, pourquoi, et comment fait-on dans la pratique.
+- **Nomme les choses** par leur vrai nom (« tz database »), avec une explication simple à côté.
+- Prends des exemples variés, sans rapport avec un drame récent.
+
 ## Textes
 
-Le site est en français et vouvoie le visiteur. Les phrases sont courtes et concrètes, et un mot technique est expliqué dès sa première apparition. Une simplification est permise si elle reste vraie.
+Le site est en français et vouvoie le visiteur. Un mot technique est expliqué dès sa première apparition. Une simplification est permise si elle reste vraie.
+
+Le ton est celui de quelqu'un qui aime son sujet et l'explique à un ami curieux, dans une langue soignée :
+
+- Des phrases complètes et reliées entre elles (« car », « donc », « mais », « puisque »), plutôt qu'une suite de formules courtes et définitives.
+- « On », des exemples concrets, une parenthèse ou une question quand elles aident, et un point d'exclamation de temps en temps.
+- Rien de trop oral. « Du coup » est interdit, comme les tournures familières ou datées (« il arrive de drôles de choses », « pas mal de ») et les phrases qui reprennent leur sujet (« l'heure, il ne s'en occupe qu'à la fin », « ce nombre, c'est… »).
+- En gras (`<strong>`), les notions et les conclusions à retenir : un morceau de phrase, rarement une phrase entière, dans chaque sous-chapitre et dans « À retenir ». Celui qui ne lit que le gras doit saisir l'idée. Les textes qui changent dans un atelier restent sans gras.
 
 Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception. Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
 

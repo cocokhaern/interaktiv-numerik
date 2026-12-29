@@ -195,6 +195,20 @@ input[type=range]:focus-visible{outline-offset:0}
 .gros{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;font-weight:650;font-stretch:80%}
 .renvoi{color:inherit;font-weight:600;text-underline-offset:4px}
 .saisie{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--texte);border-radius:0;background:var(--blanc);color:var(--encre);font:600 1.1rem/1.4 "Instrument Sans",system-ui,sans-serif}
+/* Le menu déroulant est dessiné par le système, avec ses propres couleurs de survol, parfois
+   illisibles sur les nôtres. Les navigateurs récents acceptent « base-select » : le menu suit
+   alors nos couleurs. Les autres gardent le leur, avec au moins un fond et un texte imposés. */
+option{background:var(--blanc);color:var(--encre)}
+@supports(appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select{align-items:center;justify-content:space-between;cursor:pointer;overflow:hidden;white-space:nowrap}
+  select:hover,select:open{background:var(--blanc);color:var(--encre)}
+  ::picker(select){margin:0;padding:0;border:1px solid var(--encre);border-radius:0;background:var(--blanc);color:var(--encre);box-shadow:none}
+  optgroup{color:inherit;font-size:var(--t-petit)}
+  option{min-height:44px;padding:8px 12px;border-radius:0}
+  option:focus-visible{background:var(--safran);color:var(--encre);outline:0} /* la ligne atteinte au clavier */
+  option:hover,option:active{background:var(--encre);color:var(--blanc)}
+}
 .nom{display:block;margin-bottom:4px;font-weight:600}
 .fenetre{border:1px solid var(--texte);background:var(--blanc);color:var(--encre)}
 .fenetre>p:first-child{max-width:none;padding:6px 14px;background:var(--encre);color:var(--blanc);font-weight:600;font-size:var(--t-petit)}
