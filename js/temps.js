@@ -219,7 +219,7 @@
       { nom: 'Zéro', instant: () => 0, texte: 'Tout part d’ici, pour tous les ordinateurs qui comptent de cette façon.' },
       { nom: '1\u00a0234\u00a0567\u00a0890', instant: () => 1234567890,
         texte: 'Le 13 février 2009, tous les chiffres du compteur se sont suivis dans l’ordre.' },
-      { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Et là, c’est maintenant\u00a0: le nombre prend 1 à chaque seconde.' },
+      { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Nous voilà aujourd’hui\u00a0: le nombre augmente de 1 à chaque seconde.' },
     ];
     const curseur = $('c-voyage'), naissance = $('c-naissance');
     let n = maintenant(), direct = true, actuel = null, arrivee = null, visible = false, minuterie = 0, arreterVoyage = () => {}, avantAppui = null;
@@ -594,7 +594,7 @@
     function expliquer() {
       const reste = MAX - n;
       if (taille === 1) return reste >= 0
-        ? 'Avec huit octets, il reste plein de cases libres à gauche.'
+        ? 'Avec huit octets, il reste beaucoup de cases libres à gauche.'
         : 'Rien ne déborde\u00a0! Avec huit octets, on a de la place pour 292 milliards d’années.';
       if (reste > 0) return `Encore ${reste} seconde${reste > 1 ? 's' : ''} avant la limite.`;
       if (reste === 0) return 'On touche la limite\u00a0: un 0 pour le signe, puis trente et un 1. Impossible d’écrire un nombre plus grand.';

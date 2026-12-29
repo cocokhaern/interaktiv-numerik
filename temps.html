@@ -22,7 +22,7 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une date, c’est un nombre de secondes</h1>
-  <p>Un mardi, un matin, un anniversaire&nbsp;: pour un ordinateur, tout ça ne veut rien dire, car il ne sait que compter. Alors <strong>il compte les secondes depuis un point de départ commun</strong>, et il retrouve la date et l’heure à partir de ce seul nombre.</p>
+  <p>Un mardi, un matin, un anniversaire&nbsp;: pour un ordinateur, ces mots ne veulent rien dire, car il ne sait que compter. Alors <strong>il compte les secondes depuis un point de départ commun</strong>, et il retrouve la date et l’heure à partir de ce seul nombre.</p>
   <table class="codages">
     <tr><th scope="row">Date</th><th scope="col">1<sup>er</sup> janv. 1970</th><th scope="col">2 janv. 1970</th><th scope="col">1<sup>er</sup> janv. 2000</th></tr>
     <tr><th scope="row">Secondes</th><td>0</td><td>86&nbsp;400</td><td>946&nbsp;684&nbsp;800</td></tr>
@@ -33,7 +33,7 @@
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
     <p>Il y a un petit morceau de quartz dans presque toutes les montres à pile. Quand la pile l’alimente, il se met à vibrer, un peu comme une corde de guitare, et <strong>toujours au même rythme</strong>, ou presque. Ce n’est pas magique&nbsp;: c’est une propriété physique du cristal, qui dépend de sa matière, de sa taille et de sa forme.</p>
-    <p>On le taille donc exprès pour qu’il vibre 32&nbsp;768 fois par seconde, et il n’y a plus qu’à compter.</p>
+    <p>On le taille donc pour qu’il vibre 32&nbsp;768 fois par seconde, et il n’y a plus qu’à compter.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un diviseur compte ses vibrations, et envoie un signal à l’aiguille toutes les 32 768 vibrations."></canvas></div>
@@ -44,14 +44,14 @@
   </div>
   <div class="suites">
     <p class="cle">Mesurer le temps, ce n’est donc <strong>rien d’autre que compter quelque chose qui se répète</strong>.</p>
-    <p>Votre ordinateur fait pareil. Il a en général une horloge à quartz, avec sa propre petite pile, et c’est grâce à elle qu’il est encore à l’heure quand vous le rallumez.</p>
+    <p>Votre ordinateur fait la même chose. Il a en général une horloge à quartz, avec sa propre petite pile, et c’est grâce à elle qu’il est encore à l’heure quand vous le rallumez.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
-    <p>Compter les secondes, c’est bien, mais à partir de quand&nbsp;? Pour la plupart des ordinateurs, <strong>on part du 1<sup>er</sup> janvier 1970 à minuit</strong>. Chaque seconde qui passe ajoute 1, et avant cette date, le nombre est négatif.</p>
+    <p>On compte donc les secondes, mais à partir de quand&nbsp;? Pour la plupart des ordinateurs, <strong>on part du 1<sup>er</sup> janvier 1970 à minuit</strong>. Chaque seconde qui passe ajoute 1, et avant cette date, le nombre est négatif.</p>
     <p>Les informaticiens appellent ce point de départ l’<span lang="en">epoch</span> («&nbsp;époque&nbsp;» en anglais), et on parle donc de <strong>temps <span lang="en">epoch</span></strong>.</p>
   </div>
   <div class="atelier">
@@ -71,7 +71,7 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Ce nombre, c’est le <strong>temps absolu&nbsp;: au même instant, il est le même partout dans le monde</strong>.</p>
+    <p class="cle">Ce nombre est le <strong>temps absolu&nbsp;: au même instant, il est le même partout dans le monde</strong>.</p>
     <p>Mais minuit à quel endroit&nbsp;? Il a bien fallu se mettre d’accord sur une heure de référence, et c’est <strong>le temps universel, ou UTC</strong>. Il correspond à l’heure de Londres en hiver, et c’est aussi celui que l’aviation utilise dans le monde entier. Les dates que vous venez de voir sont écrites à cette heure-là.</p>
     <p>Ce n’est sans doute pas celle de votre montre, et c’est tout le sujet de la suite.</p>
   </div>
@@ -94,7 +94,7 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle"><strong>L’instant est unique, c’est son écriture qui change</strong> d’un endroit à l’autre.</p>
+    <p class="cle"><strong>L’instant est unique, seule son écriture change</strong> d’un endroit à l’autre.</p>
     <div class="schema">
       <p><span>Temps absolu</span><b>1&nbsp;234&nbsp;567&nbsp;890</b></p>
       <ul>
@@ -134,7 +134,7 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Le temps relatif recule ou fait des sauts, alors que le temps absolu avance toujours au même rythme.</strong></p>
-    <p>C’est pour ça qu’un logiciel bien fait <strong>stocke le temps absolu et calcule avec</strong>. L’heure, il ne s’en occupe qu’au dernier moment, pour l’afficher.</p>
+    <p>C’est pourquoi un logiciel bien conçu <strong>stocke le temps absolu et s’en sert pour calculer</strong>. Il ne le convertit en heure locale qu’au moment de l’afficher.</p>
     <p>Encore faut-il savoir pour quel endroit&nbsp;! Il faut donc <strong>garder le fuseau horaire (<span lang="en">timezone</span> en anglais) avec la date</strong>, partout où elle passe&nbsp;:</p>
     <table class="codages garder">
       <tr><th scope="row">Temps absolu</th><td>1&nbsp;806&nbsp;755&nbsp;400</td></tr>
@@ -242,7 +242,7 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Un compteur a toujours une limite</strong>, qui dépend de la place qu’on lui a donnée.</p>
-    <p>Si votre ordinateur et votre téléphone sont récents, ils comptent déjà sur huit octets. Le vrai travail, c’est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
+    <p>Si votre ordinateur et votre téléphone sont récents, ils comptent déjà sur huit octets. Le plus long est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
   </div>
 </section>
 
@@ -262,13 +262,13 @@
       <div><dt>macOS</dt><dd>Dans Numbers, écrivez deux dates en A1 et B1, puis tapez <code>=DATEDIF(A1;B1;"J")</code> dans une autre cellule&nbsp;: vous obtenez le nombre de jours entre les deux.</dd></div>
     </dl>
   </div>
-  <p><strong>Excel a donc sa propre convention, qui n’a rien à voir avec le temps <span lang="en">epoch</span>.</strong> Il compte en jours, et une heure n’est qu’une fraction de jour (midi vaut 0,5). Surtout, il ne garde aucun fuseau&nbsp;: <strong>une date dans Excel, c’est toujours du temps relatif</strong>.</p>
+  <p><strong>Excel a donc sa propre convention, qui n’a rien à voir avec le temps <span lang="en">epoch</span>.</strong> Il compte en jours, et une heure n’est qu’une fraction de jour (midi vaut 0,5). Surtout, il ne garde aucun fuseau&nbsp;: <strong>une date dans Excel est toujours un temps relatif</strong>.</p>
   <p>Et si vous y collez un vrai temps <span lang="en">epoch</span>&nbsp;? Excel le traite comme un nombre ordinaire. À vous de le convertir en jours et de partir de 1970, avec cette formule (s’il est en A1) et un format de date&nbsp;: <code>=A1/86400+DATE(1970;1;1)</code>. Attention, vous obtenez l’heure UTC, car Excel n’ajoute pas le décalage de votre pays.</p>
 </section>
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un instant, c’est <strong>un nombre de secondes, le même partout dans le monde</strong>&nbsp;: voilà le temps absolu. La date et l’heure, c’est du temps relatif, <strong>une simple convention d’affichage</strong>, que chaque pays choisit pour que midi suive plus ou moins le Soleil.</p>
+  <p>Un instant est <strong>un nombre de secondes, le même partout dans le monde</strong>&nbsp;: c’est le temps absolu. La date et l’heure sont un temps relatif, <strong>une simple convention d’affichage</strong>, que chaque pays choisit pour que midi suive plus ou moins le Soleil.</p>
   <p>Des nombres, des lettres, des couleurs, une image, un fichier et maintenant une date&nbsp;: depuis le premier bit, vous n’avez croisé que des nombres, et <strong>des gens qui se sont mis d’accord sur la façon de les lire</strong>.</p>
 </section>
 
@@ -293,14 +293,14 @@
     <details>
       <summary>Et pour compter plus finement que la seconde&nbsp;?</summary>
       <div>
-        <p>Une seconde, c’est long pour un ordinateur&nbsp;! Si on ne compte qu’en secondes, deux messages envoyés coup sur coup portent le même nombre, et on ne sait plus lequel est arrivé en premier.</p>
-        <p>La solution la plus simple, c’est de <strong>garder le même point de départ, mais de compter dans une unité plus petite</strong>. Beaucoup de sites et d’applications comptent ainsi en millisecondes, donc mille fois plus vite&nbsp;:</p>
+        <p>Une seconde est très longue pour un ordinateur&nbsp;! Si on ne compte qu’en secondes, deux messages envoyés presque en même temps portent le même nombre, et on ne sait plus lequel est arrivé en premier.</p>
+        <p>La solution la plus simple est de <strong>garder le même point de départ, mais de compter dans une unité plus petite</strong>. Beaucoup de sites et d’applications comptent ainsi en millisecondes, donc mille fois plus vite&nbsp;:</p>
         <table class="codages">
           <tr><th scope="row">Secondes</th><td>1&nbsp;000&nbsp;000&nbsp;000</td></tr>
           <tr><th scope="row">Millisecondes</th><td>1&nbsp;000&nbsp;000&nbsp;000&nbsp;000</td></tr>
         </table>
-        <p>L’autre solution, c’est de garder les secondes et d’ajouter un deuxième nombre à côté, pour les nanosecondes (des milliardièmes de seconde). C’est ce que font Linux et macOS.</p>
-        <p>Attention quand même&nbsp;: écrire une heure à la nanoseconde près ne veut pas dire que l’horloge est aussi précise&nbsp;!</p>
+        <p>L’autre solution est de garder les secondes et d’ajouter un deuxième nombre à côté, pour les nanosecondes (des milliardièmes de seconde). C’est ce que font Linux et macOS.</p>
+        <p>Attention toutefois&nbsp;: écrire une heure à la nanoseconde près ne veut pas dire que l’horloge est aussi précise&nbsp;!</p>
       </div>
     </details>
     <details>
@@ -314,7 +314,7 @@
       <summary>Comment un ordinateur reste-t-il à l’heure&nbsp;?</summary>
       <div>
         <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. C’est peu, mais l’écart finit par se voir. L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et il corrige son compteur.</p>
-        <p>Et ces serveurs, qui leur donne l’heure&nbsp;? Des horloges atomiques. Depuis 1967, c’est même comme ça qu’on définit la seconde&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
+        <p>Et qui donne l’heure à ces serveurs&nbsp;? Des horloges atomiques. Depuis 1967, elles servent même à définir la seconde&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
       </div>
     </details>
     <details>
@@ -327,7 +327,7 @@
     <details>
       <summary>Le 29 février 1900 n’a jamais existé</summary>
       <div>
-        <p>Et pourtant, Excel lui donne le numéro 60&nbsp;! L’année 1900 n’était pas bissextile, mais Lotus 1-2-3, un tableur plus ancien, la comptait comme telle. Excel a donc repris cette erreur exprès, pour qu’on puisse passer un fichier de l’un à l’autre sans que toutes les dates se décalent.</p>
+        <p>Et pourtant, Excel lui donne le numéro 60&nbsp;! L’année 1900 n’était pas bissextile, mais Lotus 1-2-3, un tableur plus ancien, la comptait comme telle. Excel a donc repris cette erreur volontairement, pour qu’on puisse passer un fichier de l’un à l’autre sans que toutes les dates se décalent.</p>
       </div>
     </details>
   </div>
