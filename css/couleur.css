@@ -1,7 +1,7 @@
 /* Chapitre de la couleur. */
 
 /* ---------- À la loupe ---------- */
-#loupe{--commandes:11.75rem;--ideale:100vw}
+#loupe{--commandes:11rem;--ideale:100vw}
 .carre{width:min(100cqw,100cqh);aspect-ratio:1}
 
 /* ---------- Additionner des lumières ---------- */
@@ -14,9 +14,12 @@
 /* ---------- Doser ----------
    La couleur et ses trois lampes en haut, une rangée de réglages par lumière en dessous. Les
    interrupteurs montrent le binaire, et le code complet s'écrit sur la couleur. */
-#doser{--commandes:18.75rem;--ideale:60vw}
+#doser{--commandes:18.75rem;--ideale:max(60vw,212px)}
 .ecran{display:grid;grid-template-columns:2fr 1fr;width:100cqw;height:100cqh}
-#p-couleur{display:grid;place-content:center start;padding:0 var(--marge)}
+#p-couleur{display:grid;place-content:center start;grid-template-columns:minmax(0,17rem);padding:0 var(--marge)}
+#p-couleur .saisie{margin-bottom:6px;border-color:currentColor} /* le blanc de la page se perdrait sur une couleur claire */
+#p-hex-t:not(:empty){margin-bottom:0}
+#p-codes:has(+:not(:empty)){display:none} /* un code incomplet n'a pas de couleur : l'explication prend la place des nombres */
 .lampes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000}
 .dosage{display:grid;grid-template-columns:3.4rem minmax(0,1fr) 3.1rem;align-items:center;gap:0 12px}
 .dosage label{font-weight:600}
@@ -39,7 +42,11 @@
 /* ---------- Le défi ---------- */
 #defi{--commandes:18rem;--ideale:62vw}
 .duel{display:grid;grid-template-columns:1fr 1fr;width:100cqw;height:100cqh}
-.duel p{padding:12px var(--marge);font-weight:600}
+.duel>div{display:grid;align-content:space-between;justify-items:start;padding:12px var(--marge);font-weight:600}
+/* Ces boutons sont posés sur une couleur que l'on ne connaît pas d'avance : leur propre fond les garde lisibles. */
+.duel .btn{background:var(--encre);border-color:var(--blanc);padding-inline:12px;line-height:1.2}
+@media(hover:hover){.duel .btn:hover:not([aria-disabled=true]){background:var(--blanc);color:var(--encre)}}
+.duel .btn[aria-disabled=true]{opacity:1;color:#a9a4ad}
 .jauge{height:14px;border:1px solid var(--texte)}
 .jauge i{display:block;height:100%;background:var(--safran);transition:width .2s}
 
@@ -58,5 +65,6 @@
   .echelles h3{font-size:var(--t-sous-chapitre)}
   .echelles .codes{font-size:1.4rem;line-height:1.5}
   :is(.echelles,#p-couleur) .codes dd{font-size:1em}
-  .duel p{font-size:var(--t-sous);padding-top:var(--marge)}
+  .duel>div{padding-block:var(--marge)}
+  .duel p{font-size:var(--t-sous)}
 }

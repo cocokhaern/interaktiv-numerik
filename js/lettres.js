@@ -1,7 +1,7 @@
 /* Chapitre des lettres. Tout repose sur des tables : une liste de signes, où la place de chacun est
    son numéro. Encoder et décoder ne font que chercher dans ces listes. */
 (() => {
-  const { $, pluriel, bits, hexa, creer, remplirCodes, choix, inactif } = Commun;
+  const { $, hasard, milliers, pluriel, bits, hexa, creer, remplirCodes, choix, inactif } = Commun;
   const enHexa = octets => octets.map(hexa).join(' ');
 
   const ERREUR = String.fromCodePoint(0xfffd); // un losange avec « ? », signe officiel d'un octet illisible
@@ -144,10 +144,10 @@
       const lignes = lettre ? [n & ~32, n | 32] : [n];
       $('c-code').replaceChildren(...lignes.map(k => ligneTable([signe(k), k, hexa(k), bits(k)])));
       const commande = COMMANDES[n];
-      $('c-fiche').textContent = commande ? `Commande «\u00a0${commande[1]}\u00a0». ${commande[2] ?? 'Elle réglait le dialogue entre deux machines. On ne la croise presque plus.'}`
-        : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, l’ordinateur fait une addition. Un seul bit change, celui qui vaut 32.`
-        : n >= 48 && n <= 57 ? `Attention, le caractère «\u00a0${c}\u00a0» n’est pas le nombre ${c}\u00a0: c’est un signe, et il porte le numéro ${n}.`
-        : 'Les espaces et la ponctuation ont aussi leur numéro.';
+      $('c-fiche').textContent = commande ? `Commande «\u00a0${commande[1]}\u00a0». ${commande[2] ?? 'Elle réglait le dialogue entre deux téléscripteurs, et on ne la croise presque plus.'}`
+        : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, l’ordinateur fait une simple addition. Un seul bit change, celui qui vaut 32.`
+        : n >= 48 && n <= 57 ? `Attention, le caractère «\u00a0${c}\u00a0» n’est pas le nombre ${c}\u00a0: c’est un signe, qui porte le numéro ${n}.`
+        : 'La ponctuation a elle aussi ses numéros, et même l’espace, qui porte le 32.';
     }
     afficher(65);
   }
@@ -166,6 +166,14 @@
       $('x-jeux').append(b);
       return { b, signe, signes: TABLES[nom].signes };
     });
+    /* Ce que le lecteur risque vraiment : un texte écrit chez lui, ouvert avec la table d'ailleurs. */
+    function constat() {
+      const ici = TABLES[noms[0]].signes[n], ailleurs = TABLES[noms[jeu]].signes[n];
+      if (!jeu) return 'C’est la table utilisée en France.';
+      if (ici === ERREUR) return 'Ce numéro est vide en France.';
+      if (ici === ailleurs) return `Les deux tables sont d’accord sur ${cite(visible(ici))}.`;
+      return ailleurs === ERREUR ? `Un ${cite(visible(ici))} français n’y a aucun signe.` : `Un ${cite(visible(ici))} français s’y lit ${cite(visible(ailleurs))}.`;
+    }
     function afficher() {
       const { signes } = TABLES[noms[jeu]];
       marquer(n - 128);
@@ -179,9 +187,38 @@
         signe.textContent = signes[n] === ERREUR ? '∅' : visible(signes[n]);
       });
       $('x-code').replaceChildren(ligneTable([noms[jeu], n, hexa(n), bits(n)]));
+      $('x-texte').textContent = constat();
     }
     afficher();
   }
+
+  /* ---------- Les écritures d'Unicode ----------
+     Unicode range ses numéros par écriture. Chaque ligne donne le premier numéro, le dernier, le nom,
+     et au besoin un numéro d'arrivée, là où commencent les lettres courantes. La liste n'est pas
+     complète : elle garde les écritures que les appareils savent le plus souvent dessiner. */
+  const ECRITURES = [
+    [0x0, 0x7f, 'ASCII', 65], [0x80, 0xff, 'Accents d’Europe de l’Ouest', 233], [0x100, 0x24f, 'Autres accents latins'],
+    [0x250, 0x2af, 'Alphabet phonétique'], [0x300, 0x36f, 'Accents à combiner'], [0x370, 0x3ff, 'Grec', 913],
+    [0x400, 0x52f, 'Cyrillique', 1040], [0x530, 0x58f, 'Arménien', 0x531], [0x590, 0x5ff, 'Hébreu', 1488],
+    [0x600, 0x6ff, 'Arabe', 1575], [0x700, 0x74f, 'Syriaque', 0x710], [0x780, 0x7bf, 'Thâna (Maldives)'],
+    [0x7c0, 0x7ff, 'N’Ko (Afrique de l’Ouest)'], [0x900, 0x97f, 'Dévanagari (Inde, Népal)', 0x905], [0x980, 0x9ff, 'Bengali', 0x985],
+    [0xa00, 0xa7f, 'Gourmoukhi (Pendjab)', 0xa05], [0xa80, 0xaff, 'Goudjarati', 0xa85], [0xb80, 0xbff, 'Tamoul', 0xb85],
+    [0xc00, 0xc7f, 'Télougou', 0xc05], [0xc80, 0xcff, 'Kannada', 0xc85], [0xd00, 0xd7f, 'Malayalam', 0xd05],
+    [0xd80, 0xdff, 'Singhalais', 0xd85], [0xe00, 0xe7f, 'Thaï', 0xe01], [0xe80, 0xeff, 'Lao', 0xe81], [0xf00, 0xfff, 'Tibétain', 0xf40],
+    [0x1000, 0x109f, 'Birman'], [0x10a0, 0x10ff, 'Géorgien', 0x10d0], [0x1200, 0x137f, 'Éthiopien'], [0x13a0, 0x13ff, 'Cherokee'],
+    [0x1400, 0x167f, 'Syllabaires autochtones du Canada'], [0x1680, 0x169f, 'Ogham (Irlande ancienne)', 0x1681], [0x16a0, 0x16ff, 'Runes'],
+    [0x1780, 0x17ff, 'Khmer'], [0x1800, 0x18af, 'Mongol', 0x1820], [0x2000, 0x206f, 'Ponctuation', 0x2020], [0x20a0, 0x20cf, 'Monnaies'],
+    [0x2190, 0x21ff, 'Flèches'], [0x2200, 0x22ff, 'Mathématiques'], [0x2500, 0x25ff, 'Formes géométriques', 0x25a0],
+    [0x2600, 0x27bf, 'Symboles divers'], [0x2800, 0x28ff, 'Braille', 0x2801], [0x3040, 0x309f, 'Hiragana (Japon)', 0x3042],
+    [0x30a0, 0x30ff, 'Katakana (Japon)', 0x30a2], [0x4e00, 0x9fff, 'Caractères chinois'], [0xac00, 0xd7af, 'Hangeul (Corée)'],
+    [0x12000, 0x123ff, 'Cunéiforme'], [0x13000, 0x1342f, 'Hiéroglyphes égyptiens'], [0x1d100, 0x1d1ff, 'Musique', 0x1d11e],
+    [0x1f000, 0x1f0ff, 'Mah-jong, dominos et cartes'], [0x1f300, 0x1f64f, 'Emojis', 0x1f600], [0x1f680, 0x1f6ff, 'Transports et panneaux'],
+    [0x1f900, 0x1f9ff, 'Emojis plus récents', 0x1f980],
+  ].map(([premier, dernier, nom, arrivee = premier]) => ({ premier, dernier, nom, arrivee }));
+  const ecritureDe = numero => ECRITURES.find(e => numero >= e.premier && numero <= e.dernier);
+  const estLibre = c => /[\p{Cn}\p{Cc}\p{Cf}]/u.test(c);
+  // Un accent à combiner se pose sur une lettre : on lui prête un cercle pointillé.
+  const montrer = c => /\p{M}/u.test(c) ? `◌${c}` : visible(c);
 
   /* ---------- UTF-8, UTF-16 et UTF-32 ---------- */
   function unicode() {
@@ -194,23 +231,43 @@
       ['UTF-32', c => surOctets(c.codePointAt(0), 4)],
     ];
     const SIGNES = [
-      ['A', 'Son numéro est celui d’ASCII. UTF-8 l’écrit en un seul octet, et les anciens fichiers anglais restent lisibles tels quels.'],
+      ['A', 'Son numéro est celui d’ASCII. UTF-8 l’écrit en un seul octet, et les anciens fichiers anglais restent donc lisibles.'],
       ['é', 'Après 127, UTF-8 passe à deux octets. C’est pourquoi un accent se remarque tout de suite quand on se trompe de table.'],
       ['€', 'L’euro n’existait pas quand les premières tables ont été dessinées. Unicode lui a simplement donné une place de plus.'],
       ['中', 'Ce caractère veut dire «\u00a0milieu\u00a0» en chinois. UTF-16 est ici plus court qu’UTF-8.'],
       ['𒀀', 'Ce signe cunéiforme, tracé dans l’argile il y a plus de 4\u00a0000 ans, voulait dire «\u00a0eau\u00a0» en sumérien. Plus personne ne parle cette langue.'],
       ['😀', 'Un emoji est un caractère comme un autre. Son numéro dépasse 65\u00a0535, donc UTF-16 a besoin de quatre octets.'],
     ];
-    const actif = choix($('v-signes'), SIGNES.map(([c]) => c), afficher);
-    function afficher(i) {
-      actif(i);
-      const [c, texte] = SIGNES[i];
+    const actif = choix($('v-signes'), SIGNES.map(([c]) => c), i => { $('v-libre').value = ''; afficher(...SIGNES[i]); });
+    // Pour un caractère sans histoire préparée, on dit d'où il vient et combien de place il prend.
+    function decrire(c) {
+      const ecriture = ecritureDe(c.codePointAt(0)), [utf8, utf16] = FORMATS.map(([, ecrire]) => ecrire(c).length);
+      return `${ecriture ? `Famille\u00a0: ${ecriture.nom}. ` : ''}UTF-8 l’écrit en ${pluriel(utf8, 'octet')}, UTF-16 en ${utf16}, et UTF-32 en 4.`;
+    }
+    function afficher(c, texte = decrire(c)) {
+      actif(SIGNES.findIndex(([signe]) => signe === c));
       $('v-formats').replaceChildren(...FORMATS.map(([nom, ecrire]) => creer('div', {}, creer('b', { textContent: nom }),
         ...ecrire(c).map(o => creer('p', {}, creer('strong', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('span', { textContent: bits(o) }))))));
-      $('v-titre').textContent = `${c} porte le numéro ${c.codePointAt(0).toLocaleString('fr-FR')}`;
+      $('v-titre').textContent = `${montrer(c)} porte le numéro ${milliers(c.codePointAt(0))}`;
       $('v-texte').textContent = texte;
     }
-    afficher(1);
+    $('v-libre').addEventListener('input', () => {
+      /* Le dernier caractère tapé compte : il suffit de taper, sans effacer. On ne réécrit pas la case
+         pendant la frappe, car cela couperait la saisie de certains claviers (accents, chinois). */
+      const c = [...$('v-libre').value.normalize('NFC')].filter(x => !/[\u{fe0f}\u{200d}]/u.test(x)).at(-1);
+      if (c) afficher(c, SIGNES.find(([signe]) => signe === c)?.[1]);
+    });
+    /* On tire d'abord l'écriture, puis le caractère : un tirage direct ne donnerait presque que du
+       chinois et du coréen, qui occupent la plus grande part de la table. */
+    $('v-hasard').addEventListener('click', () => {
+      const { premier, dernier } = ECRITURES[hasard(ECRITURES.length)];
+      let c;
+      do c = String.fromCodePoint(premier + hasard(dernier - premier + 1));
+      while (estLibre(c) || /\p{Z}/u.test(c));
+      $('v-libre').value = c;
+      afficher(c);
+    });
+    afficher(...SIGNES[1]);
   }
 
   /* Dessine les octets par groupes. Un groupe se ferme dès que les lettres écrites
@@ -348,7 +405,7 @@
       let t = change ? `Le fichier a été réécrit\u00a0: ${avant.length} octets avant, ${etat.octets.length} maintenant. ` : 'Ces octets étaient déjà les bons, le fichier est identique. ';
       if (lettres.some(l => l.octets === INCONNU)) return t + `Les signes absents de ${table} sont devenus des «\u00a0?\u00a0». Cette fois, l’information est perdue.`;
       if (affiche !== JUSTE && reparable()) return t + 'Vous avez converti un texte mal lu, mais ces octets redonnent le bon mot avec une autre table.';
-      if (affiche !== JUSTE) return t + 'Attention, piège\u00a0: vous avez converti un texte mal lu. L’erreur est maintenant enregistrée dans les octets.';
+      if (affiche !== JUSTE) return t + 'Attention, vous avez converti un texte mal lu. L’erreur est maintenant enregistrée dans les octets.';
       return t + 'Le texte affiché est resté le même\u00a0: c’est une vraie conversion.';
     }
     document.querySelectorAll('[data-geste]').forEach(b => b.addEventListener('click', () => {
@@ -378,51 +435,49 @@
         return [creer('span', { className: 'annonce', textContent: b.slice(0, n) }), `${b.slice(n)} `];
       }));
       $('u-texte').textContent = octets.length === 1
-        ? `${cite(c)} fait partie d’ASCII. Son octet commence par 0, ce qui veut dire\u00a0: je suis seul.`
-        : `${cite(c)} occupe ${octets.length} octets\u00a0: ${octets.join(', ')}. Le premier commence par ${'1'.repeat(octets.length)}0\u00a0: autant de 1 que d’octets. Les suivants commencent par 10, qui veut dire\u00a0: je suis la suite. Les bits blancs, mis bout à bout, donnent le numéro Unicode, ${c.codePointAt(0)}.`;
+        ? `${cite(c)} fait partie d’ASCII. Son octet commence par 0, ce qui annonce un caractère d’un seul octet.`
+        : `${cite(c)} occupe ${octets.length} octets\u00a0: ${octets.join(', ')}. Le premier commence par ${'1'.repeat(octets.length)}0\u00a0: autant de 1 que d’octets. Les suivants commencent par 10, qui signale la suite d’un caractère. Les bits blancs, mis bout à bout, donnent le numéro Unicode, ${c.codePointAt(0)}.`;
       if (suite.length) $('u-texte').textContent = `${cite(signe)} assemble ${suite.length + 1} caractères Unicode. Voici le premier. ${$('u-texte').textContent}`;
     }
     $('u-car').addEventListener('input', afficher);
     afficher();
   }
 
-  /* ---------- Complément : le début d'Unicode ---------- */
+  /* ---------- Complément : se promener dans Unicode ----------
+     Les écritures sont mises bout à bout, par pages de 64 cases. Une page est décrite par son
+     premier numéro et par l'écriture à laquelle elle appartient. */
   function atlas() {
-    const TAILLE = 64, PAGES = 32; // 32 × 64 = 2 048, tout ce qui tient en un ou deux octets
-    // Premier numéro, nom, et au besoin la première lettre courante, là où l'on arrive.
-    const BLOCS = [[0, 'ASCII'], [128, 'Accents d’Europe de l’Ouest'], [256, 'Autres accents latins'], [592, 'Alphabet phonétique'], [768, 'Accents à combiner'], [880, 'Grec', 913], [1024, 'Cyrillique', 1040], [1328, 'Arménien'], [1424, 'Hébreu', 1488], [1536, 'Arabe', 1575], [1792, 'Syriaque'], [1920, 'Thâna (Maldives)'], [1984, 'N’Ko (Afrique de l’Ouest)']];
-    let n = 233;
-    const page = () => Math.floor(n / TAILLE);
-    const { touches, marquer } = creerTable($('a-table'), TAILLE, k => { n = page() * TAILLE + k; afficher(); });
-    $('a-bloc').append(...BLOCS.map(([debut, nom]) => new Option(nom, debut)));
-    const bloc = k => BLOCS.findLast(([debut]) => debut <= k);
-    function dessin(k) {
+    const TAILLE = 64;
+    const PAGES = ECRITURES.flatMap(e => Array.from({ length: Math.ceil((e.dernier - e.premier + 1) / TAILLE) }, (_, i) => ({ ecriture: e, debut: e.premier + i * TAILLE })));
+    let page = 0, n = 0;
+    const { touches, marquer } = creerTable($('a-table'), TAILLE, k => { n = PAGES[page].debut + k; afficher(); });
+    $('a-bloc').append(...ECRITURES.map(({ nom }) => new Option(nom)));
+    // Une écriture ne remplit pas toujours sa dernière page : au-delà, les cases restent vides.
+    const dessin = k => {
       const c = String.fromCodePoint(k);
-      if (/[\p{Cn}\p{Cc}\p{Cf}]/u.test(c)) return '';
-      // Un accent à combiner se pose sur une lettre : on lui prête un cercle pointillé.
-      return /\p{M}/u.test(c) ? `◌${c}` : visible(c);
+      return k > PAGES[page].ecriture.dernier || estLibre(c) ? '' : montrer(c);
+    };
+    function aller(numero) {
+      n = numero;
+      page = PAGES.findIndex(({ debut, ecriture }) => n >= debut && n < debut + TAILLE && n <= ecriture.dernier);
+      afficher();
     }
     function afficher() {
-      const debut = page() * TAILLE, octets = TABLES['UTF-8'].ecrire(String.fromCodePoint(n));
+      const { debut, ecriture } = PAGES[page], octets = TABLES['UTF-8'].ecrire(String.fromCodePoint(n));
       touches.forEach((b, k) => remplirCase(b, debut + k, dessin(debut + k), dessin(debut + k) || 'vide'));
       marquer(n - debut);
-      $('a-bloc').value = bloc(n)[0];
+      $('a-bloc').selectedIndex = ECRITURES.indexOf(ecriture);
       remplirCodes($('a-codes'), [
-        ['Numéro', `${n}, noté U+${n.toString(16).toUpperCase().padStart(4, '0')}`],
+        ['Numéro', `${milliers(n)}, noté U+${n.toString(16).toUpperCase().padStart(4, '0')}`],
         ['Décimal', octets.join(' ')], ['Hexadécimal', enHexa(octets)], ['Binaire', octets.map(o => bits(o)).join(' ')],
       ]);
-      inactif($('a-avant'), page() === 0);
-      inactif($('a-apres'), page() === PAGES - 1);
+      inactif($('a-avant'), page === 0);
+      inactif($('a-apres'), page === PAGES.length - 1);
     }
-    const tourner = sens => { n = (page() + sens) * TAILLE; afficher(); };
-    $('a-avant').addEventListener('click', () => tourner(-1));
-    $('a-apres').addEventListener('click', () => tourner(1));
-    $('a-bloc').addEventListener('change', e => {
-      const [debut, , courante = debut] = BLOCS[e.target.selectedIndex];
-      n = courante;
-      afficher();
-    });
-    afficher();
+    $('a-avant').addEventListener('click', () => aller(PAGES[page - 1].debut));
+    $('a-apres').addEventListener('click', () => aller(PAGES[page + 1].debut));
+    $('a-bloc').addEventListener('change', e => aller(ECRITURES[e.target.selectedIndex].arrivee));
+    aller(ECRITURES[1].arrivee);
   }
 
   ascii();

@@ -2,7 +2,7 @@
    le même que celui du bouton « Télécharger », et tout le reste de la page le lit. */
 (() => {
   const {
-    $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, creer, remplirCodes, choix, inactif, toile, carre,
+    $, REDUIT, POLICE, milliers, bits, hexa, rgb, codeHexa, creer, remplirCodes, toile, carre,
   } = Commun;
   const cite = t => `«\u00a0${t}\u00a0»`;
 
@@ -86,13 +86,14 @@
     const FIN = etapes.length;
     const couleur = e => [...octets.subarray(e.debut, e.debut + 3)].reverse(); // bleu, vert, rouge remis à l'endroit
     const rang = e => H - 1 - e.ligne; // la première ligne lue est celle du bas
-    const VITESSES = [['Lente', 1200], ['Normale', 200], ['Rapide', 25]]; // en millisecondes par pixel
-    let pos = 0, vitesse = 1, minuterie = 0, defile = 0, idFlux = 0;
+    /* Les premiers pixels passent lentement, pour qu'on lise leurs octets. La lecture accélère
+       ensuite peu à peu, et l'image entière se dessine en une vingtaine de secondes. */
+    const DUREES = { depart: 900, fin: 25, part: 0.88 }; // en millisecondes par pixel, puis la part gardée à chaque pixel
+    let pos = 0, duree = DUREES.depart, minuterie = 0, defile = 0, idFlux = 0;
 
     const image = $('f-image');
     image.innerHTML = '<i></i>'.repeat(L * H);
     const cellules = [...image.children];
-    const actif = choix($('f-vitesses'), VITESSES.map(v => v[0]), i => { vitesse = i; actif(i); });
 
     /* --- Le ruban d'octets : une tête de lecture fixe, et les octets qui défilent --- */
     const CASE = 84, HAUT = 165;
@@ -172,8 +173,6 @@
       $('f-pos').value = pos;
       $('f-pos').setAttribute('aria-valuetext', titre);
       $('f-lire').textContent = minuterie ? 'Pause' : pos === FIN || pos === 0 ? 'Lire les pixels' : 'Reprendre';
-      inactif($('f-avant'), pos === 0);
-      inactif($('f-apres'), pos === FIN);
       glisser();
     }
     function pause() {
@@ -188,8 +187,10 @@
     }
     function tic() {
       pos++;
-      if (pos < FIN) minuterie = setTimeout(tic, VITESSES[vitesse][1]);
-      else pause();
+      if (pos < FIN) {
+        minuterie = setTimeout(tic, duree);
+        duree = Math.max(DUREES.fin, duree * DUREES.part);
+      } else pause();
       afficher();
     }
     $('f-lire').addEventListener('click', () => {
@@ -198,10 +199,9 @@
       $('f-lu').setAttribute('aria-live', 'off');
       if (pos === FIN) defile = 0;
       if (pos === FIN || pos === 0) pos = -1;
+      duree = DUREES.depart;
       tic();
     });
-    $('f-avant').addEventListener('click', () => aller(pos - 1));
-    $('f-apres').addEventListener('click', () => aller(pos + 1));
     $('f-pos').max = FIN;
     $('f-pos').addEventListener('input', e => aller(+e.target.value));
     image.addEventListener('click', e => {
@@ -212,7 +212,6 @@
     $('f-telecharger').href = URL.createObjectURL(new Blob([octets], { type: 'image/bmp' }));
     new ResizeObserver(dessinerFlux).observe($('f-flux'));
     document.fonts.ready.then(dessinerFlux);
-    actif(vitesse);
     defile = centre();
     afficher();
   }

@@ -33,15 +33,17 @@
 .tableau output{font-size:calc(min(34cqh,38cqw)/var(--echelle));line-height:.9;font-weight:650;font-stretch:80%;letter-spacing:-.03em}
 
 /* ---------- Opérations posées ---------- */
-#operations{--commandes:15.75rem;--ideale:240px}
+#operations{--commandes:15.75rem;--ideale:310px}
+#operations .scene{gap:var(--e1)}
+#pose-op{width:min(100cqw - 2*var(--marge),860px)}
 .pose{border-collapse:collapse;table-layout:fixed;width:100%;font-stretch:85%;text-align:center;font-variant-numeric:tabular-nums}
 .pose th,.pose td{padding:.2em 0;font-weight:600;line-height:1.3}
 .pose th[scope=row]{width:22%;text-align:left}
 .pose .somme{border-top:3px solid var(--texte)}
 .pose .ici{background:var(--safran)}
 .pose .zero{opacity:.7}
-.scene .pose{width:min(100cqw - 2*var(--marge),860px);font-size:calc(min(100cqh/9.2,5cqw,3rem)/var(--echelle))}
-.scene .pose :is(thead,.ret) :is(th,td),.scene .pose th[scope=row]{font-size:calc(min(100cqh/11,3.7cqw,1.6rem)/var(--echelle))}
+.scene .pose{width:min(100cqw - 2*var(--marge),860px);--h:calc(100cqh - 64px);font-size:calc(min(var(--h)/9.2,5cqw,3rem)/var(--echelle))}
+.scene .pose :is(thead,.ret) :is(th,td),.scene .pose th[scope=row]{font-size:calc(min(var(--h)/11,3.7cqw,1.6rem)/var(--echelle))}
 .etapes-div{table-layout:auto}
 .etapes-div th,.etapes-div td{padding:6px 4px}
 

@@ -2,7 +2,7 @@
    tout à partir de lui. */
 (() => {
   const {
-    $, POLICE, POIDS, hasard, pluriel, bits, hexa, creer, remplirCodes, choix, creerInterrupteurs, inactif, toile,
+    $, POLICE, POIDS, pluriel, bits, hexa, creer, remplirCodes, choix, creerInterrupteurs, inactif, toile,
   } = Commun;
 
   /* ---------- Phare, cuivre, fibre et disque ---------- */
@@ -276,14 +276,14 @@
       return /[\p{C}\p{Z}]/u.test(c) ? '' : c;
     };
     const LISTES = [ // pour n bits : le texte, le mot le plus long, et le sens du message i (rien s'il reste libre)
-      ['Oui ou non, allumé ou éteint.', 3, i => ['non', 'oui'][i]],
+      ['De quoi répondre par oui ou par non.', 3, i => ['non', 'oui'][i]],
       ['De quoi distinguer les quatre saisons.', 9, i => ['printemps', 'été', 'automne', 'hiver'][i]],
-      ['Assez pour les sept jours de la semaine. Une place reste libre.', 8, i => JOURS[i]],
-      ['Assez pour un chiffre de 0 à 9. Six places restent libres.', 5, i => i < 10 ? i : undefined],
-      ['Assez pour les 26 lettres, mais sans les minuscules.', 5, i => i < 26 ? lettre(i) : undefined],
-      ['Assez pour les majuscules, les minuscules et les chiffres, sans la ponctuation.', 5, i => i < 26 ? lettre(i) : i < 52 ? lettre(i - 26).toLowerCase() : i < 62 ? i - 52 : undefined],
-      [`Assez pour écrire en anglais\u00a0: c’est la table ASCII. Ses cases vides ont un rôle, à découvrir dans ${renvoi}.`, 2, caractere],
-      [`Un octet\u00a0! De quoi ajouter é, à ou ç. Mais chacun a rempli ces 128 places de plus à sa façon\u00a0: la pagaille se raconte dans ${renvoi}.`, 2, caractere],
+      ['Assez pour les sept jours de la semaine, et il reste même une place libre.', 8, i => JOURS[i]],
+      ['Assez pour un chiffre de 0 à 9, et six places restent libres.', 5, i => i < 10 ? i : undefined],
+      ['Assez pour les 26 lettres, à condition de se passer des minuscules.', 5, i => i < 26 ? lettre(i) : undefined],
+      ['Assez pour les majuscules, les minuscules et les chiffres, mais pas pour la ponctuation.', 5, i => i < 26 ? lettre(i) : i < 52 ? lettre(i - 26).toLowerCase() : i < 62 ? i - 52 : undefined],
+      [`Assez pour écrire en anglais\u00a0: c’est la table ASCII. Ses cases vides ont un rôle, expliqué dans ${renvoi}.`, 2, caractere],
+      [`Un octet\u00a0! De quoi ajouter é, à ou ç. Mais chaque région du monde a rempli ces 128 places de plus à sa façon, comme on le verra dans ${renvoi}.`, 2, caractere],
     ];
     function afficher() {
       const n = +$('o-bits').value, total = 2 ** n, [texte, lettres, sens] = LISTES[n - 1];
@@ -321,7 +321,6 @@
     }
     $('n-moins').addEventListener('click', () => changer(n - 1));
     $('n-plus').addEventListener('click', () => changer(n + 1));
-    $('n-hasard').addEventListener('click', () => changer(hasard(256)));
     afficher();
   }
 
@@ -378,16 +377,15 @@
       }
       $('pose-texte').textContent = texte;
       actif(plus ? 0 : 1);
-      inactif($('pose-suivant'), faites === colonnes);
-      inactif($('pose-tout'), faites === colonnes);
-      inactif($('pose-zero'), faites === 0);
+      $('pose-suivant').textContent = complet() ? 'Recommencer' : 'Colonne suivante';
+      inactif($('pose-tout'), complet());
     }
     const aller = n => { faites = n; afficher(); };
+    const complet = () => faites === (plus ? 9 : 8);
     a.addEventListener('input', () => aller(0));
     b.addEventListener('input', () => aller(0));
-    $('pose-suivant').addEventListener('click', () => aller(faites + 1));
+    $('pose-suivant').addEventListener('click', () => aller(complet() ? 0 : faites + 1));
     $('pose-tout').addEventListener('click', () => aller(plus ? 9 : 8));
-    $('pose-zero').addEventListener('click', () => aller(0));
     afficher();
   }
 
@@ -417,8 +415,8 @@
       signes($('x-dix-s'), d, u); // au-delà de 99, dix dizaines font une centaine : trois chiffres
       signes($('x-seize-s'), signe(h), signe(b));
       const dit = v => v > 9 ? ` (${signe(v)})` : '';
-      $('x-dix-t').textContent = `${pluriel(d, 'paquet')} de 10, reste ${u}\u00a0: on écrit ${n} en décimal.`;
-      $('x-seize-t').textContent = `${pluriel(h, 'paquet')}${dit(h)} de 16, reste ${b}${dit(b)}\u00a0: on écrit ${h ? signe(h) : ''}${signe(b)} en hexadécimal.`;
+      $('x-dix-t').textContent = `${pluriel(d, 'paquet')} de 10, et il reste ${u}\u00a0: on écrit ${n} en décimal.`;
+      $('x-seize-t').textContent = `${pluriel(h, 'paquet')}${dit(h)} de 16, et il reste ${b}${dit(b)}\u00a0: on écrit ${h ? signe(h) : ''}${signe(b)} en hexadécimal.`;
     }
     $('x-n').addEventListener('input', afficher);
     new ResizeObserver(afficher).observe($('x-dix'));

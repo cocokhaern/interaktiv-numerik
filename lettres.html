@@ -22,7 +22,7 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une lettre, c’est un numéro</h1>
-  <p>Un ordinateur ne sait pas lire. Il sait seulement stocker et comparer des nombres. Pour lui confier un texte, on donne un numéro à chaque caractère, dans une table que tout le monde partage.</p>
+  <p>Un ordinateur ne sait pas lire, car il ne sait que stocker et comparer des nombres. Pour lui confier un texte, <strong>on donne donc un numéro à chaque caractère</strong>, dans une table que tout le monde partage.</p>
   <table class="codages">
     <tr><th scope="row">Lettre</th><th scope="col">O</th><th scope="col">U</th><th scope="col">I</th></tr>
     <tr><th scope="row">Numéro</th><td>79</td><td>85</td><td>73</td></tr>
@@ -33,7 +33,8 @@
 <section class="sous-chapitre" id="ascii" aria-labelledby="t-ascii">
   <div class="texte">
     <h2 id="t-ascii">La table ASCII, celle de départ</h2>
-    <p>Publiée en 1963 aux États-Unis et complétée en 1967, elle compte 128 numéros. Les 32 premiers et le dernier ne sont pas des signes à lire, mais des commandes. Elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble. Plusieurs servent encore tous les jours.</p>
+    <p>La table ASCII a été publiée aux États-Unis en 1963, puis complétée en 1967. <strong>Elle compte 128 numéros, ce qui est assez pour écrire en anglais.</strong></p>
+    <p>Les 32 premiers et le dernier ne désignent pas des signes, mais des commandes. Elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble, et plusieurs servent encore tous les jours.</p>
   </div>
   <div class="atelier">
     <div class="scene"><div class="table" id="c-table" role="group" aria-label="Les 128 numéros de la table ASCII"></div></div>
@@ -50,7 +51,7 @@
 <section class="sous-chapitre" id="accents" aria-labelledby="t-accents">
   <div class="texte">
     <h2 id="t-accents">Les accents&nbsp;: 128 places de plus, et chacun sa table</h2>
-    <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255. Mais 128 places ne suffisent pas pour toutes les langues&nbsp;: chaque région a donc rempli cette moitié à sa façon. Windows appelle ces tables «&nbsp;ANSI&nbsp;», un surnom trompeur, car l’institut ANSI ne les a pas normalisées.</p>
+    <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255, mais ces 128 places ne suffisent pas pour toutes les langues du monde. <strong>Chaque région les a donc remplies à sa façon, et le même numéro n’y désigne pas la même lettre.</strong></p>
   </div>
   <div class="atelier">
     <div class="scene"><div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div></div>
@@ -59,20 +60,29 @@
       <div class="regions" id="x-jeux" role="group" aria-label="Table utilisée"></div>
       <div class="fiche" aria-live="polite">
         <table><thead><tr><th scope="col">Table</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="x-code"></tbody></table>
+        <p id="x-texte"></p>
       </div>
     </div>
+  </div>
+  <div class="suites">
+    <p>Windows appelle ces tables «&nbsp;ANSI&nbsp;», un surnom trompeur, puisque l’institut ANSI ne les a pas normalisées. Un fichier n’indique pas toujours laquelle a servi, ce qui explique les signes étranges que l’on croise dans de vieux documents.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="unicode" aria-labelledby="t-unicode">
   <div class="texte">
     <h2 id="t-unicode">Unicode et <span class="entier">UTF-8</span>&nbsp;: une table pour tout le monde</h2>
-    <p>Unicode donne un numéro unique à chaque caractère de presque toutes les écritures, emojis compris. Il existe trois façons d’écrire ces numéros en <button type="button" class="mot" data-mot="octet">octets</button>. La plus courante est UTF-8&nbsp;: c’est la norme du web aujourd’hui.</p>
+    <p>Et si tout le monde utilisait la même table&nbsp;? Unicode <strong>donne un numéro unique à chaque caractère de presque toutes les écritures</strong>, emojis compris. Il y en a déjà plus de 150&nbsp;000&nbsp;!</p>
+    <p>Il existe trois façons d’écrire ces numéros en <button type="button" class="mot" data-mot="octet">octets</button>. <strong>La plus courante est UTF-8</strong>, la norme du web aujourd’hui.</p>
   </div>
   <div class="atelier">
     <div class="scene"><div class="formats" id="v-formats"></div></div>
     <div class="commandes">
       <div class="vues signes" id="v-signes" role="group" aria-label="Caractère"></div>
+      <div class="paire">
+        <div class="votre-texte"><label for="v-libre">Le vôtre</label><input class="saisie" id="v-libre" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <button type="button" class="btn" id="v-hasard">Au hasard</button>
+      </div>
       <p class="cle" id="v-titre" aria-live="polite"></p>
       <p id="v-texte"></p>
     </div>
@@ -82,12 +92,12 @@
 <section class="sous-chapitre" id="tables" aria-labelledby="t-tables">
   <div class="texte">
     <h2 id="t-tables">Encodé avec une table, décodé avec une autre</h2>
-    <p>Encoder, c’est transformer les lettres en octets. Décoder, c’est faire le chemin inverse. Un <button type="button" class="mot" data-mot="fichier">fichier</button> texte ne dit pas toujours quelle table a servi&nbsp;: si le logiciel se trompe, les octets sont mal interprétés.</p>
-    <div><label class="nom" for="b-texte">Votre texte</label><input class="saisie" id="b-texte" maxlength="12" value="Noël à 5 €" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <p>Encoder, c’est transformer les lettres en octets, et décoder, c’est faire le chemin inverse. Mais un <button type="button" class="mot" data-mot="fichier">fichier</button> texte ne dit pas toujours quelle table a servi, et <strong>si le logiciel prend la mauvaise, il affiche d’autres lettres</strong>.</p>
   </div>
   <div class="atelier">
     <div class="scene">
       <div class="lecture">
+        <div class="votre-texte"><label for="b-texte">Votre texte</label><input class="saisie" id="b-texte" maxlength="10" value="Noël à 5 €" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div class="octets" id="b-octets" role="img"></div>
         <ul class="legende"><li class="large">Plusieurs octets</li><li class="faux">Mal interprété</li></ul>
       </div>
@@ -105,12 +115,12 @@
 <section class="sous-chapitre" id="relire" aria-labelledby="t-relire">
   <div class="texte">
     <h2 id="t-relire">«&nbsp;Changer l’encodage&nbsp;»&nbsp;: deux gestes à ne pas confondre</h2>
-    <p>Beaucoup de menus proposent de «&nbsp;changer l’encodage&nbsp;». <strong>Relire</strong>, c’est décoder les mêmes octets avec une autre table&nbsp;: le fichier ne change pas. <strong>Convertir</strong>, c’est garder le texte affiché et réécrire ses octets&nbsp;: le fichier change.</p>
-    <p>Ce fichier contient le mot «&nbsp;Été&nbsp;», encodé en UTF-8. Le logiciel l’a ouvert avec Windows-1252.</p>
+    <p>Beaucoup de menus proposent de «&nbsp;changer l’encodage&nbsp;», mais ces mots cachent deux gestes très différents. <strong>Relire, c’est décoder les mêmes octets avec une autre table</strong>, et le fichier ne change pas. <strong>Convertir, c’est garder le texte affiché et réécrire ses octets</strong>, et cette fois, le fichier change.</p>
+    <p>Voici un fichier qui contient le mot «&nbsp;Été&nbsp;», encodé en UTF-8, mais que le logiciel a ouvert avec Windows-1252.</p>
   </div>
   <div class="atelier">
     <div class="scene">
-      <div class="fenetre editeur"><p>vacances.txt</p><p id="e-texte"></p><div class="octets" id="e-octets" role="img"></div><p class="chiffres" id="e-etat"></p></div>
+      <div class="fenetre editeur"><div class="titre">vacances.txt <button type="button" id="e-origine">Reprendre l’original</button></div><p id="e-texte"></p><div class="octets" id="e-octets" role="img"></div><p class="chiffres" id="e-etat"></p></div>
     </div>
     <div class="commandes">
       <div class="gestes">
@@ -121,23 +131,23 @@
     </div>
   </div>
   <div class="suites">
-    <div class="rang"><button type="button" class="btn" id="e-origine">Reprendre le fichier d’origine</button></div>
-    <p class="cle">Le bon ordre&nbsp;: relire jusqu’à ce que le texte soit juste, puis convertir si l’on veut une autre table.</p>
+    <p class="cle"><strong>Le bon ordre est donc de relire jusqu’à ce que le texte soit juste, puis de convertir</strong> si l’on veut une autre table.</p>
+    <p>Dans l’autre sens, on enregistre l’erreur dans le fichier, et elle peut devenir définitive.</p>
   </div>
 </section>
 
 <section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
   <h2 id="t-logiciels">Dans vos logiciels&nbsp;: les éditeurs de texte</h2>
   <dl>
-    <div><dt>Windows</dt><dd>Dans le Bloc-notes, Enregistrer sous propose une liste Encodage&nbsp;: c’est une conversion. Notepad++, gratuit, sépare clairement les deux gestes dans son menu Encodage&nbsp;: choisir «&nbsp;UTF-8&nbsp;» relit le fichier, choisir «&nbsp;Convertir en UTF-8&nbsp;» le réécrit.</dd></div>
+    <div><dt>Windows</dt><dd>Dans le Bloc-notes, Enregistrer sous propose une liste Encodage, et il s’agit alors d’une conversion. Notepad++, qui est gratuit, sépare clairement les deux gestes dans son menu Encodage&nbsp;: «&nbsp;UTF-8&nbsp;» relit le fichier, et «&nbsp;Convertir en UTF-8&nbsp;» le réécrit.</dd></div>
     <div><dt>macOS</dt><dd>Dans TextEdit, ouvrez les Réglages, puis Ouverture et enregistrement. L’encodage des fichiers au format Texte s’y règle à part pour l’ouverture, qui relit, et pour l’enregistrement, qui convertit.</dd></div>
   </dl>
 </section>
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un texte est une suite de numéros, et une table dit quel signe porte chaque numéro. Quand «&nbsp;Été&nbsp;» devient du charabia, les octets sont souvent intacts&nbsp;: on les a lus avec la mauvaise table.</p>
-  <p>Écrire, c’est donc noter des nombres après s’être mis d’accord. La couleur suit la même règle, avec trois nombres au lieu d’un.</p>
+  <p>Un texte est <strong>une suite de numéros, et une table dit quel signe porte chaque numéro</strong>. Quand «&nbsp;Été&nbsp;» devient du charabia, les octets sont donc souvent intacts&nbsp;: on les a seulement lus avec la mauvaise table.</p>
+  <p><strong>Si vous avez le choix, prenez UTF-8.</strong> C’est la norme du web, et elle convient à presque toutes les langues du monde.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
@@ -146,13 +156,13 @@
     <details>
       <summary>Pourquoi trois formats pour une seule table&nbsp;?</summary>
       <div>
-        <p>Au départ, Unicode devait tenir sur 16 bits, soit 65&nbsp;536 numéros. Cela n’a pas suffi&nbsp;: il a fallu étendre la table à plus d’un million de places, pour les écritures anciennes, des milliers de caractères chinois et, plus tard, les emojis. Les trois formats couvrent toute cette table. Ils ne diffèrent que par la taille de leurs morceaux.</p>
+        <p>Au départ, Unicode devait tenir sur 16 bits, soit 65&nbsp;536 numéros, mais cela n’a pas suffi. Il a fallu étendre la table à plus d’un million de places, pour les écritures anciennes, des milliers de caractères chinois et, plus tard, les emojis. Les trois formats couvrent toute cette table, et ils ne diffèrent que par la taille de leurs morceaux.</p>
         <h3>UTF-8, par morceaux de 1 octet</h3>
-        <p>1 à 4 octets par caractère. Compact pour nos langues et identique à ASCII au début. C’est le choix des fichiers et du web.</p>
+        <p>Un caractère y prend de 1 à 4 octets. Ce format est compact pour nos langues et identique à ASCII au début, ce qui en fait le choix des fichiers et du web.</p>
         <h3>UTF-16, par morceaux de 2 octets</h3>
-        <p>2 octets, ou 4 pour les caractères ajoutés lors de l’extension. Windows, Java et JavaScript s’en servent en interne, car ils datent de l’époque des 16 bits.</p>
+        <p>Un caractère y prend 2 octets, ou 4 s’il a été ajouté lors de l’extension. Windows, Java et JavaScript s’en servent en interne, car ils datent de l’époque des 16 bits.</p>
         <h3>UTF-32, par morceaux de 4 octets</h3>
-        <p>Toujours 4 octets. Chaque caractère prend la même place, donc le millième se trouve sans rien relire. Mais un texte français pèse presque quatre fois plus lourd.</p>
+        <p>Chaque caractère y prend toujours 4 octets. On trouve donc le millième sans rien relire, mais un texte français pèse presque quatre fois plus lourd.</p>
       </div>
     </details>
     <details>
@@ -164,9 +174,9 @@
       </div>
     </details>
     <details>
-      <summary>Les 2&nbsp;048 premiers numéros d’Unicode</summary>
+      <summary>Se promener dans Unicode</summary>
       <div>
-        <p>UTF-8 les écrit en un ou deux octets.</p>
+        <p>Voici une cinquantaine d’écritures et de familles de signes. Une case vide n’a pas encore de caractère, et un petit carré veut dire que votre appareil n’a aucune police pour dessiner celui-ci.</p>
         <div class="feuilleter">
           <button type="button" class="btn" id="a-avant" aria-label="Page précédente">−</button>
           <select class="saisie" id="a-bloc" aria-label="Écriture"></select>

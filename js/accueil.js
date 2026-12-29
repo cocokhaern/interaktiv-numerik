@@ -17,10 +17,10 @@
   const etapes = [...$('etapes').children];
   const cible = { x: 21, y: 13 }; // le pixel vers lequel on zoome : l'œil
   const LEGENDES = [
-    'De loin, c’est un toucan. Déplacez le curseur pour vous en approcher.',
-    'De près, ce sont des carrés d’une seule couleur. On les appelle des pixels.',
+    'De loin, c’est un toucan. Et si l’on s’en approchait\u00a0?',
+    'De près, on ne voit plus que des carrés d’une seule couleur, que l’on appelle des pixels.',
     'Chaque pixel est noté par trois nombres\u00a0: sa dose de rouge, de vert et de bleu.',
-    'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu\u00a0: pour l’ordinateur, il n’y a que cela.',
+    'Et chaque nombre est une rangée de huit interrupteurs, allumés (1) ou éteints (0). La couleur a disparu, car pour l’ordinateur, il n’y a rien d’autre.',
   ];
   let etapeCourante = -1;
   let cadre = { gauche: 0, haut: 0, vus: N }; // la partie de l'image visible

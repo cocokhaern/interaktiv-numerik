@@ -23,7 +23,7 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une image, c’est une file de pixels</h1>
-  <p>Un ordinateur ne sait pas ce qu’est une image. Sa mémoire n’a ni lignes ni colonnes&nbsp;: il sait seulement ranger des <button type="button" class="mot" data-mot="octet">octets</button> l’un derrière l’autre. Une image y devient donc une longue file de couleurs, notées <button type="button" class="mot" data-mot="pixel">pixel</button> par pixel. On appelle cela un bitmap.</p>
+  <p>Un ordinateur ne sait pas ce qu’est une image. Sa mémoire n’a même ni lignes ni colonnes, et on ne peut qu’y ranger des <button type="button" class="mot" data-mot="octet">octets</button> l’un derrière l’autre. <strong>Une image y devient donc une longue file de couleurs</strong>, notées <button type="button" class="mot" data-mot="pixel">pixel</button> par pixel. On appelle cela un bitmap.</p>
   <table class="codages">
     <tr><th scope="row">Pixel</th><th scope="col">1<sup>er</sup></th><th scope="col">2<sup>e</sup></th><th scope="col">3<sup>e</sup></th></tr>
     <tr><th scope="row">Couleur</th><td><span class="pastille" style="--teinte:#ff8c28"></span> Orange</td><td><span class="pastille" style="--teinte:#ff0"></span> Jaune</td><td><span class="pastille" style="--teinte:#fff"></span> Blanc</td></tr>
@@ -35,7 +35,7 @@
 <section class="sous-chapitre" id="largeur" aria-labelledby="t-largeur">
   <div class="texte">
     <h2 id="t-largeur">Des pixels bout à bout</h2>
-    <p>Pour faire une image de cette file, il manque une information&nbsp;: au bout de combien de pixels faut-il aller à la ligne&nbsp;?</p>
+    <p>Voici les 384 pixels d’une image, rangés l’un derrière l’autre. Pour la retrouver, il ne manque qu’une information&nbsp;: <strong>au bout de combien de pixels faut-il aller à la ligne&nbsp;?</strong></p>
     <div class="vignettes" id="r-images" role="group" aria-label="Image à reconstituer"></div>
   </div>
   <div class="atelier">
@@ -65,34 +65,34 @@
 <section class="sous-chapitre" id="creer" aria-labelledby="t-creer">
   <div class="texte">
     <h2 id="t-creer">Créer une image</h2>
-    <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres. Poser un pixel les écrit au bon endroit de la file.</p>
-    <p>Un appareil photo fait la même chose sans pinceau&nbsp;: derrière l’objectif, des millions de cases minuscules mesurent la lumière reçue, et chaque mesure devient un nombre.</p>
+    <p>Dans un logiciel de dessin, choisir une couleur revient à choisir trois nombres, et <strong>poser un pixel revient à les écrire au bon endroit de la file</strong>.</p>
+    <p>Un appareil photo fait la même chose, mais sans pinceau&nbsp;: derrière l’objectif, des millions de cases minuscules mesurent la lumière qu’elles reçoivent, et chaque mesure devient un nombre.</p>
   </div>
   <div class="atelier">
     <div class="scene">
       <div class="chevalet">
         <div class="toile" id="t-toile" role="grid" aria-label="Toile de 8 pixels sur 8"></div>
         <canvas id="t-file" class="file" role="img" aria-label="Les 64 pixels de la toile, bout à bout"></canvas>
+        <div class="outils"><button type="button" class="btn" id="t-demo">Dessiner un sourire</button><button type="button" class="btn" id="t-effacer">Vider la toile</button></div>
       </div>
     </div>
     <div class="commandes">
-      <div class="palette" id="t-couleurs" role="group" aria-label="Palette"></div>
+      <div class="palette" role="group" aria-label="Palette">
+        <div id="t-couleurs"></div>
+        <label class="autre"><span>Autre</span><input type="color" id="t-choix" aria-label="Autre couleur"></label>
+      </div>
       <div aria-live="polite">
         <p class="cle" id="t-titre"></p>
         <dl class="codes" id="t-codes"></dl>
       </div>
     </div>
   </div>
-  <div class="suites">
-    <label class="autre"><span>Autre couleur</span><input type="color" id="t-choix"></label>
-    <div class="rang"><button type="button" class="btn" id="t-demo">Dessiner un sourire</button><button type="button" class="btn" id="t-effacer">Vider la toile</button></div>
-  </div>
 </section>
 
 <section class="sous-chapitre" id="retoucher" aria-labelledby="t-retoucher">
   <div class="texte">
     <h2 id="t-retoucher">Retoucher, c’est calculer</h2>
-    <p>Un filtre photo applique le même petit calcul à chaque pixel, sur ses trois nombres.</p>
+    <p><strong>Pour éclaircir une photo, un logiciel refait le même petit calcul pour chaque pixel</strong>, sur ses trois nombres, sans rien savoir de ce que l’image représente.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -103,6 +103,7 @@
         </div>
         <!-- Cachée aux lecteurs d'écran, car la grille leur dit déjà la même chose. -->
         <div class="loupe" id="i-loupe" aria-hidden="true"></div>
+        <div class="rang"><button type="button" class="btn" id="i-annuler">Annuler</button><button type="button" class="btn" id="i-origine" aria-label="Original&nbsp;: revenir à l’image de départ">Original</button></div>
       </div>
     </div>
     <div class="commandes">
@@ -114,26 +115,20 @@
       </div>
     </div>
   </div>
-  <div class="suites">
-    <div class="rang">
-      <button type="button" class="btn" id="i-annuler">Annuler</button>
-      <button type="button" class="btn" id="i-origine">Revenir à l’original</button>
-    </div>
-  </div>
 </section>
 
 <section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
   <h2 id="t-logiciels">Dans vos logiciels&nbsp;: la fiche d’identité d’une image</h2>
   <dl>
-    <div><dt>Windows</dt><dd>Faites un clic droit sur une photo, puis Propriétés et Détails. Vous y lisez ses dimensions et sa profondeur de couleur, souvent 24. Paint, lui, permet de poser des pixels un par un en zoomant.</dd></div>
+    <div><dt>Windows</dt><dd>Faites un clic droit sur une photo, puis Propriétés et Détails. Vous y lisez <strong>ses dimensions et sa profondeur de couleur</strong>, souvent 24 bits. Paint, lui, permet de poser des pixels un par un en zoomant.</dd></div>
     <div><dt>macOS</dt><dd>Ouvrez la photo dans Aperçu et cliquez sur le bouton Infos&nbsp;: une fenêtre affiche ses dimensions et ses réglages.</dd></div>
   </dl>
 </section>
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Une image, c’est une file de nombres et une largeur. La peindre, c’est écrire des nombres&nbsp;; la retoucher, c’est les recalculer.</p>
-  <p>Mais vous avez retrouvé la largeur à l’œil, et un logiciel n’a pas d’yeux. Il faut donc la noter quelque part, avec les pixels&nbsp;: c’est à cela que sert un fichier.</p>
+  <p>Une image est <strong>une file de nombres, accompagnée d’une largeur</strong>. La peindre, c’est écrire des nombres, et la retoucher, c’est les recalculer.</p>
+  <p><strong>La largeur compte donc autant que les pixels.</strong> Vous l’avez retrouvée à l’œil, mais un logiciel n’a pas d’yeux, et il faut toujours la noter avec l’image.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
@@ -142,22 +137,22 @@
     <details>
       <summary>Pourquoi une photo trop éclaircie ne se rattrape pas</summary>
       <div>
-        <p>Prenez deux pixels voisins, à 230 et 250. Ajoutez 30&nbsp;: ils devraient passer à 260 et 280, mais un octet s’arrête à 255. Les voilà tous les deux à 255.</p>
-        <p>Retirez 30&nbsp;: ils reviennent à 225, tous les deux. La différence entre eux a disparu, et aucun calcul ne la retrouvera. C’est pourquoi un logiciel de retouche soigné garde l’original et la liste des réglages, au lieu de recalculer l’image à chaque fois.</p>
+        <p>Prenez deux pixels voisins, à 230 et 250, et ajoutez 30. Ils devraient passer à 260 et 280, mais un octet s’arrête à 255, et ils se retrouvent donc tous les deux à 255.</p>
+        <p>Si vous retirez ensuite 30, ils reviennent à 225, tous les deux. <strong>La différence entre eux a disparu, et aucun calcul ne la retrouvera.</strong> C’est pourquoi un logiciel de retouche soigné garde l’original et la liste des réglages, au lieu de recalculer l’image à chaque fois.</p>
       </div>
     </details>
     <details>
       <summary>Pourquoi le noir et blanc compte surtout le vert</summary>
       <div>
-        <p>À quantité égale, une lumière verte nous paraît bien plus vive qu’une bleue. Faire la simple moyenne des trois nombres donnerait donc des gris qui sonnent faux.</p>
+        <p>À quantité égale, une lumière verte nous paraît bien plus vive qu’une bleue. Si l’on faisait la simple moyenne des trois nombres, on obtiendrait donc des gris qui ne correspondent pas à ce que l’on voit.</p>
         <p>Les poids 0,3, 0,59 et 0,11 viennent de la télévision&nbsp;: quand la couleur est arrivée, il fallait que ses émissions restent belles sur les postes en noir et blanc.</p>
       </div>
     </details>
     <details>
       <summary>Comment noter un pixel transparent</summary>
       <div>
-        <p>Avec un quatrième nombre. À 0, on voit entièrement ce qui se trouve derrière&nbsp;; à 255, on ne voit que le pixel. Entre les deux, le logiciel mélange les deux couleurs.</p>
-        <p>Un logo au fond transparent, au format PNG, est souvent rangé ainsi&nbsp;: quatre octets par pixel au lieu de trois.</p>
+        <p>On ajoute un quatrième nombre à chaque pixel. À 0, on voit entièrement ce qui se trouve derrière, et à 255, on ne voit que le pixel. Entre les deux, le logiciel mélange les deux couleurs.</p>
+        <p>Un logo au fond transparent, au format PNG, est souvent rangé ainsi, avec quatre octets par pixel au lieu de trois.</p>
       </div>
     </details>
   </div>

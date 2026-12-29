@@ -213,6 +213,9 @@ option{background:var(--blanc);color:var(--encre)}
 .fenetre{border:1px solid var(--texte);background:var(--blanc);color:var(--encre)}
 .fenetre>p:first-child{max-width:none;padding:6px 14px;background:var(--encre);color:var(--blanc);font-weight:600;font-size:var(--t-petit)}
 .cle{font-size:1.2rem;line-height:1.35;font-weight:600}
+/* Le gras porte les idées à retenir. Hors des ateliers, une phrase clé est donc allégée, pour que
+   son passage en gras ressorte. */
+.suites .cle{font-weight:450}
 /* Quelques exemples face à leurs nombres : une colonne par exemple, une ligne par écriture. */
 .codages{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-stretch:85%;font-weight:600;font-variant-numeric:tabular-nums}
 .codages th,.codages td{padding:.15em 0;border-bottom:1px solid var(--texte)}

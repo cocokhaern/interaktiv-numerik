@@ -2,7 +2,7 @@
 (() => {
   const {
     $, hasard, milliers, bits, hexa, rgb, codeHexa, couleurEnLettres, encreSur,
-    creer, remplirCodes, creerInterrupteurs, inactif, toile, transition,
+    creer, remplirCodes, creerInterrupteurs, inactif, toile,
   } = Commun;
   const CANAUX = [['Rouge', '--rouge'], ['Vert', '--vert'], ['Bleu', '--bleu']];
 
@@ -12,7 +12,7 @@
     const net = creer('canvas', { width: N, height: N });
     net.getContext('2d').putImageData(new ImageData(octets, N), 0, 0);
     const CENTRE = [0.52, 0.33]; // entre l'œil et le bec, là où les couleurs changent vite
-    let arreter = () => {}, dit = -1;
+    let dit = -1;
 
     function dessiner() {
       const { g, l } = toile($('m-loupe')), p = $('m-recul').value / 100;
@@ -39,20 +39,11 @@
       const etape = c > 40 ? 0 : melange < 1 ? 1 : 2;
       if (etape !== dit) {
         dit = etape;
-        $('m-texte').textContent = ['De tout près, on ne voit que du rouge, du vert et du bleu.', 'En reculant, les bandes se touchent et les couleurs commencent à se mélanger.', 'De loin, on voit un toucan. L’orange de son bec n’existe pourtant nulle part sur l’écran.'][etape];
+        $('m-texte').textContent = ['De tout près, on ne voit que du rouge, du vert et du bleu.', 'En reculant, les bandes se touchent et les couleurs commencent à se mélanger.', 'De loin, on voit un toucan, et l’orange de son bec n’existe pourtant nulle part sur l’écran\u00a0!'][etape];
         $('m-recul').setAttribute('aria-valuetext', ['de tout près', 'à mi-distance', 'de loin'][etape]);
       }
-      $('m-animer').textContent = p < 0.5 ? 'Reculer' : 'S’approcher';
     }
-    $('m-recul').addEventListener('input', () => { arreter(); dessiner(); });
-    $('m-animer').addEventListener('click', () => {
-      arreter();
-      const depart = +$('m-recul').value, arrivee = depart < 50 ? 100 : 0;
-      arreter = transition(3500, p => {
-        $('m-recul').value = depart + (arrivee - depart) * (p * p * (3 - 2 * p)); // départ et arrivée en douceur
-        dessiner();
-      });
-    });
+    $('m-recul').addEventListener('input', dessiner);
     new ResizeObserver(dessiner).observe($('m-loupe'));
     dessiner();
   }
@@ -142,12 +133,12 @@
   function profondeur() {
     const PROFONDEURS = [1, 2, 3, 4, 5, 6, 8, 10];
     const TEXTES = {
-      1: 'Chaque lumière est éteinte ou allumée. On n’a que huit couleurs.',
-      2: 'Le ciel n’est qu’un empilement de bandes.',
-      3: 'Les marches restent évidentes.',
+      1: 'Chaque lumière est éteinte ou allumée. On n’a donc que huit couleurs.',
+      2: 'Le ciel n’est plus qu’un empilement de bandes.',
+      3: 'Les marches restent bien visibles.',
       4: 'C’est mieux, mais le ciel et l’eau restent rayés.',
       5: 'De nombreux écrans des années 1990 affichaient à peu près cela.',
-      6: 'Il faut déjà regarder de près pour voir les marches.',
+      6: 'Il faut déjà regarder de près pour distinguer les marches.',
       8: 'Un octet par lumière\u00a0: c’est la norme des photos et du web.',
       10: 'C’est la profondeur du HDR, trop fine pour un écran ordinaire.',
     };

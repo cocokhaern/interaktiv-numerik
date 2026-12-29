@@ -57,10 +57,10 @@
     }
     function constat() {
       const { sujet, image: { L } } = choisie, n = largeur;
-      if (n === L) return `Voici ${sujet}, sur ${TOTAL / L} lignes. Les nombres n’ont pas changé, seul le retour à la ligne est devenu juste.`;
+      if (n === L) return `Voici ${sujet}, sur ${TOTAL / L} lignes. Les nombres n’ont pas changé, on va simplement à la ligne au bon endroit.`;
       if (n === L * 2) return 'C’est le double de la bonne largeur. L’image apparaît en deux exemplaires écrasés, côte à côte.';
-      if (Math.abs(n - L) <= 2) return `Presque. Chaque ligne commence trop ${n < L ? 'tôt' : 'tard'}, et l’image penche.`;
-      return 'Les lignes ne tombent pas en face, l’image est brouillée.';
+      if (Math.abs(n - L) <= 2) return `Vous y êtes presque\u00a0! Chaque ligne commence trop ${n < L ? 'tôt' : 'tard'}, et l’image penche.`;
+      return 'Les lignes ne tombent pas l’une sous l’autre, et l’image est brouillée.';
     }
     function afficher() {
       curseur.value = $('r-valeur').textContent = largeur;
@@ -150,7 +150,7 @@
       boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(codeHexa(PALETTE[k][1]) === codeHexa(couleur))));
       $('t-choix').value = codeHexa(couleur).toLowerCase();
       $('t-titre').textContent = ecrit ? `Pixel écrit, ${lieu(choisi, N)}` : 'Couleur choisie';
-      const place = ecrit ? placeDans(choisi, N * N) : 'posez un premier pixel';
+      const place = ecrit ? placeDans(choisi, N * N) : 'posez un pixel';
       remplirCodes($('t-codes'), [...couleurEnLettres(couleur), ['Dans la file', place]]);
     }
 
