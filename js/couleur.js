@@ -244,12 +244,12 @@
   function hdr() {
     const REPERES = [[0.05, 'Une nuit sans lune'], [1, 'Une rue la nuit'], [20, 'Une pièce peu éclairée'], [90, 'Un visage à l’intérieur'], [150, 'Une feuille de papier blanc'], [600, 'Un écran de téléphone au maximum'], [3000, 'Un ciel clair'], [10000, 'Une ampoule allumée']];
     /* Le HDR10 suit une courbe normalisée, appelée PQ (SMPTE ST 2084) : elle associe
-       un numéro à chaque luminosité jusqu'à 10 000 nits. Ses constantes sont celles de la norme. */
+       un nombre à chaque luminosité jusqu'à 10 000 nits. Ses constantes sont celles de la norme. */
     const pq = nits => {
       const x = (nits / 10000) ** (2610 / 16384);
       return ((3424 / 4096 + 2413 / 128 * x) / (1 + 2392 / 128 * x)) ** (2523 / 32);
     };
-    // Un écran ordinaire est réglé autour de 100 nits. Au-delà, l'image n'a plus de numéro.
+    // Un écran ordinaire est réglé autour de 100 nits. Au-delà, l'image n'a plus de valeur.
     const ordinaire = nits => Math.round(255 * Math.min(1, nits / 100) ** (1 / 2.4));
     const hexaLong = n => n.toString(16).toUpperCase().padStart(3, '0');
     function afficher() {
@@ -265,11 +265,11 @@
       remplirCodes($('l-sdr-c'), [['Décimal', `${sdr} sur 255`], ['Hexadécimal', hexa(sdr)], ['Binaire', bits(sdr)]]);
       remplirCodes($('l-hdr-c'), [['Décimal', `${milliers(hdr)} sur 1\u00a0023`], ['Hexadécimal', hexaLong(hdr)], ['Binaire', bits(hdr, 10)]]);
       $('l-texte').textContent = nits > 100
-        ? 'L’image ordinaire est bloquée à 255\u00a0: au-delà de 100 nits, tout devient le même blanc. Le HDR10 a encore des numéros, s’il a un écran capable de briller autant.'
+        ? 'L’image ordinaire est bloquée à 255\u00a0: au-delà de 100 nits, tout devient le même blanc. Le HDR10 a encore des valeurs, s’il a un écran capable de briller autant.'
         // En bas, rien n'est écrêté : zéro est une vraie limite physique. Seule la finesse change.
         : nits < 1
-        ? 'Vers le noir, rien n’est coupé\u00a0: 0 veut dire «\u00a0aucune lumière\u00a0». Mais le HDR10 a plus de numéros pour ces tons, et les ombres gardent leurs détails.'
-        : 'Les deux formats savent noter cette lumière. Le HDR10 lui consacre simplement plus de numéros, donc des nuances plus fines.';
+        ? 'Vers le noir, rien n’est coupé\u00a0: 0 veut dire «\u00a0aucune lumière\u00a0». Mais le HDR10 a plus de valeurs pour ces tons, et les ombres gardent leurs détails.'
+        : 'Les deux formats savent noter cette lumière. Le HDR10 lui consacre simplement plus de valeurs, donc des nuances plus fines.';
     }
     $('l-nits').addEventListener('input', afficher);
     // Un orange lumineux, donné par la luminosité que demande chacune de ses trois lumières.

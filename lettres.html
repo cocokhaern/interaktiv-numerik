@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Une lettre, c’est un numéro · Interaktiv Numerik</title>
+<title>Une lettre, c’est un nombre · Interaktiv Numerik</title>
 <meta name="description" content="De la table ASCII à Unicode, voyez comment les lettres deviennent des octets, et pourquoi un accent se transforme parfois en charabia.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/police.css">
@@ -21,8 +21,8 @@
 
 <main id="contenu">
 <header class="entree">
-  <h1>Une lettre, c’est un numéro</h1>
-  <p>Un ordinateur ne sait pas lire, car il ne sait que stocker et comparer des nombres. Pour lui confier un texte, <strong>on donne donc un numéro à chaque caractère</strong>, dans une table que tout le monde partage.</p>
+  <h1>Une lettre, c’est un nombre</h1>
+  <p>Un ordinateur ne sait pas lire, car il ne sait que stocker et comparer des nombres. Pour lui confier un texte, <strong>on associe donc un nombre à chaque caractère, dans une table de correspondance</strong>. Ce nombre est le numéro du caractère. Pour retrouver le texte, il faut ensuite lire ces nombres avec la même table.</p>
   <table class="codages">
     <tr><th scope="row">Lettre</th><th scope="col">O</th><th scope="col">U</th><th scope="col">I</th></tr>
     <tr><th scope="row">Numéro</th><td>79</td><td>85</td><td>73</td></tr>
@@ -51,7 +51,7 @@
 <section class="sous-chapitre" id="accents" aria-labelledby="t-accents">
   <div class="texte">
     <h2 id="t-accents">Les accents&nbsp;: 128 places de plus, et chacun sa table</h2>
-    <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255, mais ces 128 places ne suffisent pas pour toutes les langues du monde. <strong>Chaque région les a donc remplies à sa façon, et le même numéro n’y désigne pas la même lettre.</strong></p>
+    <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255, mais ces 128 places ne suffisent pas pour toutes les langues du monde. <strong>Chaque région les a donc remplies à sa façon, et le même numéro désigne donc une lettre différente d’une région à l’autre.</strong></p>
   </div>
   <div class="atelier">
     <div class="scene"><div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div></div>
@@ -146,7 +146,7 @@
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un texte est <strong>une suite de numéros, et une table dit quel signe porte chaque numéro</strong>. Quand «&nbsp;Été&nbsp;» devient du charabia, les octets sont donc souvent intacts&nbsp;: on les a seulement lus avec la mauvaise table.</p>
+  <p>Un texte est <strong>une suite de nombres, et une table de correspondance indique le caractère associé à chacun</strong>. Quand «&nbsp;Été&nbsp;» devient du charabia, les octets sont donc souvent intacts&nbsp;: on les a seulement lus avec la mauvaise table.</p>
   <p><strong>Si vous avez le choix, prenez UTF-8.</strong> C’est la norme du web, et elle convient à presque toutes les langues du monde.</p>
 </section>
 

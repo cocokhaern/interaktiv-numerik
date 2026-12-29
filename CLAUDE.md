@@ -98,6 +98,7 @@ Le ton est celui de quelqu'un qui aime son sujet et l'explique à un ami curieux
 - Des phrases complètes et reliées entre elles (« car », « donc », « mais », « puisque »), plutôt qu'une suite de formules courtes et définitives.
 - « On », des exemples concrets, une parenthèse ou une question quand elles aident, et un point d'exclamation de temps en temps.
 - Rien de trop oral. « Du coup » est interdit, comme les tournures familières ou datées (« il arrive de drôles de choses », « pas mal de ») et les phrases qui reprennent leur sujet (« l'heure, il ne s'en occupe qu'à la fin », « ce nombre, c'est… »).
+- Aucune phrase ne laisse le lecteur dans le doute. Dis exactement ce qui se passe (« on associe un nombre à chaque caractère, dans une table de correspondance »), garde un seul mot par notion, et évite les raccourcis qui se lisent de deux façons.
 - En gras (`<strong>`), les notions et les conclusions à retenir : un morceau de phrase, rarement une phrase entière, dans chaque sous-chapitre et dans « À retenir ». Celui qui ne lit que le gras doit saisir l'idée. Les textes qui changent dans un atelier restent sans gras.
 
 Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception, ni titre qui résume ou compte ce que le site contient (« en six chapitres »). Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).

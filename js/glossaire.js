@@ -16,7 +16,7 @@
     },
     lettres: {
       caractere: ['Caractère', 'Un signe d’un texte\u00a0: lettre, chiffre, ponctuation, emoji, et même l’espace.'],
-      table: ['Table de caractères', 'Un accord qui donne un numéro à chaque caractère.'],
+      table: ['Table de caractères', 'Une table de correspondance, qui associe un nombre à chaque caractère.'],
       ascii: ['ASCII', 'La table de départ, publiée en 1963. Elle compte 128 numéros et ignore les accents.'],
       ansi: ['ANSI', 'Le surnom que Windows donne à ses anciennes tables, une par région du monde. Windows-1252 est celle de l’Europe de l’Ouest.'],
       unicode: ['Unicode', 'La table commune à presque toutes les écritures du monde, emojis compris.'],
