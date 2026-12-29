@@ -276,15 +276,13 @@
     $('q-plan').innerHTML = [['Première partie', 14], ['Seconde partie', 40], ['Les pixels', BMP.octets.length - BMP.ENTETE]]
       .map(([nom, n]) => `<div><b>${nom}</b>${milliers(n)} octets</div>`).join('');
     const boutons = CHAMPS.map((champ, i) => {
-      const b = creer('button', { type: 'button', className: 'btn', textContent: champ.octets.map(hexa).join(' ') });
+      // Une case par octet. Le premier champ de la seconde partie commence une ligne.
+      const b = creer('button', { type: 'button', className: champ.debut === 14 ? 'partie' : '' }, ...champ.octets.map(() => creer('span')));
       b.style.setProperty('--octets', champ.n);
-      b.setAttribute('aria-label', `${b.textContent}\u00a0: ${champ.titre}`);
       b.addEventListener('click', () => { choisi = i; fausse = false; afficher(); });
       return b;
     });
     $('q-champs').append(...boutons);
-    // Sur téléphone, la bande des champs s'ouvre sur celui qui est choisi, et montre qu'elle glisse.
-    $('q-champs').scrollLeft = boutons[choisi].offsetLeft - boutons[0].offsetLeft - 40;
 
     function fausser(c) {
       const o = BMP.octets.slice(), v = new DataView(o.buffer);
@@ -317,10 +315,17 @@
     }
     function afficher() {
       const c = CHAMPS[choisi];
-      boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === choisi)));
+      // Une valeur fausse s'écrit aussi dans la grille : c'est bien le fichier que l'on modifie.
+      const octets = fausse ? fausser(c) : BMP.octets;
+      boutons.forEach((b, i) => {
+        const { debut, n, titre } = CHAMPS[i], ecrits = [...octets.subarray(debut, debut + n)].map(hexa);
+        ecrits.forEach((t, k) => { b.children[k].textContent = t; });
+        b.setAttribute('aria-label', `${ecrits.join(' ')}\u00a0: ${titre}`);
+        b.setAttribute('aria-pressed', String(i === choisi));
+      });
       // On signale la partie dont on parle, et les pixels quand le champ donne leur adresse.
       [...$('q-plan').children].forEach((d, i) => d.classList.toggle('ici', i === (choisi < 5 ? 0 : 1) || (i === 2 && choisi === 4)));
-      const montres = fausse ? [...fausser(c).subarray(c.debut, c.debut + c.n)] : c.octets;
+      const montres = [...octets.subarray(c.debut, c.debut + c.n)];
       const valeur = fausse && c.faux.valeur !== undefined ? c.faux.valeur : c.valeur;
       remplirCodes($('q-codes'), [
         ['Place', `${c.debut + 1} à ${c.debut + c.n}`],
