@@ -24,6 +24,13 @@
       encoder: ['Encoder', 'Transformer une information en nombres. Pour un texte, passer des caractères aux octets.'],
       decoder: ['Décoder', 'Faire le chemin inverse. Avec une autre table que celle d’origine, on obtient du charabia.'],
     },
+    temps: {
+      utc: ['UTC', 'L’heure de référence du monde entier. Chaque pays lui ajoute ou lui retire son décalage.'],
+      horodatage: ['Horodatage', 'Le nombre qui désigne un instant, le plus souvent en secondes depuis le 1er janvier 1970. En anglais, timestamp.'],
+      fuseau: ['Fuseau horaire', 'Une zone où tout le monde affiche la même heure, avec les mêmes changements d’heure.'],
+      iso8601: ['ISO 8601', 'La norme qui écrit les dates du plus grand au plus petit\u00a0: année, mois, jour, puis l’heure.'],
+      debordement: ['Débordement', 'Ce qui arrive quand un nombre devient trop grand pour la place qu’on lui a réservée.'],
+    },
     couleur: {
       pixel: ['Pixel', 'Un point d’une image. Sa couleur est notée par trois nombres\u00a0: rouge, vert et bleu.'],
       additive: ['Synthèse additive', 'Le mélange de lumières colorées. Plus on en ajoute, plus le résultat est clair.'],

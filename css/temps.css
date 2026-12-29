@@ -1,0 +1,72 @@
+/* Chapitre du temps. */
+
+/* ---------- Le quartz ---------- */
+#quartz{--commandes:13.6rem;--ideale:360px}
+#q-rythmes{width:min(100cqw - 2*var(--marge),1100px);height:min(100cqh - 24px,760px)}
+
+/* ---------- Le compteur ----------
+   Les nombres sont le dessin : ils se mesurent à la scène. « .grand » loge « −2 147 483 648 ». */
+.grand{max-width:none;font-size:calc(min(12cqw,30cqh,8.5rem)/var(--echelle));line-height:1;font-weight:650;font-stretch:78%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date{max-width:none;font-size:calc(min(4.7cqw,9cqh,2.6rem)/var(--echelle));line-height:1.2;font-weight:600;font-stretch:88%;font-variant-numeric:tabular-nums;white-space:nowrap}
+#compteur{--commandes:13.4rem;--ideale:270px}
+.compteur{display:grid;gap:6cqh;width:min(100cqw - 2*var(--marge),1000px);text-align:center}
+.decoupe{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:1px;padding:1px;background:var(--texte)}
+.decoupe div{display:grid;padding:1.5cqh 0;background:var(--scene)}
+.decoupe div:first-child{background:var(--safran);color:var(--encre)}
+.decoupe b{font-size:calc(min(8cqw,15cqh,4.5rem)/var(--echelle));line-height:1.1;font-weight:650;font-stretch:80%;font-variant-numeric:tabular-nums}
+.decoupe span{font-size:calc(min(3.8cqw,7cqh,1.4rem)/var(--echelle));line-height:1.3}
+.serrees button{padding-inline:2px;font-stretch:80%}
+#compteur .rang .btn{padding-inline:6px;font-stretch:80%}
+
+#c-direct[aria-pressed=true]{background:var(--texte);color:var(--mur)} /* le compteur suit l'heure réelle */
+
+/* ---------- La carte ---------- */
+#villes{--commandes:16.5rem;--ideale:calc(100vw*45/120)}
+#v-carte{width:min(100cqw,100cqh*120/45);aspect-ratio:120/45}
+#v-instant{--piste:var(--scene)}
+
+/* ---------- La nuit du changement d'heure ----------
+   Quatre heures qui se suivent. Le fond dit laquelle des deux heures, d'été ou d'hiver, est en vigueur. */
+#double{--commandes:13rem;--ideale:270px}
+.nuit{display:grid;grid-template-columns:2fr 3fr;gap:7cqh var(--e2);width:min(100cqw - 2*var(--marge),1000px)}
+.nuit p span{display:block;font-size:calc(min(4.4cqw,8cqh,1.6rem)/var(--echelle));line-height:1.3}
+.nuit b{display:block;font-size:calc(min(8.4cqw,20cqh,5.4rem)/var(--echelle));line-height:1;font-weight:650;font-stretch:76%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frise{--p:0;grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:38cqh}
+.frise div{display:grid;align-content:space-between;padding:1.5cqh 6px;border-left:2px solid var(--scene);background:var(--blanc);color:var(--encre);line-height:1.1}
+.frise .ete{background:var(--safran)}
+.frise strong{font-size:calc(min(6cqw,14cqh,3.6rem)/var(--echelle));font-stretch:80%}
+.frise small{font-size:calc(min(3.6cqw,6.5cqh,1.2rem)/var(--echelle));font-stretch:85%}
+.frise i{position:absolute;inset:-3cqh auto -3cqh calc(var(--p)*100%);width:6px;margin-left:-3px;background:var(--encre);box-shadow:0 0 0 2px var(--blanc)}
+
+/* ---------- La norme ---------- */
+#norme{--commandes:12rem;--ideale:290px}
+#norme .codages{text-align:left}
+#norme .codages td{font-size:1.4rem;font-stretch:88%}
+.iso{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4cqh;width:min(100cqw - 2*var(--marge),1000px);height:min(100cqh - 24px,560px)}
+#i-morceaux{display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:1fr 1fr;gap:6px}
+#i-morceaux button{display:grid;align-content:center;padding:0;border:1px solid var(--texte);background:none;line-height:1.15}
+#i-morceaux [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+#i-morceaux b{font-size:calc(min(9cqw,17cqh,5rem)/var(--echelle));font-weight:650;font-stretch:78%;font-variant-numeric:tabular-nums}
+#i-morceaux small{font-size:calc(min(3.8cqw,7cqh,1.3rem)/var(--echelle));font-stretch:88%}
+#i-nombre{max-width:none;font-size:calc(min(5.2cqw,9cqh,2rem)/var(--echelle));line-height:1.2;font-weight:600;text-align:center}
+
+/* ---------- 2038 ---------- */
+#limite{--commandes:14.5rem;--ideale:330px}
+.limite{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:3cqh;width:min(100cqw - 2*var(--marge),900px);height:min(100cqh - 24px,680px);text-align:center}
+.limite .grand{font-size:calc(min(11.5cqw,18cqh,6.5rem)/var(--echelle))}
+/* Un octet par ligne. Avec huit octets, les lignes sont deux fois plus fines, dans la même place. */
+.cases-bits{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:minmax(0,1fr);gap:2px;font-weight:650;font-stretch:80%;line-height:1;font-size:calc(min(4.6cqh,2.4rem)/var(--echelle))}
+.cases-bits i{display:grid;place-content:center;font-style:normal;background:#ffffff26}
+.cases-bits .un{background:var(--blanc);color:var(--encre)}
+.cases-bits .signe{outline:3px solid var(--safran);outline-offset:-3px}
+
+/* ---------- Le tableur ---------- */
+.tableur{display:grid;gap:var(--e3);margin-top:var(--e3)}
+.tableur dl{margin:0}
+.tableur .fenetre>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px;padding:14px;font-weight:600;--texte:var(--encre)}
+.tableur output{display:grid;align-content:center}
+
+@media(min-width:1000px){
+  .tableur{grid-template-columns:5fr 7fr;gap:var(--e4)}
+  .tableur dl{grid-template-columns:1fr;gap:var(--e3);align-content:start}
+}

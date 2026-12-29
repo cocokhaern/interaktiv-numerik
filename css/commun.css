@@ -17,6 +17,7 @@
   --pierre:#d6d5d3;
   --petrole:#0c3a40;
   --brique:#98301f;
+  --outremer:#2138b8;
   --rouge:#ff8078;               /* les trois lumières d'un pixel, assez claires pour un fond sombre */
   --vert:#3fd873;
   --bleu:#8fb2ff;
@@ -47,6 +48,7 @@
 [data-chapitre=accueil],[data-chapitre=glossaire]{--mur:var(--safran);--texte:var(--encre);--scene:#e89c12;--accent:var(--safran)}
 [data-chapitre=nombres]{--mur:var(--blanc);--texte:var(--encre);--scene:#ecebea;--accent:var(--blanc)}
 [data-chapitre=lettres]{--mur:var(--brique);--texte:var(--blanc);--scene:#822617;--accent:#ec7a62}
+[data-chapitre=temps]{--mur:var(--outremer);--texte:var(--blanc);--scene:#18298c;--accent:#93a5ff}
 [data-chapitre=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000;--accent:var(--blanc)}
 [data-chapitre=image]{--mur:var(--pierre);--texte:var(--encre);--scene:#bfbebc;--accent:var(--pierre)} /* gris neutres, pour ne pas fausser les couleurs */
 [data-chapitre=fichier]{--mur:var(--petrole);--texte:var(--blanc);--scene:#06262b;--accent:#56b4be}
@@ -205,6 +207,7 @@ input[type=range]:focus-visible{outline-offset:0}
 .codages sup{font-size:.7em;line-height:0}
 .pastille{display:inline-block;width:.9em;height:.9em;background:var(--teinte);vertical-align:-.08em}
 @media(min-width:1000px){.entree .codages{grid-area:1/2/-1/-1;align-self:center;font-size:clamp(1.15rem,1.6vw,1.6rem)}}
+code{display:inline-block;padding:1px 6px;border:1px solid currentColor;font:600 .95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .codes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;font-variant-numeric:tabular-nums}
 .codes dd{font-weight:650;font-stretch:82%}
 .logiciels dl{display:grid;gap:var(--e3);margin-top:var(--e3)}

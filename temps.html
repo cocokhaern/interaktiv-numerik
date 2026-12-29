@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une date, c’est un nombre de secondes · Interaktiv Numerik</title>
+<meta name="description" content="Du quartz d’une montre au bug de 2038, voyez comment un ordinateur compte les secondes, et pourquoi la même seconde s’affiche autrement à Paris et à Tokyo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/police.css">
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/sommaire.css">
+<link rel="stylesheet" href="css/temps.css">
+<!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
+<script src="js/commun.js" defer></script>
+<script src="js/sommaire.js" defer></script>
+<script src="js/glossaire.js" defer></script>
+<script src="js/temps.js" defer></script>
+</head>
+<body data-chapitre="temps">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<main id="contenu">
+<header class="entree">
+  <h1>Une date, c’est un nombre de secondes</h1>
+  <p>Un ordinateur ne sait pas ce qu’est un mardi, un matin ou un anniversaire. Il sait seulement compter. Il compte donc les secondes depuis un point de départ commun, et il en déduit la date et l’heure.</p>
+  <table class="codages">
+    <tr><th scope="row">Date</th><th scope="col">1<sup>er</sup> janv. 1970</th><th scope="col">2 janv. 1970</th><th scope="col">1<sup>er</sup> janv. 2000</th></tr>
+    <tr><th scope="row">Secondes</th><td>0</td><td>86&nbsp;400</td><td>946&nbsp;684&nbsp;800</td></tr>
+  </table>
+</header>
+
+<section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
+  <div class="texte">
+    <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
+    <p>Dans une montre, un petit cristal de quartz vibre 32&nbsp;768 fois par seconde. C’est bien trop rapide pour une aiguille. Un circuit divise donc ce rythme par deux, plusieurs fois de suite.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene"><canvas id="q-rythmes" role="img" aria-label="Une seconde de vibrations. Chaque ligne bat deux fois moins vite que la précédente."></canvas></div>
+    <div class="commandes">
+      <div class="champ"><label for="q-n">Divisions par deux <output id="q-n-v" for="q-n"></output></label><input type="range" id="q-n" min="0" max="15" value="4"></div>
+      <p class="cle chiffres" id="q-rythme"></p>
+      <p id="q-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Un ordinateur contient en général une horloge de ce type. Une petite pile l’alimente&nbsp;: elle compte encore quand il est éteint.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
+  <div class="texte">
+    <h2 id="t-compteur">Compter depuis 1970</h2>
+    <p>Mesurer la seconde ne suffit pas&nbsp;: il faut aussi savoir d’où l’on compte. La plupart des ordinateurs partent du 1<sup>er</sup> janvier 1970 à minuit. Cette heure est donnée en UTC, l’heure de référence du monde entier.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="compteur">
+        <p class="grand" id="c-nombre"></p>
+        <div class="decoupe" id="c-decoupe"></div>
+        <p class="date" id="c-date"></p>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="vues serrees" id="c-pas" role="group" aria-label="Durée du saut"></div>
+      <div class="rang">
+        <button type="button" class="btn" id="c-moins">Reculer</button>
+        <button type="button" class="btn" id="c-plus">Avancer</button>
+        <button type="button" class="btn" id="c-zero">Zéro</button>
+        <button type="button" class="btn" id="c-direct">Maintenant</button>
+      </div>
+      <p id="c-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Pour trouver la date, l’ordinateur divise. Il y a 86&nbsp;400 secondes dans un jour, 3&nbsp;600 dans une heure et 60 dans une minute.</p>
+    <p>Votre montre n’affiche sans doute pas la même heure&nbsp;: elle ajoute le décalage de votre pays.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="villes" aria-labelledby="t-villes">
+  <div class="texte">
+    <h2 id="t-villes">Un instant, plusieurs heures</h2>
+    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. Chaque pays appartient donc à un fuseau horaire, qui dit combien d’heures ajouter à l’heure UTC, ou lui retirer.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene"><canvas id="v-carte" role="img" aria-label="Une carte du monde, avec le jour, la nuit et l’heure de cinq villes"></canvas></div>
+    <div class="commandes">
+      <div class="champ"><label for="v-instant">Nombre <output id="v-nombre" for="v-instant"></output></label><input type="range" id="v-instant" min="0" max="96"></div>
+      <div class="vues serrees" id="v-villes" role="group" aria-label="Ville"></div>
+      <div aria-live="polite">
+        <p class="cle chiffres" id="v-heure"></p>
+        <p id="v-texte"></p>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
+    <p class="cle">Un seul nombre pour toute la planète&nbsp;: seule la façon de l’afficher change d’une ville à l’autre.</p>
+    <p>Les fuseaux suivent les frontières plus que le Soleil. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30. La Chine, large de 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="double" aria-labelledby="t-double">
+  <div class="texte">
+    <h2 id="t-double">L’heure qui existe deux fois</h2>
+    <p>En Europe, on change d’heure deux fois par an, dans la nuit d’un samedi à un dimanche. Un rendez-vous fixé cette nuit-là peut tomber sur une heure qui existe deux fois, ou pas du tout.</p>
+    <div class="vues" id="d-sens" role="group" aria-label="Changement d’heure"></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="nuit">
+        <p><span>À Paris</span><b id="d-heure"></b></p>
+        <p><span>Nombre</span><b id="d-nombre"></b></p>
+        <div class="frise" id="d-frise" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <input type="range" id="d-minute" min="0" max="235" step="5" aria-label="Moment de la nuit">
+      <div class="rang">
+        <button type="button" class="btn" id="d-avant">Une heure avant</button>
+        <button type="button" class="btn" id="d-apres">Une heure après</button>
+      </div>
+      <p id="d-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p class="cle">L’heure affichée recule ou saute. Le nombre, lui, avance toujours du même pas.</p>
+    <p>C’est pourquoi un logiciel garde le nombre, et ne calcule l’heure qu’au moment de l’afficher.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="norme" aria-labelledby="t-norme">
+  <div class="texte">
+    <h2 id="t-norme">Écrire une date sans se tromper</h2>
+    <p>Chaque pays écrit les dates à sa façon. Que veut dire 03/04/2027&nbsp;?</p>
+    <table class="codages">
+      <tr><th scope="col">En France</th><th scope="col">Aux États-Unis</th></tr>
+      <tr><td>3 avril</td><td>4 mars</td></tr>
+    </table>
+    <p>La norme internationale ISO 8601 fixe un seul ordre, du plus grand au plus petit.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="iso">
+        <div id="i-morceaux" role="group" aria-label="Les morceaux de la date"></div>
+        <p class="chiffres" id="i-nombre"></p>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="rang">
+        <button type="button" class="btn" id="i-moins"></button>
+        <button type="button" class="btn" id="i-plus"></button>
+      </div>
+      <div aria-live="polite">
+        <p class="cle" id="i-titre"></p>
+        <p id="i-texte"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="limite" aria-labelledby="t-limite">
+  <div class="texte">
+    <h2 id="t-limite">2038, le compteur déborde</h2>
+    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255. Pour écrire un nombre plus grand, on en met plusieurs côte à côte. Beaucoup de systèmes anciens ont donné quatre octets à leur compteur de secondes. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="limite">
+        <div class="cases-bits" id="l-bits" role="img"></div>
+        <p class="grand" id="l-nombre"></p>
+        <p class="date" id="l-date"></p>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="vues" id="l-taille" role="group" aria-label="Taille du compteur"></div>
+      <div class="rang">
+        <button type="button" class="btn" id="l-moins">Reculer</button>
+        <button type="button" class="btn" id="l-plus">Avancer d’une seconde</button>
+      </div>
+      <p id="l-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Les ordinateurs et les téléphones récents comptent déjà sur huit octets. Il reste à trouver et à remplacer les compteurs plus anciens, cachés dans des appareils industriels ou de vieux logiciels.</p>
+  </div>
+</section>
+
+<section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
+  <h2 id="t-logiciels">Dans vos logiciels&nbsp;: les dates d’un tableur</h2>
+  <div class="tableur">
+    <div class="fenetre">
+      <p>Une cellule, deux formats</p>
+      <div>
+        <label for="t-date">Date</label><input class="saisie" type="date" id="t-date" min="1900-03-01" max="9999-12-31">
+        <span id="t-nom">Standard</span><output class="saisie" id="t-jours" for="t-date" aria-labelledby="t-nom"></output>
+      </div>
+    </div>
+    <dl>
+      <div><dt>Windows</dt><dd>Dans Excel, tapez une date, puis donnez à la cellule le format Standard. Un nombre apparaît&nbsp;: Excel compte les jours, et le 1<sup>er</sup> janvier 1900 porte le numéro 1.</dd></div>
+      <div><dt>macOS</dt><dd>Dans Numbers, écrivez deux dates en A1 et B1, puis tapez <code>=DATEDIF(A1;B1;"J")</code> dans une autre cellule. Vous obtenez le nombre de jours qui les séparent.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
+  <h2 id="t-retenir">À retenir</h2>
+  <p>Un instant est un nombre de secondes, le même partout dans le monde. La date et l’heure n’en sont qu’une lecture, qui dépend du lieu, de la saison et de l’écriture choisie.</p>
+  <p>Un seul nombre suffit donc pour un instant. Pour une couleur, il en faut trois.</p>
+</section>
+
+<section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
+  <h2 id="t-plus-loin">Pour aller plus loin</h2>
+  <div>
+    <details>
+      <summary>Pourquoi 1970&nbsp;?</summary>
+      <div>
+        <p>Ce point de départ vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Son premier compteur partait de 1971 et comptait soixante fois par seconde. À ce rythme, quatre octets étaient pleins au bout de deux ans et demi.</p>
+        <p>Ses auteurs sont donc passés à la seconde entière, et ont choisi une date ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Comment un ordinateur reste-t-il à l’heure&nbsp;?</summary>
+      <div>
+        <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et corrige son compteur.</p>
+        <p>Ces serveurs suivent des horloges atomiques. Depuis 1967, la seconde est définie ainsi&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Les secondes ajoutées, que le compteur ignore</summary>
+      <div>
+        <p>La Terre ne tourne pas tout à fait régulièrement. De 1972 à 2016, on a donc ajouté 27 secondes à l’heure officielle pour qu’elle suive le Soleil. Le compteur des ordinateurs fait comme si elles n’existaient pas&nbsp;: pour lui, un jour dure toujours 86&nbsp;400 secondes.</p>
+        <p>Ces ajouts ont provoqué assez de pannes pour qu’on y renonce. En octobre 2026, la Conférence générale des poids et mesures a décidé de les arrêter à partir du 20 mai 2027.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Le 29 février 1900 n’a jamais existé</summary>
+      <div>
+        <p>Excel lui donne pourtant le numéro 60. L’année 1900 n’était pas bissextile, mais Lotus 1-2-3, un tableur plus ancien, la comptait comme telle. Excel a repris cette erreur pour que les fichiers passent de l’un à l’autre sans que les dates se décalent.</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Chapitre suivant">
+  <a class="porte" data-chapitre="couleur" href="couleur.html"><span>Continuer avec la couleur</span><strong>Une couleur, c’est trois nombres</strong></a>
+</nav>
+</body>
+</html>

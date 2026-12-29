@@ -2,10 +2,11 @@
 
 Un petit site interactif pour comprendre comment un ordinateur représente des informations avec des nombres. Il s'adresse aux adultes curieux, sans bagage technique.
 
-Le site propose cinq chapitres, à suivre dans l'ordre ou à ouvrir directement :
+Le site propose six chapitres, à suivre dans l'ordre ou à ouvrir directement :
 
 - **Nombres** : le morse d'un phare sert de première idée. Un fil de cuivre, une fibre optique et un disque dur portent ensuite les mêmes 0 et 1. On voit pourquoi on les groupe par huit, comment un octet s'écrit, comment l'ordinateur additionne et soustrait, puis comment l'hexadécimal compte par seize. La multiplication et la division sont en complément.
 - **Lettres** : la table ASCII avec ses commandes, six tables étendues à comparer, puis Unicode, ses trois formats et ses 2 048 premiers caractères à parcourir. Le visiteur tape son texte, choisit la table qui l'encode et celle qui le décode, et voit quels octets sont mal interprétés. Il apprend aussi à distinguer relire un fichier et le convertir.
+- **Temps** : un quartz donne la seconde, et un compteur parti de 1970 donne la date. Une carte du monde montre le même instant dans cinq villes, de jour et de nuit. Suivent l'heure qui existe deux fois en octobre, la norme ISO 8601 morceau par morceau, et le compteur qui déborde en 2038.
 - **Couleur** : un écran vu à la loupe montre ses sous-pixels, qui se mélangent quand on recule. Suivent le dosage de chaque lumière par un octet, la profondeur de couleur, le HDR et un défi.
 - **Image** : une file de pixels devient une image dès que l'on trouve sa largeur, avec trois images à reconstituer. On peint ensuite pixel par pixel, puis on applique des filtres en couleur en suivant le calcul.
 - **Fichier** : les pixels d'un vrai BMP défilent octet par octet pendant que l'image se dessine. Chaque champ de son en-tête est expliqué, et peut être faussé pour voir l'effet.
@@ -16,7 +17,7 @@ Une page **Glossaire** clôt le parcours et définit les mots du site en une phr
 
 Chaque chapitre montre où retrouver la notion dans un logiciel courant, sous Windows et sous macOS.
 
-Chaque chapitre a sa page : `nombres.html`, `lettres.html`, `couleur.html`, `image.html` et `fichier.html`. Les anciennes adresses, comme `index.html#couleur`, y mènent toujours.
+Chaque chapitre a sa page : `nombres.html`, `lettres.html`, `temps.html`, `couleur.html`, `image.html` et `fichier.html`. Les anciennes adresses, comme `index.html#couleur`, y mènent toujours.
 
 ## Utilisation
 
@@ -32,6 +33,8 @@ Télécharge le dossier entier, puis ouvre `index.html` dans un navigateur réce
 
 Dans **Settings > Pages**, choisis **Deploy from a branch**, puis `main` et `/ (root)`.
 
-## Licence des polices
+## Sources et licences
 
 La police [Instrument Sans](https://github.com/Instrument/instrument-sans) est incluse sous licence SIL Open Font License 1.1 : voir `licences/InstrumentSans-OFL.txt`. Un signe de [Noto Sans Cuneiform](https://github.com/notofonts/cuneiform) l'accompagne sous la même licence : voir `licences/NotoSansCuneiform-OFL.txt`.
+
+La carte du chapitre du temps est tracée d'après [Natural Earth](https://www.naturalearthdata.com/), dans le domaine public.

@@ -26,7 +26,6 @@
 /* ---------- Dans vos logiciels ---------- */
 .telecharger{margin-top:var(--e3)}
 .telecharger .btn{text-decoration:none}
-code{display:inline-block;padding:1px 6px;border:1px solid currentColor;font:600 .95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 
 @media(min-width:1000px){
   #lecture .scene{padding-inline:0} /* le ruban traverse toute la scène */
