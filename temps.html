@@ -149,6 +149,38 @@
   </div>
 </section>
 
+<section class="sous-chapitre" id="fuseaux" aria-labelledby="t-fuseaux">
+  <div class="texte">
+    <h2 id="t-fuseaux">La grande table des fuseaux</h2>
+    <p>Aux Samoa, dans le Pacifique, le vendredi 30&nbsp;décembre 2011 n’a jamais existé. Le pays a changé de fuseau pour vivre aux mêmes jours que l’Australie, son partenaire commercial.</p>
+    <p>Aucun calcul ne peut deviner une telle décision. Il faut donc la noter dans une table.</p>
+    <div class="vues serrees" id="f-lieux" role="group" aria-label="Changement de fuseau"></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="fuseaux">
+        <p><span id="f-ville"></span><b id="f-date"></b><b id="f-heure"></b></p>
+        <table id="f-table">
+          <thead><tr><th scope="col">Décalage</th><th scope="col">Heure d’été</th><th scope="col">Nom</th><th scope="col">Jusqu’au</th></tr></thead>
+        </table>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><span>Temps absolu</span> <output id="f-nombre"></output></div>
+      <div class="rang">
+        <button type="button" class="btn" id="f-avant">− 1 seconde</button>
+        <button type="button" class="btn" id="f-apres">+ 1 seconde</button>
+      </div>
+      <p id="f-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p class="cle">Un décalage horaire ne se calcule pas&nbsp;: il se lit dans une table.</p>
+    <p>Celle-ci est la vraie. Des bénévoles y notent les décisions de tous les pays, pour plus de 400 lieux, et la corrigent plusieurs fois par an. Les plus anciennes remontent au XIX<sup>e</sup> siècle. Une ligne sans date de fin vaut encore aujourd’hui.</p>
+    <p>Presque chaque téléphone, chaque navigateur et chaque serveur en garde une copie. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom, comme <code>Europe/Paris</code>, et la table donne l’heure.</p>
+  </div>
+</section>
+
 <section class="sous-chapitre" id="norme" aria-labelledby="t-norme">
   <div class="texte">
     <h2 id="t-norme">Écrire une date sans se tromper</h2>
@@ -181,6 +213,12 @@
         <p id="i-texte"></p>
       </div>
     </div>
+  </div>
+  <div class="suites">
+    <p class="cle">Le décalage situe un instant. Le fuseau permet aussi de calculer les suivants.</p>
+    <p>ISO 8601 ne prévoit que le décalage. Il suffit pour un fait passé, comme l’heure d’une photo&nbsp;: elle ne changera plus.</p>
+    <p>Pour une réunion prévue chaque lundi à 9:00, il faut le fuseau. Avec le seul +02:00 noté en été, elle tomberait à 8:00 tout l’hiver.</p>
+    <p>On peut écrire les deux. Depuis 2024, une norme d’Internet ajoute le fuseau entre crochets&nbsp;: <code>2027-04-03T14:30:00+02:00[Europe/Paris]</code></p>
   </div>
 </section>
 
@@ -250,7 +288,6 @@
       <div>
         <p>Ce point de départ vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Son premier compteur partait de 1971 et comptait soixante fois par seconde. À ce rythme, quatre octets étaient pleins au bout de deux ans et demi.</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ont choisi une date ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
-        <p>À cet instant, le compteur vaut zéro. Les mots «&nbsp;zéro&nbsp;» et «&nbsp;chiffre&nbsp;» viennent du même mot arabe, <span lang="ar-Latn">sifr</span>, qui veut dire «&nbsp;vide&nbsp;». L’anglais en a tiré <span lang="en">cypher</span>, un code secret&nbsp;: c’est le nom du traître dans le premier <cite>Matrix</cite>.</p>
       </div>
     </details>
     <details>

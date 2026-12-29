@@ -21,7 +21,7 @@
       ['tables', 'Encoder, décoder'], ['relire', 'Relire ou convertir'], ...FIN] },
     { cle: 'temps', nom: 'Temps', page: 'temps.html', sousChapitres: [
       ['quartz', 'D’où vient la seconde\u00a0?'], ['compteur', 'Compter depuis 1970'], ['villes', 'Un instant, plusieurs heures'],
-      ['double', 'L’heure qui existe deux fois'], ['norme', 'Écrire une date'], ['limite', 'Le bug de 2038'], ...FIN] },
+      ['double', 'L’heure qui existe deux fois'], ['fuseaux', 'La table des fuseaux'], ['norme', 'Écrire une date'], ['limite', 'Le bug de 2038'], ...FIN] },
     { cle: 'couleur', nom: 'Couleur', page: 'couleur.html', sousChapitres: [
       ['loupe', 'Un écran à la loupe'], ['lumieres', 'Additionner des lumières'], ['doser', 'Doser chaque lumière'],
       ['profondeur', 'La profondeur de couleur'], ['hdr', 'Le HDR'], ['defi', 'Retrouvez cette couleur'], ...FIN] },

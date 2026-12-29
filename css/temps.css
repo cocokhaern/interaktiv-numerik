@@ -60,6 +60,26 @@
 .garder [scope=row]{width:42%}
 .garder td{text-align:right}
 
+/* ---------- La table des fuseaux ----------
+   Un extrait du vrai fichier, d'où les caractères de largeur fixe. Le grand écran a la place d'en
+   montrer davantage : les lieux voisins de la même page du fichier. */
+#fuseaux{--commandes:13rem;--ideale:290px}
+.fuseaux{display:grid;align-content:space-evenly;width:min(100cqw - 2*var(--marge),860px);height:min(100cqh - 16px,640px)}
+.fuseaux p{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;line-height:1.15}
+.fuseaux p span{width:100%;font-size:calc(min(4.2cqw,5cqh,1.4rem)/var(--echelle))}
+.fuseaux b{font-size:calc(min(6cqw,8cqh,2.8rem)/var(--echelle));font-weight:650;font-stretch:78%;font-variant-numeric:tabular-nums;white-space:nowrap}
+#f-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font:500 calc(min(3.2cqw,5.6cqh,1.05rem)/var(--echelle))/1.55 ui-monospace,Consolas,monospace}
+#f-table th,#f-table td{padding:0 3px;font-weight:inherit}
+#f-table thead{border-bottom:1px solid}
+#f-table th{font-weight:700}
+#f-table .active{background:var(--safran);color:var(--encre);font-weight:700}
+#f-table .voisin{display:none}
+@media(min-width:1000px){
+  .fuseaux p span{font-size:min(5cqh,1.4rem)}
+  #f-table{font-size:min(1.9cqw,2.7cqh,1.1rem)}
+  #f-table .voisin{display:table-row-group;opacity:.72}
+}
+
 /* ---------- La norme ---------- */
 #norme{--commandes:12rem;--ideale:290px}
 #norme .codages{text-align:left}

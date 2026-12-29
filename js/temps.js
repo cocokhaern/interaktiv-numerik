@@ -478,6 +478,64 @@
     afficher();
   }
 
+  /* ---------- La grande table des fuseaux ----------
+     Les lignes viennent telles quelles de la « tz database », publique et libre de droits. Chaque ligne
+     vaut jusqu'à la date de sa dernière colonne. L'heure affichée, elle, vient du navigateur, qui en a une copie. */
+  const LIEUX = [
+    { nom: 'Samoa, 2011', ville: 'Apia, capitale des Samoa', bascule: 1325239200, ligne: 3,
+      avant: 'La table donne −11 h, plus une heure d’été. Cette ligne s’arrête ce jeudi, à minuit.',
+      apres: 'La ligne suivante donne +13 h. Une seconde après jeudi, c’est samedi\u00a0: 24 heures ont sauté.',
+      table: [
+        ['Pacific/Apia', [['12:33:04', '-', 'LMT', '1892 Jul 5'], ['-11:26:56', '-', 'LMT', '1911'], ['-11:30', '-', '%z', '1950'], ['-11:00', 'WS', '%z', '2011 Dec 29 24:00'], ['13:00', 'WS', '%z', '']]],
+        ['Pacific/Guadalcanal', [['10:39:48', '-', 'LMT', '1912 Oct 1'], ['11:00', '-', '%z', '']]],
+        ['Pacific/Fakaofo', [['-11:24:56', '-', 'LMT', '1901'], ['-11:00', '-', '%z', '2011 Dec 30'], ['13:00', '-', '%z', '']]],
+      ] },
+    { nom: 'Paris, 1940', ville: 'Paris', bascule: -932436000, ligne: 2,
+      avant: 'Paris vit à l’heure de Londres\u00a0: aucun décalage avec UTC, plus une heure d’été.',
+      apres: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin\u00a0: une heure de plus.',
+      table: [
+        ['Europe/Paris', [['0:09:21', '-', 'LMT', '1891 Mar 16'], ['0:09:21', '-', 'PMT', '1911 Mar 11'], ['0:00', 'France', 'WE%sT', '1940 Jun 14 23:00'], ['1:00', 'C-Eur', 'CE%sT', '1944 Aug 25'], ['0:00', 'France', 'WE%sT', '1945 Sep 16 3:00'], ['1:00', 'France', 'CE%sT', '1977'], ['1:00', 'EU', 'CE%sT', '']]],
+        ['Europe/Berlin', [['0:53:28', '-', 'LMT', '1893 Apr'], ['1:00', 'C-Eur', 'CE%sT', '1945 May 24 2:00'], ['1:00', 'SovietZone', 'CE%sT', '1946'], ['1:00', 'Germany', 'CE%sT', '1980'], ['1:00', 'EU', 'CE%sT', '']]],
+      ] },
+    { nom: 'Corée, 2015', ville: 'Pyongyang, capitale de la Corée du Nord', bascule: 1439564400, ligne: 3,
+      avant: 'Pyongyang partage l’heure de Séoul et de Tokyo\u00a0: 9 heures d’avance sur UTC.',
+      apres: 'Les horloges reculent d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.',
+      table: [
+        ['Asia/Pyongyang', [['8:23:00', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Aug 24'], ['9:00', '-', 'KST', '2015 Aug 15 00:00'], ['8:30', '-', 'KST', '2018 May 4 23:30'], ['9:00', '-', 'KST', '']]],
+        ['Asia/Seoul', [['8:27:52', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Sep 8'], ['9:00', 'ROK', 'K%sT', '1954 Mar 21'], ['8:30', 'ROK', 'K%sT', '1961 Aug 10'], ['9:00', 'ROK', 'K%sT', '']]],
+      ] },
+  ];
+  function fuseaux() {
+    const LARGE = 5; // autant de secondes de part et d'autre du changement
+    let lieu = 0, ecart = -1; // on commence une seconde avant : le premier geste fait basculer la table
+    function dessinerTable() {
+      $('f-table').querySelectorAll('tbody').forEach(t => t.remove());
+      $('f-table').append(...LIEUX[lieu].table.map(([nom, lignes], i) => creer('tbody', { className: i ? 'voisin' : '' },
+        creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: `Zone ${nom}` })),
+        ...lignes.map(cases => creer('tr', {}, ...cases.map(textContent => creer('td', { textContent })))))));
+    }
+    function afficher() {
+      const { ville, table, bascule, ligne, avant, apres } = LIEUX[lieu], n = bascule + ecart, l = lire(n, table[0][0]);
+      const passe = ecart >= 0, lignes = $('f-table').querySelector('tbody').rows;
+      $('f-ville').textContent = ville;
+      $('f-date').textContent = l.date;
+      $('f-heure').textContent = `${l.heure}:${l.secondes}`;
+      $('f-nombre').textContent = nombre(n);
+      // La première rangée porte le nom du lieu : les lignes de la table commencent à la suivante.
+      [...lignes].forEach((r, i) => r.classList.toggle('active', i === ligne + 1 + passe));
+      annoncer('f-texte', passe ? apres : avant, `${l.date}, ${l.heure}:${l.secondes}`);
+      inactif($('f-avant'), ecart <= -LARGE);
+      inactif($('f-apres'), ecart >= LARGE);
+    }
+    const changer = pas => { ecart = Math.max(-LARGE, Math.min(LARGE, ecart + pas)); afficher(); };
+    const actif = choix($('f-lieux'), LIEUX.map(x => x.nom), i => { actif(lieu = i); ecart = -1; dessinerTable(); afficher(); });
+    $('f-avant').addEventListener('click', () => changer(-1));
+    $('f-apres').addEventListener('click', () => changer(1));
+    actif(lieu);
+    dessinerTable();
+    afficher();
+  }
+
   /* ---------- La norme ISO 8601 ----------
      « d » est la date telle qu'elle est écrite, sans décalage. L'instant s'obtient en retirant celui-ci. */
   function norme() {
@@ -597,6 +655,7 @@
   compteur();
   villes();
   changement();
+  fuseaux();
   norme();
   limite();
   tableur();
