@@ -119,46 +119,49 @@
     const cellules = [...image.children];
 
     /* --- Le ruban d'octets : une tête de lecture fixe, et les octets qui défilent --- */
-    const CASE = 84, HAUT = 165, SAUT = 150; // SAUT : le vide laissé entre deux lignes de l'image
+    const CASE = 84, HAUT = 165, BIT = CASE / 8; // chaque bit a la même place, et les octets se touchent
     // L'ordre du fichier est bleu, vert, rouge. Chaque octet est écrit dans la couleur de sa lumière.
     const LUMIERES = [['bleu', '#8fb2ff'], ['vert', '#3fd873'], ['rouge', '#ff7d76']];
-    // Où commence un pixel sur le ruban : trois cases par pixel, et un saut après chaque ligne pleine.
-    const place = k => k * 3 * CASE + Math.floor(k / L) * SAUT;
-    const centre = () => pos === FIN ? place(FIN) - SAUT : place(pos) + 1.5 * CASE;
+    const place = k => k * 3 * CASE; // où commence un pixel sur le ruban
+    const centre = () => pos === FIN ? place(FIN) : place(pos) + 1.5 * CASE;
 
-    // Entre deux lignes : la flèche de retour, encadrée par sa raison.
-    function dessinerSaut(g, x) {
-      const m = x + SAUT / 2;
+    /* Au-dessus du ruban, là où finit une ligne de l'image. Le ruban, lui, ne s'interrompt pas :
+       dans le fichier, rien ne sépare deux lignes. */
+    function dessinerRetour(g, x) {
       g.fillStyle = g.strokeStyle = '#fff';
-      g.font = `600 17px ${POLICE}`;
-      g.fillText(`${L} pixels lus`, m, 60);
-      g.fillText('à la ligne\u00a0!', m, 128);
-      g.lineWidth = 3;
+      g.font = `600 15px ${POLICE}`;
+      g.textAlign = 'right';
+      g.fillText(`${L} pixels lus`, x - 20, 15);
+      g.textAlign = 'left';
+      g.fillText('à la ligne\u00a0!', x + 20, 15);
+      g.textAlign = 'center';
+      g.lineWidth = 2;
       g.beginPath();
-      g.moveTo(m + 24, 76); g.lineTo(m + 24, 94); g.lineTo(m - 22, 94);
-      g.moveTo(m - 13, 85); g.lineTo(m - 23, 94); g.lineTo(m - 13, 103);
+      g.moveTo(x + 11, 2); g.lineTo(x + 11, 11); g.lineTo(x - 11, 11);
+      g.moveTo(x - 5, 5); g.lineTo(x - 11, 11); g.lineTo(x - 5, 17);
       g.stroke();
     }
     function dessinerPixel(g, k, x) {
       const e = etapes[k], c = couleur(e);
       // Une seule bande : la couleur que donnent ensemble les trois octets, et son code.
       g.fillStyle = rgb(c);
-      g.fillRect(x + 1, 12, 3 * CASE - 2, 28);
+      g.fillRect(x + 1, 25, 3 * CASE - 2, 26);
       g.fillStyle = encreSur(c);
       g.font = `700 19px ${POLICE}`;
-      g.fillText(codeHexa(c), x + 1.5 * CASE, 33);
+      g.fillText(codeHexa(c), x + 1.5 * CASE, 45);
       LUMIERES.forEach(([nom, encre], i) => {
         const o = octets[e.debut + i], m = x + (i + 0.5) * CASE;
         g.fillStyle = encre;
         g.font = `500 14px ${POLICE}`;
-        g.fillText(nom, m, 60);
+        g.fillText(nom, m, 67);
         g.font = `700 30px ${POLICE}`;
-        g.fillText(hexa(o), m, 94);
+        g.fillText(hexa(o), m, 97);
         g.fillStyle = '#fff';
         g.font = `600 18px ${POLICE}`;
-        g.fillText(o, m, 124);
-        g.font = `600 13.5px ${POLICE}`;
-        g.fillText(bits(o), m, 150);
+        g.fillText(o, m, 121);
+        // Les bits se suivent sans espace. Leur couleur dit à quel octet ils appartiennent.
+        g.fillStyle = encre;
+        [...bits(o)].forEach((b, n) => g.fillText(b, x + i * CASE + (n + 0.5) * BIT, 148));
       });
     }
     function dessinerFlux() {
@@ -169,17 +172,17 @@
       const x0 = l / 2 - defile;
       for (let k = 0; k < FIN; k++) {
         const x = x0 + place(k);
-        if (x + 3 * CASE + SAUT < 0) continue; // déjà sorti par la gauche
-        if (x > l) break;
+        if (x + 3 * CASE + 120 < 0) continue; // déjà sorti par la gauche
+        if (x > l + 120) break;
         g.globalAlpha = k <= pos ? 1 : 0.55;
         dessinerPixel(g, k, x);
-        if (etapes[k].x === L - 1 && k < FIN - 1) dessinerSaut(g, x + 3 * CASE);
+        if (etapes[k].x === L - 1 && k < FIN - 1) dessinerRetour(g, x + 3 * CASE);
       }
       g.globalAlpha = 1;
       if (pos < FIN) { // le cadre de lecture entoure les trois octets du pixel en cours
         g.strokeStyle = '#fff';
-        g.lineWidth = 3;
-        g.strokeRect(x0 + place(pos) + 1.5, 5.5, 3 * CASE - 3, HAUT - 11);
+        g.lineWidth = 2;
+        g.strokeRect(x0 + place(pos), 22, 3 * CASE, HAUT - 27);
       }
     }
     function glisser() {
