@@ -28,7 +28,7 @@
       absolu: ['Temps absolu', 'Un instant, le même partout dans le monde. Un ordinateur le note avec un seul nombre.'],
       relatif: ['Temps relatif', 'La façon d’écrire un instant à un endroit donné\u00a0: la date et l’heure d’une montre.'],
       utc: ['UTC', 'Le temps universel, l’heure de référence du monde entier. Chaque pays lui ajoute ou lui retire son décalage.'],
-      horodatage: ['Horodatage', 'Le nombre qui désigne un instant, le plus souvent en secondes depuis le 1er janvier 1970. En anglais, timestamp.'],
+      horodatage: ['Horodatage', 'Le nombre qui désigne un instant, le plus souvent en secondes depuis le 1er janvier 1970. On dit aussi temps epoch, ou timestamp en anglais.'],
       fuseau: ['Fuseau horaire', 'Une zone où tout le monde affiche la même heure, avec les mêmes changements d’heure.'],
       iso8601: ['ISO 8601', 'La norme qui écrit les dates du plus grand au plus petit\u00a0: année, mois, jour, puis l’heure.'],
       debordement: ['Débordement', 'Ce qui arrive quand un nombre devient trop grand pour la place qu’on lui a réservée.'],

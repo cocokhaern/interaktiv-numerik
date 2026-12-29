@@ -32,10 +32,11 @@
 <section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
-    <p>Dans une montre, la pile fait vibrer un minuscule morceau de quartz&nbsp;: 32&nbsp;768 fois par seconde, toujours au même rythme. La montre n’a plus qu’à compter.</p>
+    <p>Dans une montre, la pile fait vibrer un minuscule cristal de quartz. Comme une corde de guitare, il a son propre rythme, fixé par sa matière, sa taille et sa forme. C’est une propriété physique&nbsp;: elle ne change presque pas.</p>
+    <p>On le taille pour obtenir 32&nbsp;768 vibrations par seconde. La montre n’a plus qu’à compter.</p>
   </div>
   <div class="atelier">
-    <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un compteur ajoute 1 à chaque vibration, et l’aiguille avance d’un cran quand il atteint 32 768."></canvas></div>
+    <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un diviseur compte ses vibrations, et envoie un signal à l’aiguille toutes les 32 768 vibrations."></canvas></div>
     <div class="commandes">
       <div class="rang">
         <button type="button" class="btn" id="q-ralenti"></button>
@@ -55,6 +56,7 @@
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
     <p>Compter les secondes ne suffit pas&nbsp;: il faut aussi savoir d’où l’on part. Pour la plupart des ordinateurs, c’est le 1<sup>er</sup> janvier 1970 à minuit. Chaque instant a donc son nombre, positif après cette date, négatif avant.</p>
+    <p>Les informaticiens appellent ce point de départ l’<span lang="en">epoch</span>, «&nbsp;époque&nbsp;» en anglais, et ce compte de secondes le temps <span lang="en">epoch</span>.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -74,24 +76,15 @@
   </div>
   <div class="suites">
     <p class="cle">Ce nombre est un temps absolu&nbsp;: au même instant, il est le même partout dans le monde.</p>
-    <p>L’heure de votre montre est un temps relatif&nbsp;: la façon d’écrire cet instant là où vous êtes.</p>
-    <div class="schema">
-      <p><span>Temps absolu</span><b>1&nbsp;000&nbsp;000&nbsp;000</b></p>
-      <ul>
-        <li><span>New York</span> <b>21:46</b> <span>8 sept. 2001</span></li>
-        <li><span>Paris</span> <b>03:46</b> <span>9 sept. 2001</span></li>
-        <li><span>Tokyo</span> <b>10:46</b> <span>9 sept. 2001</span></li>
-      </ul>
-      <p>Temps relatif</p>
-    </div>
-    <p>L’heure affichée dans cet atelier est le temps universel, ou UTC. C’est l’heure de Londres en hiver, et celle qu’utilise l’aviation dans le monde entier. Votre pays y applique un décalage horaire.</p>
+    <p>Minuit, le 1<sup>er</sup> janvier 1970, mais à quel endroit&nbsp;? Il a fallu choisir une heure de référence&nbsp;: le temps universel, ou UTC. C’est l’heure de Londres en hiver, et celle qu’utilise l’aviation dans le monde entier. Les dates de cet atelier sont écrites ainsi.</p>
+    <p>Reste à en tirer l’heure de votre montre.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="villes" aria-labelledby="t-villes">
   <div class="texte">
     <h2 id="t-villes">Un instant, plusieurs heures</h2>
-    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. L’instant est le même, mais on ne l’écrit pas pareil. Chaque pays appartient donc à un fuseau horaire, qui dit combien d’heures ajouter au temps universel, ou lui retirer.</p>
+    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. L’instant est le même, mais chacun l’écrit à l’heure de chez lui&nbsp;: c’est le temps relatif. Le fuseau horaire d’un pays dit combien d’heures le séparent du temps universel.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="v-carte" role="img" aria-label="Une carte du monde, avec le jour, la nuit et l’heure de cinq villes"></canvas></div>
@@ -105,7 +98,16 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Le temps absolu est le même pour toute la planète. Le temps relatif change d’une ville à l’autre.</p>
+    <p class="cle">Un seul temps absolu, et autant de façons de l’écrire qu’il y a de fuseaux horaires.</p>
+    <div class="schema">
+      <p><span>Temps absolu</span><b>1&nbsp;000&nbsp;000&nbsp;000</b></p>
+      <ul>
+        <li><span>New York</span> <b>21:46</b> <span>8 sept. 2001</span></li>
+        <li><span>Paris</span> <b>03:46</b> <span>9 sept. 2001</span></li>
+        <li><span>Tokyo</span> <b>10:46</b> <span>9 sept. 2001</span></li>
+      </ul>
+      <p>Temps relatif</p>
+    </div>
     <p>Les fuseaux suivent les frontières plus que le Soleil. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30. La Chine, large de 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
     <p>Certains pays changent même de décalage en cours d’année. La nuit du changement réserve une surprise.</p>
   </div>
@@ -239,6 +241,7 @@
       <summary>Pourquoi 32&nbsp;768 vibrations&nbsp;?</summary>
       <div>
         <p>C’est 2 multiplié par lui-même&nbsp;: 2 × 2 × 2…, avec quinze fois le nombre 2. Un compteur de quinze bits a exactement 32&nbsp;768 états. Une fois plein, il revient tout seul à zéro, et ce retour donne le signal de la seconde.</p>
+        <p>Le quartz a aussi un talent rare&nbsp;: une tension électrique le déforme, et sa déformation crée à son tour une tension. La pile peut donc entretenir sa vibration, et le diviseur la capter.</p>
         <p>On taille donc le quartz pour qu’il vibre à ce rythme précis.</p>
       </div>
     </details>
@@ -247,6 +250,7 @@
       <div>
         <p>Ce point de départ vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Son premier compteur partait de 1971 et comptait soixante fois par seconde. À ce rythme, quatre octets étaient pleins au bout de deux ans et demi.</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ont choisi une date ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
+        <p>À cet instant, le compteur vaut zéro. Les mots «&nbsp;zéro&nbsp;» et «&nbsp;chiffre&nbsp;» viennent du même mot arabe, <span lang="ar-Latn">sifr</span>, qui veut dire «&nbsp;vide&nbsp;». L’anglais en a tiré <span lang="en">cypher</span>, un code secret&nbsp;: c’est le nom du traître dans le premier <cite>Matrix</cite>.</p>
       </div>
     </details>
     <details>

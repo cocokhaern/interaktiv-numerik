@@ -44,9 +44,9 @@
     /* « reste » : combien de vibrations manquent encore quand on choisit cette vitesse. Au ralenti,
        on commence quatre secondes avant que l'aiguille avance, sinon il faudrait l'attendre 17 minutes. */
     const REELLE = { lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
-      texte: 'Le compteur va trop vite pour nos yeux. À 32\u00a0768, il repart de zéro et l’aiguille avance.' };
+      texte: 'Le diviseur compte les vibrations. À 32\u00a0768, il envoie un signal à l’aiguille et repart de zéro.' };
     const RALENTI = { lenteur: 1000, reste: 131, duree: 'Une seconde dure près de 17 minutes.',
-      texte: 'On voit le compteur monter jusqu’à 32\u00a0768, puis l’aiguille avancer.' };
+      texte: 'Le compte monte jusqu’à 32\u00a0768, le signal part, et l’aiguille avance.' };
     const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420', CRISTAL = '#dfe6ff';
     let vibrations = 0, vitesse = REELLE, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
 
@@ -97,6 +97,7 @@
       legender(g, 'quartz', x + t * 0.14, dedans + t * 0.2, x + large / 2 + t * 0.12, t);
       legender(g, 'boîtier', x + large / 2, haut + boitier - t * 0.12, x + large / 2 + t * 0.12, t);
     }
+    const taille = t => Math.min(24, Math.max(13, t * 0.09));
     function legender(g, mot, depuis, y, vers, t) {
       g.fillStyle = g.strokeStyle = BLANC;
       g.lineWidth = 1.5;
@@ -106,7 +107,7 @@
       g.stroke();
       g.textAlign = 'left';
       g.textBaseline = 'middle';
-      g.font = `500 ${Math.min(24, Math.max(13, t * 0.09))}px ${POLICE}`;
+      g.font = `500 ${taille(t)}px ${POLICE}`;
       g.fillText(mot, vers + 5, y);
     }
     function dessinerCadran(g, x, y, t) {
@@ -130,30 +131,67 @@
       g.lineTo(x + Math.sin(angle) * r * 0.74, y - Math.cos(angle) * r * 0.74);
       g.stroke();
     }
-    function dessinerCompteur(g, x, y, large, haut) {
-      const compte = Math.floor(vibrations) % RYTHME, jauge = haut * 0.2;
+    /* Le diviseur : la puce qui reçoit les vibrations et n'en laisse sortir qu'un signal sur 32 768. */
+    function dessinerDiviseur(g, x, y, large, haut) {
+      const compte = Math.floor(vibrations) % RYTHME, marge = haut * 0.14, jauge = haut * 0.16;
+      const gauche = x + marge, droite = x + large - marge, bas = y + haut - marge - jauge;
+      g.fillStyle = '#ffffff1f';
+      g.strokeStyle = BLANC;
+      g.lineWidth = 2;
+      g.fillRect(x, y, large, haut);
+      g.strokeRect(x, y, large, haut);
       g.fillStyle = BLANC;
       g.textBaseline = 'alphabetic';
       g.textAlign = 'left';
-      g.font = `650 ${haut * 0.56}px ${POLICE}`;
-      g.fillText(nombre(compte), x, y + haut * 0.52);
+      g.font = `650 ${haut * 0.44}px ${POLICE}`;
+      g.fillText(nombre(compte), gauche, y + haut * 0.56);
       g.textAlign = 'right';
-      g.font = `500 ${haut * 0.22}px ${POLICE}`;
-      g.fillText(`sur ${nombre(RYTHME)} vibrations`, x + large, y + haut * 0.52);
+      g.font = `500 ${haut * 0.17}px ${POLICE}`;
+      g.fillText('diviseur', droite, y + haut * 0.27);
+      g.font = `650 ${haut * 0.23}px ${POLICE}`;
+      g.fillText(`÷ ${nombre(RYTHME)}`, droite, y + haut * 0.56);
       g.globalAlpha = 0.25;
-      g.fillRect(x, y + haut - jauge, large, jauge);
+      g.fillRect(gauche, bas, droite - gauche, jauge);
       g.globalAlpha = 1;
       g.fillStyle = SAFRAN;
-      g.fillRect(x, y + haut - jauge, large * compte / RYTHME, jauge);
+      g.fillRect(gauche, bas, (droite - gauche) * compte / RYTHME, jauge);
+    }
+    /* Les deux liaisons : les vibrations descendent du quartz, le signal remonte vers l'aiguille.
+       Il s'allume un quart de seconde, mesuré pour l'œil et non pour la montre, donc aussi au ralenti. */
+    function dessinerLiaisons(g, quartz, cadran, haut, bas, t) {
+      const depuis = vibrations % RYTHME / RYTHME * vitesse.lenteur;
+      const allume = vibrations >= RYTHME && depuis < 0.25, milieu = (haut + bas) / 2;
+      g.strokeStyle = SAFRAN;
+      g.lineWidth = t * 0.025;
+      g.beginPath();
+      for (const cote of [-1, 1]) {
+        g.moveTo(quartz + cote * t * 0.075, haut - 2); // un léger recouvrement évite un joint visible
+        g.lineTo(quartz + cote * t * 0.075, bas);
+      }
+      g.stroke();
+      g.strokeStyle = allume ? SAFRAN : BLANC;
+      g.lineWidth = t * (allume ? 0.07 : 0.025);
+      g.beginPath();
+      g.moveTo(cadran, bas);
+      g.lineTo(cadran, haut);
+      g.stroke();
+      g.fillStyle = BLANC;
+      g.textBaseline = 'middle';
+      g.font = `500 ${taille(t)}px ${POLICE}`;
+      g.textAlign = 'left';
+      g.fillText(`${nombre(RYTHME)} vibrations`, quartz + t * 0.15, milieu);
+      g.textAlign = 'right';
+      g.fillText('1 signal', cadran - t * 0.08, milieu);
     }
     function dessiner() {
       const { g, l, h } = toile(canevas);
       const large = Math.min(l - 32, h * 1.5, 900), x = (l - large) / 2;
-      const dessin = Math.min(h * 0.54, large * 0.46), haut = Math.min(h * 0.27, large * 0.24);
-      const vide = (h - dessin - haut) / 3;
-      dessinerQuartz(g, x + dessin * 0.26, vide + dessin / 2, dessin);
-      dessinerCadran(g, x + large - dessin / 2, vide + dessin / 2, dessin);
-      dessinerCompteur(g, x, vide * 2 + dessin, large, haut);
+      const dessin = Math.min(h * 0.5, large * 0.42), haut = Math.min(h * 0.32, large * 0.3), lien = Math.min(h * 0.12, large * 0.12);
+      const y = (h - dessin - lien - haut) / 2, quartz = x + dessin * 0.26, cadran = x + large - dessin / 2;
+      dessinerQuartz(g, quartz, y + dessin / 2, dessin);
+      dessinerCadran(g, cadran, y + dessin / 2, dessin);
+      dessinerLiaisons(g, quartz, cadran, y + dessin, y + dessin + lien, dessin);
+      dessinerDiviseur(g, x, y + dessin + lien, large, haut);
     }
     function boucle(maintenant) {
       // Après une longue pause du navigateur, on ne rattrape pas le temps perdu.
