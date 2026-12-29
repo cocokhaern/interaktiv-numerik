@@ -378,14 +378,12 @@
       $('pose-texte').textContent = texte;
       actif(plus ? 0 : 1);
       $('pose-suivant').textContent = complet() ? 'Recommencer' : 'Colonne suivante';
-      inactif($('pose-tout'), complet());
     }
     const aller = n => { faites = n; afficher(); };
     const complet = () => faites === (plus ? 9 : 8);
     a.addEventListener('input', () => aller(0));
     b.addEventListener('input', () => aller(0));
     $('pose-suivant').addEventListener('click', () => aller(complet() ? 0 : faites + 1));
-    $('pose-tout').addEventListener('click', () => aller(plus ? 9 : 8));
     afficher();
   }
 

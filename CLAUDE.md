@@ -83,7 +83,7 @@ Ces règles viennent des relectures du mainteneur.
 - **Chaque chapitre se lit seul.** Sa conclusion ne porte que sur son sujet. Un sous-chapitre peut annoncer le suivant, et deux voisins ne se répètent pas.
 - **Montre le phénomène lui-même,** pas un schéma abstrait de son mécanisme : un quartz qui vibre, une vraie table, un vrai fichier.
 - **Laisse explorer la vraie étendue.** Un atelier montre la quantité réelle de ce qu'on représente (les 1 937 lignes de la table des fuseaux) si elle reste légère, avec un geste simple et ludique. Quelques exemples choisis servent d'entrée, pas de limite.
-- **Aucune commande inutile.** Retire un bouton qui double un curseur, une vitesse ou un réglage qui n'apprend rien. Si une image fixe suffit, garde-la fixe.
+- **Aucune commande inutile.** Retire un bouton qui double un curseur, une vitesse ou un réglage qui n'apprend rien. Quand l'idée est dans les étapes, on les parcourt une par une, sans bouton qui saute à la fin. Si une image fixe suffit, garde-la fixe.
 - **Un libellé se comprend seul :** « Premier pas sur la Lune », pas « La Lune » ; « Secondes depuis le 1er janvier 1970 à minuit », pas « Secondes depuis 1970 ». Des dates se rangent dans l'ordre du calendrier.
 - **Réponds aux questions que le lecteur se pose :** par rapport à quoi, depuis quand, pourquoi, et comment fait-on dans la pratique.
 - **Nomme les choses** par leur vrai nom (« tz database »), avec une explication simple à côté.
