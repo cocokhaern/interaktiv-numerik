@@ -176,6 +176,53 @@
   <h2 id="t-plus-loin">Pour aller plus loin</h2>
   <div>
     <details>
+      <summary>Une couleur transparente&nbsp;: la couche alpha</summary>
+      <div>
+        <p>Pour rendre un pixel plus ou moins transparent, <strong>on lui ajoute un quatrième nombre, l’alpha</strong>. Le logiciel s’en sert pour mélanger la couleur avec ce qui se trouve derrière.</p>
+        <table class="compare">
+          <thead><tr><th scope="col">Rouge, vert, bleu</th><th scope="col">Alpha</th><th scope="col">Résultat</th></tr></thead>
+          <tbody>
+            <tr><td>255, 140, 40</td><td>255</td><td><span class="voile" style="--alpha:1"></span>Opaque</td></tr>
+            <tr><td>255, 140, 40</td><td>128</td><td><span class="voile" style="--alpha:.5"></span>À moitié</td></tr>
+            <tr><td>255, 140, 40</td><td>0</td><td><span class="voile" style="--alpha:0"></span>Invisible</td></tr>
+          </tbody>
+        </table>
+        <p>Un logo au fond transparent, au format PNG, est souvent noté ainsi, avec quatre octets par pixel au lieu de trois. On parle alors de RVBA, ou RGBA en anglais.</p>
+      </div>
+    </details>
+    <details>
+      <summary>De l’écran au papier&nbsp;: RVB et CMJN</summary>
+      <div>
+        <p>Un écran part du noir et ajoute de la lumière. Une feuille part du blanc, et <strong>chaque encre retire une partie de la lumière que le papier renvoie</strong>. Les imprimeurs n’utilisent donc pas les mêmes couleurs de base.</p>
+        <table class="compare">
+          <thead><tr><td></td><th scope="col">Écran</th><th scope="col">Papier</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Nom</th><td>RVB<br>(RGB en anglais)</td><td>CMJN<br>(CMYK en anglais)</td></tr>
+            <tr><th scope="row">Couleurs de base</th><td>Rouge, vert, bleu</td><td>Cyan, magenta, jaune, noir</td></tr>
+            <tr><th scope="row">Tout à zéro</th><td>Noir</td><td>Blanc du papier</td></tr>
+            <tr><th scope="row">Un orange</th><td>255, 140, 40</td><td>Environ 0, 45, 84, 0&nbsp;%</td></tr>
+          </tbody>
+        </table>
+        <p>Pourquoi une encre noire&nbsp;? En théorie, les trois autres suffiraient, mais leur mélange donne plutôt un brun foncé.</p>
+        <p>Certaines couleurs très vives d’un écran n’ont pas d’équivalent avec ces encres. C’est l’une des raisons pour lesquelles une photo imprimée paraît souvent plus terne.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Les espaces de couleur&nbsp;: 255 de rouge, mais de quel rouge&nbsp;?</summary>
+      <div>
+        <p>Un nombre dit quelle quantité de rouge il faut, mais pas quel rouge. <strong>Un espace de couleur le précise</strong>&nbsp;: il fixe la teinte exacte du rouge, du vert et du bleu de base. Les mêmes trois nombres donnent donc une couleur différente d’un espace à l’autre.</p>
+        <table class="compare">
+          <thead><tr><th scope="col">Espace</th><th scope="col">255, 0, 0</th><th scope="col">Où le trouve-t-on&nbsp;?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">sRGB</th><td><span class="base" style="--teinte:#f00"></span></td><td>Le web et la plupart des écrans</td></tr>
+            <tr><th scope="row">Display P3</th><td><span class="base" style="--teinte:color(display-p3 1 0 0)"></span></td><td>Les Mac, les iPhone et d’autres écrans récents</td></tr>
+          </tbody>
+        </table>
+        <p>Le second rouge est plus vif. Si vous les voyez identiques, votre écran ou votre navigateur ne sait sans doute pas l’afficher&nbsp;!</p>
+        <p>Il en existe d’autres, comme Adobe RGB, courant en photographie. Un fichier d’image peut indiquer le sien, dans ce que l’on appelle un profil de couleur.</p>
+      </div>
+    </details>
+    <details>
       <summary>Un pixel HDR en entier</summary>
       <div>
         <p>Voici l’orange d’un soleil couchant. Chaque lumière a besoin de dix bits, et un octet ne suffit donc plus.</p>

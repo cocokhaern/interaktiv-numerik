@@ -31,12 +31,14 @@
       echantillonnage: ['Échantillonnage', 'Le découpage d’une chose continue, comme une image ou un son, en petits éléments que l’on note chacun par un nombre.'],
       hdr: ['HDR', 'Une image dont les nombres distinguent aussi les lumières très fortes, comme le soleil et une feuille de papier.'],
       nit: ['Nit', 'La mesure de la luminosité d’un écran. Un nit est la lumière d’une bougie répartie sur un mètre carré.'],
+      transparence: ['Transparence', 'Un quatrième nombre par pixel, appelé alpha, qui dit à quel point on voit ce qui se trouve derrière.'],
+      cmjn: ['CMJN', 'Cyan, magenta, jaune et noir\u00a0: les quatre encres de l’imprimerie. En anglais, CMYK.'],
+      espace: ['Espace de couleur', 'Ce qui fixe la teinte exacte du rouge, du vert et du bleu de base. Le plus courant est sRGB.'],
     },
     image: {
       bitmap: ['Bitmap', 'Une image notée pixel par pixel, ligne après ligne.'],
       definition: ['Définition', 'Le nombre de pixels d’une image, en largeur et en hauteur. On dit aussi ses dimensions.'],
       filtre: ['Filtre', 'Un calcul appliqué à tous les pixels d’une image, par exemple pour l’éclaircir.'],
-      transparence: ['Transparence', 'Un quatrième nombre par pixel, qui dit à quel point on voit ce qui se trouve derrière.'],
     },
     fichier: {
       fichier: ['Fichier', 'Une suite d’octets qui porte un nom et que l’ordinateur garde, même éteint.'],

@@ -58,6 +58,10 @@
 .compare{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 .compare th,.compare td{padding:8px 12px 8px 0;border-bottom:1px solid #ffffff59;font-weight:650;font-stretch:85%}
 .compare thead th{font-weight:500;font-size:var(--t-petit)}
+/* Une couleur posée sur un damier : plus elle est transparente, plus on voit le damier. */
+.voile,.base{display:inline-block;width:3.5em;height:2.2em;margin-right:10px;border:1px solid var(--texte);vertical-align:middle}
+.voile{background:linear-gradient(rgb(255 140 40/var(--alpha)) 0 0),repeating-conic-gradient(#777 0 25%,#fff 0 50%) 0 0/1em 1em}
+.base{background:var(--teinte)}
 /* Rouge, vert, bleu : l'ordre des trois nombres d'une couleur. */
 .c0{color:var(--rouge)}.c1{color:var(--vert)}.c2{color:var(--bleu)}
 
