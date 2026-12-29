@@ -265,7 +265,7 @@
       remplirCodes($('l-sdr-c'), [['Décimal', `${sdr} sur 255`], ['Hexadécimal', hexa(sdr)], ['Binaire', bits(sdr)]]);
       remplirCodes($('l-hdr-c'), [['Décimal', `${milliers(hdr)} sur 1\u00a0023`], ['Hexadécimal', hexaLong(hdr)], ['Binaire', bits(hdr, 10)]]);
       $('l-texte').textContent = nits > 100
-        ? 'L’image ordinaire est bloquée à 255\u00a0: au-delà de 100 nits, tout devient le même blanc. Le HDR10 a encore des valeurs, s’il a un écran capable de briller autant.'
+        ? 'Au-delà de 100 nits, l’image ordinaire est bloquée à 255\u00a0: le ciel, le soleil et une lampe y ont le même blanc. Le HDR10 a encore des nombres pour les distinguer.'
         // En bas, rien n'est écrêté : zéro est une vraie limite physique. Seule la finesse change.
         : nits < 1
         ? 'Vers le noir, rien n’est coupé\u00a0: 0 veut dire «\u00a0aucune lumière\u00a0». Mais le HDR10 a plus de valeurs pour ces tons, et les ombres gardent leurs détails.'

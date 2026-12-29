@@ -28,6 +28,7 @@
       pixel: ['Pixel', 'Un point d’une image. Sa couleur est notée par trois nombres\u00a0: rouge, vert et bleu.'],
       additive: ['Synthèse additive', 'Le mélange de lumières colorées. Plus on en ajoute, plus le résultat est clair.'],
       profondeur: ['Profondeur de couleur', 'Le nombre de bits donnés à chaque pixel, ou à chacune de ses lumières. Plus il est grand, plus les nuances sont fines.'],
+      echantillonnage: ['Échantillonnage', 'Le découpage d’une chose continue, comme une image ou un son, en petits éléments que l’on note chacun par un nombre.'],
       hdr: ['HDR', 'Une image dont les nombres distinguent aussi les lumières très fortes, comme le soleil et une feuille de papier.'],
       nit: ['Nit', 'La mesure de la luminosité d’un écran. Un nit est la lumière d’une bougie répartie sur un mètre carré.'],
     },
