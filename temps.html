@@ -253,10 +253,11 @@
   <h2 id="t-logiciels">Dans vos logiciels&nbsp;: les dates d’un tableur</h2>
   <div class="tableur">
     <div class="fenetre">
-      <p>Une cellule, deux formats</p>
+      <p>Un jour, deux conventions</p>
       <div>
         <label for="t-date">Date</label><input class="saisie" type="date" id="t-date" min="1900-03-01" max="9999-12-31">
-        <span id="t-nom">Standard</span><output class="saisie" id="t-jours" for="t-date" aria-labelledby="t-nom"></output>
+        <span id="t-nom">Excel, en jours</span><output class="saisie" id="t-jours" for="t-date" aria-labelledby="t-nom"></output>
+        <span id="t-nom-epoch">Epoch, en secondes</span><output class="saisie" id="t-epoch" for="t-date" aria-labelledby="t-nom-epoch"></output>
       </div>
     </div>
     <dl>
@@ -264,6 +265,8 @@
       <div><dt>macOS</dt><dd>Dans Numbers, écrivez deux dates en A1 et B1, puis tapez <code>=DATEDIF(A1;B1;"J")</code> dans une autre cellule. Vous obtenez le nombre de jours qui les séparent.</dd></div>
     </dl>
   </div>
+  <p>Excel a donc sa propre convention, différente du temps <span lang="en">epoch</span>. Il compte en jours, et une heure y est une fraction de jour&nbsp;: midi vaut 0,5. Surtout, il ne note aucun fuseau. Une date dans Excel est un temps relatif.</p>
+  <p>Un vrai temps <span lang="en">epoch</span> collé en A1 n’y est qu’un nombre ordinaire. Pour en tirer une date, il faut le convertir en jours, puis partir de 1970&nbsp;: <code>=A1/86400+DATE(1970;1;1)</code>, avec un format de date. Le résultat est à l’heure UTC&nbsp;: Excel n’ajoute pas le décalage de votre pays.</p>
 </section>
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">

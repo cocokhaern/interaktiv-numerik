@@ -110,7 +110,10 @@
 /* ---------- Le tableur ---------- */
 .tableur{display:grid;gap:var(--e3);margin-top:var(--e3)}
 .tableur dl{margin:0}
-.tableur .fenetre>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px;padding:14px;font-weight:600;--texte:var(--encre)}
+.tableur~p{margin-top:var(--e2)}
+.tableur+p{margin-top:var(--e3)}
+/* Les cases gardent une largeur fixe, où une date entière tient : c'est le libellé qui passe à la ligne. */
+.tableur .fenetre>div{display:grid;grid-template-columns:minmax(0,1fr) 10.3rem;align-items:center;gap:8px 14px;padding:14px;font-weight:600;--texte:var(--encre)}
 .tableur output{display:grid;align-content:center}
 
 @media(min-width:1000px){

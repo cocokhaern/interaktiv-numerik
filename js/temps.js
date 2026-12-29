@@ -642,8 +642,9 @@
   function tableur() {
     const ZERO = Date.UTC(1899, 11, 30), champ = $('t-date');
     const afficher = () => {
-      const jours = (champ.valueAsNumber - ZERO) / (JOUR * 1000);
-      $('t-jours').textContent = champ.value && champ.validity.valid ? jours : '\u00a0';
+      const valide = champ.value && champ.validity.valid;
+      $('t-jours').textContent = valide ? nombre((champ.valueAsNumber - ZERO) / (JOUR * 1000)) : '\u00a0';
+      $('t-epoch').textContent = valide ? nombre(champ.valueAsNumber / 1000) : '\u00a0'; // à minuit, heure UTC
     };
     const auj = new Date();
     champ.value = `${auj.getFullYear()}-${deux(auj.getMonth() + 1)}-${deux(auj.getDate())}`;
