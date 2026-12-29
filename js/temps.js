@@ -244,7 +244,7 @@
       const { heure } = lire(n, ZONE), ete = enEte(n), apres = n >= NUITS[nuit].bascule;
       const regle = ete ? 'C’est l’heure d’été\u00a0: on ajoute 2 heures à l’heure UTC.' : 'C’est l’heure d’hiver\u00a0: on ajoute 1 heure à l’heure UTC.';
       if (nuit === 0 && heure.startsWith('02')) return `${apres ? 'Second' : 'Premier'} passage à ${heure}. ${regle}`;
-      if (nuit === 1 && apres) return `${regle} On est passé de 01:59 à 03:00\u00a0: 02:30 n’existe pas cette nuit-là.`;
+      if (nuit === 1 && apres) return `${regle} L’affichage saute de 01:59 à 03:00\u00a0: 02:30 n’existe pas.`;
       return regle;
     }
     function dessinerFrise() {
