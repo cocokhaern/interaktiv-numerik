@@ -453,32 +453,30 @@
     }
     const plusTard = secondes => new Date(+d + secondes * 1000);
     const dansLesLimites = x => x.getUTCFullYear() >= 1970 && x.getUTCFullYear() <= 2099;
-    const signe = () => ecart < 0 ? '−' : '+';
-    /* « largeur » : la part de la ligne, sur 24. « changer » renvoie la nouvelle date, « unite » nomme le pas. */
+    const heure = x => `${deux(x.getUTCHours())}:${deux(x.getUTCMinutes())}`;
+    const jourEtHeure = x => `${x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${heure(x)}`;
+    const universel = () => plusTard(-ecart * HEURE);
+    const enHeures = n => `${n} heure${n > 1 ? 's' : ''}`;
+    /* « changer » renvoie la nouvelle date, « unite » nomme le pas. « avant » est le signe qui sépare
+       un morceau du précédent : il reste hors du morceau, sinon « -04 » se lirait comme un nombre négatif. */
     const MORCEAUX = [
-      { nom: 'année', largeur: 10, unite: 'un an', changer: s => ajouterMois(12 * s), valeur: () => d.getUTCFullYear(),
+      { nom: 'année', avant: '', unite: 'un an', changer: s => ajouterMois(12 * s), valeur: () => d.getUTCFullYear(),
         titre: 'L’année, sur quatre chiffres', texte: () => 'Avec 27 seulement, on ne saurait pas s’il s’agit de 1927 ou de 2027.' },
-      { nom: 'mois', largeur: 7, unite: 'un mois', changer: ajouterMois, valeur: () => `-${deux(d.getUTCMonth() + 1)}`,
-        titre: 'Le mois, toujours en deuxième', texte: () => `Aucun doute possible\u00a0: ${deux(d.getUTCMonth() + 1)} est ici le mois ${/^[ao]/.test(nomDuMois()) ? 'd’' : 'de '}${nomDuMois()}.` },
-      { nom: 'jour', largeur: 7, unite: 'un jour', changer: s => plusTard(s * JOUR), valeur: () => `-${deux(d.getUTCDate())}`,
+      { nom: 'mois', avant: '-', unite: 'un mois', changer: ajouterMois, valeur: () => deux(d.getUTCMonth() + 1),
+        titre: 'Le mois, toujours en deuxième', texte: () => `Aucun doute possible\u00a0: ${deux(d.getUTCMonth() + 1)} est ici le mois ${/^[ao]/.test(nomDuMois()) ? 'd’' : 'de '}${nomDuMois()}. Les tirets ne font que séparer.` },
+      { nom: 'jour', avant: '-', unite: 'un jour', changer: s => plusTard(s * JOUR), valeur: () => deux(d.getUTCDate()),
         titre: 'Le jour, en dernier', texte: () => 'Du plus grand au plus petit\u00a0: rangées par ordre alphabétique, ces dates se retrouvent aussi dans l’ordre du temps.' },
-      { nom: 'repère', largeur: 4, valeur: () => 'T',
+      { nom: 'T', avant: '', valeur: () => 'T',
         titre: 'La lettre T, pour «\u00a0time\u00a0»', texte: () => 'Elle sépare la date de l’heure, sans laisser d’espace au milieu.' },
-      { nom: 'heure', largeur: 11, unite: 'une heure', changer: s => plusTard(s * HEURE), valeur: () => `${deux(d.getUTCHours())}:30:00`,
+      { nom: 'heure', avant: '', unite: 'une heure', changer: s => plusTard(s * HEURE), valeur: () => `${heure(d)}:00`,
         titre: 'L’heure, de 00 à 23', texte: () => 'Heures, minutes, secondes. Compter sur 24 heures évite de préciser matin ou après-midi.' },
-      { nom: 'décalage', largeur: 9, unite: 'une heure', valeur: () => `${signe()}${deux(Math.abs(ecart))}:00`,
-        titre: 'Le décalage avec UTC', texte: () => 'Sans lui, l’heure écrite reste un temps relatif\u00a0: 14:30 à Paris et 14:30 à Tokyo ne sont pas le même instant.' },
+      { nom: 'décalage', avant: '', unite: 'une heure', valeur: () => `${ecart < 0 ? '-' : '+'}${deux(Math.abs(ecart))}:00`,
+        titre: 'Le décalage avec UTC', texte: () => `${ecart ? `Ici, les montres ont ${enHeures(Math.abs(ecart))} ${ecart > 0 ? 'd’avance' : 'de retard'} sur UTC` : 'Ici, les montres sont à l’heure UTC'}, l’heure de Londres en hiver. Sans lui, l’instant reste inconnu.` },
     ];
     const nomDuMois = () => d.toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' });
     const DECALAGE = MORCEAUX.at(-1);
 
-    const boutons = MORCEAUX.map((m, i) => {
-      const b = creer('button', { type: 'button' }, creer('b'), ' ', creer('small', { textContent: m.nom }));
-      b.style.gridColumn = `span ${m.largeur}`;
-      b.addEventListener('click', () => { choisi = i; afficher(); });
-      return b;
-    });
-    $('i-morceaux').append(...boutons);
+    const actif = choix($('i-morceaux'), MORCEAUX.map(m => m.nom), i => { actif(choisi = i); afficher(); });
 
     const possible = (m, sens) => m === DECALAGE ? ecart + sens >= -12 && ecart + sens <= 14
       : Boolean(m.changer) && dansLesLimites(m.changer(sens));
@@ -489,13 +487,12 @@
     }
     function afficher() {
       const m = MORCEAUX[choisi];
-      boutons.forEach((b, i) => {
-        b.firstChild.textContent = MORCEAUX[i].valeur();
-        b.setAttribute('aria-pressed', String(i === choisi));
-      });
-      $('i-nombre').textContent = `${nombre(d / 1000 - ecart * HEURE)} secondes`;
+      $('i-ecriture').replaceChildren(...MORCEAUX.flatMap(x => [x.avant, x === m ? creer('mark', { textContent: x.valeur() }) : String(x.valeur())]));
+      $('i-place').textContent = jourEtHeure(d);
+      $('i-utc').textContent = jourEtHeure(universel());
+      $('i-nombre').textContent = nombre(universel() / 1000);
       $('i-titre').textContent = m.titre;
-      annoncer('i-texte', m.texte(), `${$('i-morceaux').textContent}, ${$('i-nombre').textContent}`);
+      annoncer('i-texte', m.texte(), $('i-ecriture').textContent);
       for (const [id, sens, signePas] of [['i-moins', -1, '−'], ['i-plus', 1, '+']]) {
         $(id).textContent = m.unite ? `${signePas} ${m.unite}` : signePas;
         inactif($(id), !possible(m, sens));
@@ -503,6 +500,7 @@
     }
     $('i-moins').addEventListener('click', () => changer(-1));
     $('i-plus').addEventListener('click', () => changer(1));
+    actif(choisi);
     afficher();
   }
 

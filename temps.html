@@ -136,7 +136,14 @@
   </div>
   <div class="suites">
     <p class="cle">Le temps relatif recule ou saute. Le temps absolu avance toujours du même pas.</p>
-    <p>C’est pourquoi un logiciel garde le temps absolu, et ne calcule l’heure qu’au moment de l’afficher.</p>
+    <p>C’est pourquoi un logiciel stocke le temps absolu, fait ses calculs avec lui, et n’écrit l’heure qu’au moment de l’afficher.</p>
+    <p>Encore faut-il savoir pour quel endroit. Chaque date voyage donc avec son fuseau horaire, <span lang="en">timezone</span> en anglais&nbsp;:</p>
+    <table class="codages garder">
+      <tr><th scope="row">Temps absolu</th><td>1&nbsp;806&nbsp;755&nbsp;400</td></tr>
+      <tr><th scope="row">Fuseau horaire</th><td>Europe/Paris</td></tr>
+      <tr><th scope="row">Heure affichée</th><td>3 avril 2027, 14:30</td></tr>
+    </table>
+    <p>Si un seul logiciel de la chaîne perd le fuseau, l’heure de départ est perdue pour tous les suivants. Et noter «&nbsp;+2 heures&nbsp;» ne le remplace pas&nbsp;: Paris passe à +1 en hiver.</p>
   </div>
 </section>
 
@@ -148,13 +155,18 @@
       <tr><th scope="col">En France</th><th scope="col">Aux États-Unis</th></tr>
       <tr><td>3 avril</td><td>4 mars</td></tr>
     </table>
-    <p>La norme internationale ISO 8601 fixe un seul ordre, du plus grand au plus petit.</p>
+    <p>La norme internationale ISO 8601 fixe un seul ordre, du plus grand au plus petit. Au Japon, on écrit déjà les dates dans cet ordre&nbsp;: 2027/04/03.</p>
   </div>
   <div class="atelier">
     <div class="scene">
       <div class="iso">
+        <p class="ecriture"><span>Écriture ISO 8601</span><b id="i-ecriture"></b></p>
         <div id="i-morceaux" role="group" aria-label="Les morceaux de la date"></div>
-        <p class="chiffres" id="i-nombre"></p>
+        <dl id="i-lectures">
+          <div><dt>Sur place</dt><dd id="i-place"></dd></div>
+          <div><dt>Temps universel (UTC)</dt><dd id="i-utc"></dd></div>
+          <div><dt>Temps absolu</dt><dd id="i-nombre"></dd></div>
+        </dl>
       </div>
     </div>
     <div class="commandes">
