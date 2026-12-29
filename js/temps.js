@@ -1,7 +1,7 @@
 /* Chapitre du temps. Partout, l'état est un nombre : les secondes écoulées depuis le 1er janvier 1970
    à minuit UTC. Les dates et les heures affichées en sont toujours déduites. */
 (() => {
-  const { $, REDUIT, POLICE, milliers, creer, choix, inactif, toile, carre } = Commun;
+  const { $, REDUIT, POLICE, milliers, creer, choix, inactif, toile, carre, transition } = Commun;
   const HEURE = 3600, JOUR = 86400;
   const deux = n => String(n).padStart(2, '0');
   /* Un vrai signe moins, aussi large qu'un chiffre, et des espaces pleines : en grands chiffres
@@ -42,40 +42,72 @@
   function quartz() {
     const RYTHME = 32768;
     /* « reste » : combien de vibrations manquent encore quand on choisit cette vitesse. Au ralenti,
-       on commence juste avant que l'aiguille avance, sinon il faudrait l'attendre des heures. */
-    const VITESSES = [
-      { nom: 'Vitesse réelle', lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
-        texte: 'Le quartz et le compteur vont trop vite pour nos yeux. À 32\u00a0768, on repart de zéro et l’aiguille avance.' },
-      { nom: '100 fois plus lent', lenteur: 100, reste: RYTHME / 20, duree: 'Une seconde dure 1 min 40.',
-        texte: 'Le quartz est encore flou, mais on voit le compteur se remplir.' },
-      { nom: '20\u00a0000 fois plus lent', lenteur: 20000, reste: 8, duree: 'Une seconde dure plus de 5 heures.',
-        texte: 'On voit enfin le quartz vibrer. Chaque aller-retour ajoute 1 au compteur.' },
-    ];
-    const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420';
-    let vibrations = 0, vitesse = 0, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
+       on commence quatre secondes avant que l'aiguille avance, sinon il faudrait l'attendre 17 minutes. */
+    const REELLE = { lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
+      texte: 'Le compteur va trop vite pour nos yeux. À 32\u00a0768, il repart de zéro et l’aiguille avance.' };
+    const RALENTI = { lenteur: 1000, reste: 131, duree: 'Une seconde dure près de 17 minutes.',
+      texte: 'On voit le compteur monter jusqu’à 32\u00a0768, puis l’aiguille avancer.' };
+    const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420', CRISTAL = '#dfe6ff';
+    let vibrations = 0, vitesse = REELLE, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
 
-    /* Un diapason : deux branches qui s'écartent et se rapprochent ensemble. */
-    function diapason(g, x, y, t, ecart) {
-      const demi = t * 0.17, bas = y + t * 0.18;
-      g.beginPath();
-      g.moveTo(x - demi - ecart, y - t * 0.5);
-      g.lineTo(x - demi, bas);
-      g.lineTo(x + demi, bas);
-      g.lineTo(x + demi + ecart, y - t * 0.5);
-      g.moveTo(x, bas);
-      g.lineTo(x, y + t * 0.5);
-      g.stroke();
+    /* Le composant tel qu'on le trouve dans une montre, ouvert pour montrer l'intérieur : un boîtier de
+       métal, et dedans une lame de quartz fendue en deux branches, couvertes d'électrodes dorées. */
+    function lame(g, x, haut, t, ecart) {
+      const branche = t * 0.1, fente = t * 0.05, pied = haut + t * 0.42;
+      for (const cote of [-1, 1]) {
+        const bas = x + cote * fente / 2, sommet = bas + cote * ecart, large = cote * branche;
+        g.fillStyle = CRISTAL;
+        g.beginPath();
+        g.moveTo(sommet, haut);
+        g.lineTo(sommet + large, haut);
+        g.lineTo(bas + large, pied);
+        g.lineTo(bas, pied);
+        g.fill();
+        g.strokeStyle = SAFRAN;
+        g.lineWidth = branche * 0.4;
+        g.beginPath();
+        g.moveTo(sommet + large / 2, haut + t * 0.05);
+        g.lineTo(bas + large / 2, pied);
+        g.stroke();
+      }
     }
     function dessinerQuartz(g, x, y, t) {
-      const ampleur = t * 0.1;
-      g.strokeStyle = SAFRAN;
-      g.lineWidth = t * 0.13;
-      g.lineJoin = 'miter';
-      if (VITESSES[vitesse].lenteur > 1000) return diapason(g, x, y, t, ampleur * Math.sin(2 * Math.PI * vibrations));
-      // Trop rapide pour l'œil : on voit toutes les positions à la fois, sans clignotement.
-      g.globalAlpha = 0.28;
-      for (const e of [-1, -0.5, 0, 0.5, 1]) diapason(g, x, y, t, ampleur * e);
+      const haut = y - t / 2, large = t * 0.46, boitier = t * 0.74, dedans = haut + t * 0.08, socle = dedans + t * 0.42;
+      g.strokeStyle = BLANC;
+      g.fillStyle = '#ffffff1f';
+      g.lineWidth = Math.max(2, t * 0.014);
+      g.fillRect(x - large / 2, haut, large, boitier);
+      g.strokeRect(x - large / 2, haut, large, boitier);
+      // Le quartz bouge bien trop vite pour l'œil, même au ralenti : on voit toutes ses positions à la fois.
+      g.globalAlpha = 0.4;
+      for (const e of [0, 0.5, 1]) lame(g, x, dedans, t, t * 0.045 * e);
       g.globalAlpha = 1;
+      g.fillStyle = CRISTAL;
+      g.fillRect(x - t * 0.125, socle, t * 0.25, t * 0.14);
+      g.strokeStyle = SAFRAN; // les deux fils, par où passe le courant
+      g.lineWidth = t * 0.025;
+      for (const cote of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(x + cote * t * 0.075, socle);
+        g.lineTo(x + cote * t * 0.075, y + t / 2);
+        g.stroke();
+      }
+      g.fillStyle = BLANC;
+      g.fillRect(x - large / 2, haut + boitier - t * 0.07, large, t * 0.07);
+      legender(g, 'quartz', x + t * 0.14, dedans + t * 0.2, x + large / 2 + t * 0.12, t);
+      legender(g, 'boîtier', x + large / 2, haut + boitier - t * 0.12, x + large / 2 + t * 0.12, t);
+    }
+    function legender(g, mot, depuis, y, vers, t) {
+      g.fillStyle = g.strokeStyle = BLANC;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(depuis, y);
+      g.lineTo(vers, y);
+      g.stroke();
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.font = `500 ${Math.min(24, Math.max(13, t * 0.09))}px ${POLICE}`;
+      g.fillText(mot, vers + 5, y);
     }
     function dessinerCadran(g, x, y, t) {
       const r = t / 2, tour = 2 * Math.PI, angle = Math.floor(vibrations / RYTHME) % 60 / 60 * tour;
@@ -103,7 +135,7 @@
       g.fillStyle = BLANC;
       g.textBaseline = 'alphabetic';
       g.textAlign = 'left';
-      g.font = `650 ${haut * 0.62}px ${POLICE}`;
+      g.font = `650 ${haut * 0.56}px ${POLICE}`;
       g.fillText(nombre(compte), x, y + haut * 0.52);
       g.textAlign = 'right';
       g.font = `500 ${haut * 0.22}px ${POLICE}`;
@@ -119,7 +151,7 @@
       const large = Math.min(l - 32, h * 1.5, 900), x = (l - large) / 2;
       const dessin = Math.min(h * 0.54, large * 0.46), haut = Math.min(h * 0.27, large * 0.24);
       const vide = (h - dessin - haut) / 3;
-      dessinerQuartz(g, x + large * 0.24, vide + dessin / 2, dessin);
+      dessinerQuartz(g, x + dessin * 0.26, vide + dessin / 2, dessin);
       dessinerCadran(g, x + large - dessin / 2, vide + dessin / 2, dessin);
       dessinerCompteur(g, x, vide * 2 + dessin, large, haut);
     }
@@ -127,7 +159,7 @@
       // Après une longue pause du navigateur, on ne rattrape pas le temps perdu.
       const ecoule = Math.min(100, Math.max(0, maintenant - avant));
       avant = maintenant;
-      vibrations += ecoule / 1000 * RYTHME / VITESSES[vitesse].lenteur;
+      vibrations += ecoule / 1000 * RYTHME / vitesse.lenteur;
       dessiner();
       id = requestAnimationFrame(boucle);
     }
@@ -140,50 +172,56 @@
       avant = performance.now();
       id = requestAnimationFrame(boucle);
     }
-    function choisir(i) {
-      actif(vitesse = i);
-      const { duree, texte, reste } = VITESSES[i];
+    function choisir(v) {
+      vitesse = v;
+      const { duree, texte, reste } = v;
+      $('q-ralenti').textContent = v === RALENTI ? 'Vitesse réelle' : 'Ralentir 1\u00a0000 fois';
       vibrations = Math.ceil((vibrations + reste) / RYTHME) * RYTHME - reste;
       $('q-duree').textContent = duree;
       $('q-texte').textContent = texte;
     }
-    const actif = choix($('q-vitesses'), VITESSES.map(v => v.nom), i => { choisir(i); marche = true; regler(); });
+    $('q-ralenti').addEventListener('click', () => { choisir(vitesse === RALENTI ? REELLE : RALENTI); marche = true; regler(); });
     $('q-marche').addEventListener('click', () => { marche = !marche; regler(); });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; regler(); }).observe(canevas);
     redessiner(canevas, dessiner);
-    choisir(0);
+    choisir(REELLE);
     regler();
   }
 
-  /* ---------- Le compteur depuis 1970 ---------- */
+  /* ---------- Le compteur depuis 1970 ----------
+     Un voyage dans le temps : le nombre défile et la date suit, ou l'inverse, ce sont les deux
+     lectures d'un même état. */
   function compteur() {
-    const SAUTS = [
-      ['1 s', 1, 'Une seconde de plus ou de moins, c’est 1.'],
-      ['1 min', 60, 'Une minute, c’est 60 secondes.'],
-      ['1 h', HEURE, 'Une heure, c’est 60 × 60 = 3\u00a0600 secondes.'],
-      ['1 jour', JOUR, 'Un jour, c’est 24 × 3\u00a0600 = 86\u00a0400 secondes.'],
-      ['365 jours', 365 * JOUR, '365 jours, c’est 365 × 86\u00a0400 = 31\u00a0536\u00a0000 secondes.'],
-    ];
-    const MIN = -(2 ** 31), MAX = 4e9; // de 1901 à 2096
+    const MILLIARD = 1e9, DUREE = 1400; // en millisecondes, le temps d'un voyage
+    const DEBUT = Date.UTC(1930) / 1000, FIN = Date.UTC(2040) / 1000; // les bords de la ligne du temps
     const maintenant = () => Math.floor(Date.now() / 1000);
-    let n = maintenant(), saut = 3, direct = true, visible = false, minuterie = 0;
+    const MOMENTS = [
+      { nom: 'La Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
+        texte: 'Neil Armstrong marche sur la Lune. Avant 1970, le nombre est négatif.' },
+      { nom: 'Zéro', instant: () => 0, texte: 'Le point de départ, le même pour tous les ordinateurs qui comptent ainsi.' },
+      { nom: 'Un milliard', instant: () => MILLIARD, texte: 'Le compteur passe à dix chiffres, dans la nuit du 8 au 9 septembre 2001.' },
+      { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Le nombre augmente de 1 à chaque seconde.' },
+    ];
+    const curseur = $('c-voyage'), naissance = $('c-naissance');
+    let n = maintenant(), direct = true, actuel = null, arrivee = null, visible = false, minuterie = 0, arreterVoyage = () => {}, avantAppui = null;
 
-    const cases = ['jours', 'heures', 'minutes', 'secondes'].map(nom => {
-      const valeur = creer('b');
-      $('c-decoupe').append(creer('div', {}, valeur, ' ', creer('span', { textContent: nom })));
-      return valeur;
-    });
-    const actif = choix($('c-pas'), SAUTS.map(s => s[0]), i => { actif(saut = i); afficher(); });
+    const part = s => Math.min(1, Math.max(0, (s - DEBUT) / (FIN - DEBUT)));
+    const trait = creer('i');
+    $('c-epoque').append(trait, ...[1950, 1970, 1990, 2010, 2030].map(annee => {
+      const repere = creer('span', { textContent: annee, className: annee === 1970 ? 'zero' : '' });
+      repere.style.setProperty('--ici', part(Date.UTC(annee) / 1000));
+      return repere;
+    }));
 
     function afficher() {
-      const reste = n - Math.floor(n / JOUR) * JOUR; // reste positif, même avant 1970
-      const parts = [Math.floor(n / JOUR), Math.floor(reste / HEURE), Math.floor(reste % HEURE / 60), reste % 60];
+      const [de, a] = [part(0), part(n)].sort((x, y) => x - y);
       $('c-nombre').textContent = nombre(n);
-      cases.forEach((c, i) => { c.textContent = nombre(parts[i]); });
-      $('c-date').textContent = `${dateComplete(n)} UTC`;
-      inactif($('c-moins'), n - SAUTS[saut][1] < MIN);
-      inactif($('c-plus'), n + SAUTS[saut][1] > MAX);
-      $('c-direct').setAttribute('aria-pressed', String(direct));
+      $('c-date').textContent = dateComplete(n);
+      trait.style.setProperty('--de', de);
+      trait.style.setProperty('--a', a);
+      trait.className = n < 0 ? 'avant' : '';
+      curseur.value = Math.floor(n / JOUR);
+      curseur.setAttribute('aria-valuetext', `${lire(n).date}, nombre ${nombre(n)}`);
     }
     /* On attend la prochaine seconde entière au lieu de compter 1000 ms : aucun retard ne s'accumule. */
     function battre() {
@@ -193,23 +231,65 @@
       afficher();
       minuterie = setTimeout(battre, 1000 - Date.now() % 1000);
     }
-    function aller(vers, texte, enDirect = false) {
-      n = vers;
-      direct = enDirect;
-      annoncer('c-texte', texte, `${nombre(n)}, ${dateComplete(n)}`);
+    /* Tout nouveau geste interrompt le voyage en cours et le direct. */
+    function partir(texte, moment = null) {
+      arreterVoyage();
+      clearTimeout(minuterie);
+      direct = false;
+      actuel = moment;
+      arrivee = null;
+      boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(MOMENTS[i] === moment)));
+      $('c-texte').textContent = texte;
+    }
+    function voyager(vers, texte, moment) {
+      partir(texte, moment);
+      const depart = n;
+      arrivee = vers;
+      arreterVoyage = transition(DUREE, p => {
+        const doux = p * p * (3 - 2 * p); // démarre et s'arrête en douceur
+        n = Math.round(depart + (vers - depart) * doux);
+        afficher();
+        if (p === 1 && moment?.direct) { direct = true; battre(); }
+      });
+    }
+
+    const boutons = MOMENTS.map(m => {
+      const b = creer('button', { type: 'button', className: 'btn', textContent: m.nom });
+      b.addEventListener('click', () => voyager(m.instant(), m.texte, m));
+      return b;
+    });
+    $('c-moments').append(...boutons);
+
+    curseur.min = DEBUT / JOUR;
+    curseur.max = FIN / JOUR;
+    /* Un doigt qui traverse le curseur pour faire défiler la page ne doit pas non plus arrêter le direct.
+       commun.js remet la valeur du curseur ; on passe après lui, sur « window », pour remettre le reste. */
+    curseur.addEventListener('pointerdown', () => { avantAppui = { n: arrivee ?? n, texte: $('c-texte').textContent, moment: actuel }; });
+    addEventListener('pointercancel', e => {
+      if (e.target !== curseur || !avantAppui) return;
+      partir(avantAppui.texte, avantAppui.moment);
+      n = avantAppui.n; // un voyage interrompu ainsi va droit à son arrivée
+      direct = Boolean(actuel?.direct);
       afficher();
       battre();
-    }
-    const DIRECT = 'C’est l’instant présent. Le nombre augmente de 1 à chaque seconde.';
-    for (const [id, sens] of [['c-moins', -1], ['c-plus', 1]]) {
-      $(id).addEventListener('click', () => aller(n + sens * SAUTS[saut][1],
-        `${SAUTS[saut][2]}${n < JOUR && n + sens * SAUTS[saut][1] < 0 ? ' Avant 1970, le nombre est négatif.' : ''}`));
-    }
-    $('c-zero').addEventListener('click', () => aller(0, 'Le point de départ. Tout ce qui s’est passé avant porte un nombre négatif.'));
-    $('c-direct').addEventListener('click', () => aller(maintenant(), DIRECT, true));
+    });
+    curseur.addEventListener('input', () => {
+      partir('Un jour de plus, c’est 24 × 3\u00a0600 = 86\u00a0400 secondes de plus.');
+      n = curseur.value * JOUR;
+      afficher();
+    });
+    naissance.min = '1902-01-01';
+    naissance.max = new Date().toISOString().slice(0, 10);
+    naissance.addEventListener('input', () => {
+      if (!naissance.value || !naissance.validity.valid) return; // une année tapée à moitié
+      const jour = naissance.valueAsNumber / 1000, fete = jour + MILLIARD;
+      voyager(jour, `Votre milliardième seconde de vie ${fete < maintenant() ? 'est passée' : 'arrivera'} le ${lire(fete).date}, vers 31 ans et 8 mois.`);
+    });
+
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; battre(); }).observe($('c-nombre'));
-    actif(saut);
-    aller(n, DIRECT, true);
+    partir(MOMENTS.at(-1).texte, MOMENTS.at(-1));
+    direct = true;
+    afficher();
   }
 
   /* ---------- Un instant, plusieurs heures ---------- */
@@ -387,7 +467,7 @@
       { nom: 'heure', largeur: 11, unite: 'une heure', changer: s => plusTard(s * HEURE), valeur: () => `${deux(d.getUTCHours())}:30:00`,
         titre: 'L’heure, de 00 à 23', texte: () => 'Heures, minutes, secondes. Compter sur 24 heures évite de préciser matin ou après-midi.' },
       { nom: 'décalage', largeur: 9, unite: 'une heure', valeur: () => `${signe()}${deux(Math.abs(ecart))}:00`,
-        titre: 'Le décalage avec UTC', texte: () => 'L’heure écrite reste la même, mais le nombre change\u00a0: 14:30 à Paris et 14:30 à Tokyo ne sont pas le même instant.' },
+        titre: 'Le décalage avec UTC', texte: () => 'Sans lui, l’heure écrite reste un temps relatif\u00a0: 14:30 à Paris et 14:30 à Tokyo ne sont pas le même instant.' },
     ];
     const nomDuMois = () => d.toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' });
     const DECALAGE = MORCEAUX.at(-1);

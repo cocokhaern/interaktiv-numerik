@@ -32,13 +32,15 @@
 <section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
-    <p>Dans une montre, un minuscule morceau de quartz vibre comme un diapason&nbsp;: 32&nbsp;768 fois par seconde, toujours au même rythme. La montre n’a plus qu’à compter.</p>
+    <p>Dans une montre, la pile fait vibrer un minuscule morceau de quartz&nbsp;: 32&nbsp;768 fois par seconde, toujours au même rythme. La montre n’a plus qu’à compter.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un compteur ajoute 1 à chaque vibration, et l’aiguille avance d’un cran quand il atteint 32 768."></canvas></div>
     <div class="commandes">
-      <div class="vues serrees" id="q-vitesses" role="group" aria-label="Vitesse"></div>
-      <div class="rang"><button type="button" class="btn" id="q-marche"></button></div>
+      <div class="rang">
+        <button type="button" class="btn" id="q-ralenti"></button>
+        <button type="button" class="btn" id="q-marche"></button>
+      </div>
       <p class="cle" id="q-duree"></p>
       <p id="q-texte" aria-live="polite"></p>
     </div>
@@ -52,42 +54,49 @@
 <section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
-    <p>Compter les secondes ne suffit pas&nbsp;: il faut aussi savoir d’où l’on part. Pour la plupart des ordinateurs, c’est le 1<sup>er</sup> janvier 1970 à minuit. Cette heure est donnée en UTC, l’heure de référence du monde entier.</p>
+    <p>Compter les secondes ne suffit pas&nbsp;: il faut aussi savoir d’où l’on part. Pour la plupart des ordinateurs, c’est le 1<sup>er</sup> janvier 1970 à minuit. Chaque instant a donc son nombre, positif après cette date, négatif avant.</p>
   </div>
   <div class="atelier">
     <div class="scene">
       <div class="compteur">
+        <p class="unite">Secondes depuis 1970</p>
         <p class="grand" id="c-nombre"></p>
-        <div class="decoupe" id="c-decoupe"></div>
         <p class="date" id="c-date"></p>
+        <div class="epoque" id="c-epoque" aria-hidden="true"></div>
       </div>
     </div>
     <div class="commandes">
-      <div class="vues serrees" id="c-pas" role="group" aria-label="Durée du saut"></div>
-      <div class="rang">
-        <button type="button" class="btn" id="c-moins">Reculer</button>
-        <button type="button" class="btn" id="c-plus">Avancer</button>
-        <button type="button" class="btn" id="c-zero">Zéro</button>
-        <button type="button" class="btn" id="c-direct">Maintenant</button>
-      </div>
+      <input type="range" id="c-voyage" aria-label="Voyager dans le temps">
+      <div class="glissiere" id="c-moments" role="group" aria-label="Moments"></div>
+      <div class="naissance"><label class="nom" for="c-naissance">Votre naissance</label><input class="saisie" type="date" id="c-naissance"></div>
       <p id="c-texte" aria-live="polite"></p>
     </div>
   </div>
   <div class="suites">
-    <p>Pour trouver la date, l’ordinateur divise. Il y a 86&nbsp;400 secondes dans un jour, 3&nbsp;600 dans une heure et 60 dans une minute.</p>
-    <p>Votre montre n’affiche sans doute pas la même heure&nbsp;: elle ajoute le décalage de votre pays.</p>
+    <p class="cle">Ce nombre est un temps absolu&nbsp;: au même instant, il est le même partout dans le monde.</p>
+    <p>L’heure de votre montre est un temps relatif&nbsp;: la façon d’écrire cet instant là où vous êtes.</p>
+    <div class="schema">
+      <p><span>Temps absolu</span><b>1&nbsp;000&nbsp;000&nbsp;000</b></p>
+      <ul>
+        <li><span>New York</span> <b>21:46</b> <span>8 sept. 2001</span></li>
+        <li><span>Paris</span> <b>03:46</b> <span>9 sept. 2001</span></li>
+        <li><span>Tokyo</span> <b>10:46</b> <span>9 sept. 2001</span></li>
+      </ul>
+      <p>Temps relatif</p>
+    </div>
+    <p>L’heure affichée dans cet atelier est le temps universel, ou UTC. C’est l’heure de Londres en hiver, et celle qu’utilise l’aviation dans le monde entier. Votre pays y applique un décalage horaire.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="villes" aria-labelledby="t-villes">
   <div class="texte">
     <h2 id="t-villes">Un instant, plusieurs heures</h2>
-    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. Chaque pays appartient donc à un fuseau horaire, qui dit combien d’heures ajouter à l’heure UTC, ou lui retirer.</p>
+    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. L’instant est le même, mais on ne l’écrit pas pareil. Chaque pays appartient donc à un fuseau horaire, qui dit combien d’heures ajouter au temps universel, ou lui retirer.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="v-carte" role="img" aria-label="Une carte du monde, avec le jour, la nuit et l’heure de cinq villes"></canvas></div>
     <div class="commandes">
-      <div class="champ"><label for="v-instant">Nombre <output id="v-nombre" for="v-instant"></output></label><input type="range" id="v-instant" min="0" max="96"></div>
+      <div class="champ"><label for="v-instant">Temps absolu <output id="v-nombre" for="v-instant"></output></label><input type="range" id="v-instant" min="0" max="96"></div>
       <div class="vues serrees" id="v-villes" role="group" aria-label="Ville"></div>
       <div aria-live="polite">
         <p class="cle chiffres" id="v-heure"></p>
@@ -96,8 +105,9 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Un seul nombre pour toute la planète&nbsp;: seule la façon de l’afficher change d’une ville à l’autre.</p>
+    <p class="cle">Le temps absolu est le même pour toute la planète. Le temps relatif change d’une ville à l’autre.</p>
     <p>Les fuseaux suivent les frontières plus que le Soleil. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30. La Chine, large de 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
+    <p>Certains pays changent même de décalage en cours d’année. La nuit du changement réserve une surprise.</p>
   </div>
 </section>
 
@@ -111,7 +121,7 @@
     <div class="scene">
       <div class="nuit">
         <p><span>À Paris</span><b id="d-heure"></b></p>
-        <p><span>Nombre</span><b id="d-nombre"></b></p>
+        <p><span>Temps absolu</span><b id="d-nombre"></b></p>
         <div class="frise" id="d-frise" aria-hidden="true"></div>
       </div>
     </div>
@@ -125,8 +135,8 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">L’heure affichée recule ou saute. Le nombre, lui, avance toujours du même pas.</p>
-    <p>C’est pourquoi un logiciel garde le nombre, et ne calcule l’heure qu’au moment de l’afficher.</p>
+    <p class="cle">Le temps relatif recule ou saute. Le temps absolu avance toujours du même pas.</p>
+    <p>C’est pourquoi un logiciel garde le temps absolu, et ne calcule l’heure qu’au moment de l’afficher.</p>
   </div>
 </section>
 
@@ -206,7 +216,7 @@
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un instant est un nombre de secondes, le même partout dans le monde. La date et l’heure n’en sont qu’une lecture, qui dépend du lieu, de la saison et de l’écriture choisie.</p>
+  <p>Un instant est un nombre de secondes, le même partout dans le monde&nbsp;: c’est le temps absolu. La date et l’heure sont un temps relatif, qui dépend du lieu et de la saison.</p>
   <p>Un seul nombre suffit donc pour un instant. Pour une couleur, il en faut trois.</p>
 </section>
 
@@ -225,6 +235,13 @@
       <div>
         <p>Ce point de départ vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Son premier compteur partait de 1971 et comptait soixante fois par seconde. À ce rythme, quatre octets étaient pleins au bout de deux ans et demi.</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ont choisi une date ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Du nombre à la date, quelques divisions</summary>
+      <div>
+        <p>Il y a 86&nbsp;400 secondes dans un jour, 3&nbsp;600 dans une heure et 60 dans une minute. L’ordinateur divise donc le nombre par 86&nbsp;400 pour compter les jours, puis il découpe le reste en heures, en minutes et en secondes.</p>
+        <p>Il range ensuite ces jours dans les années et les mois, sans oublier les années bissextiles.</p>
       </div>
     </details>
     <details>
