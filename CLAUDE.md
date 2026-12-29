@@ -100,7 +100,7 @@ Le ton est celui de quelqu'un qui aime son sujet et l'explique à un ami curieux
 - Rien de trop oral. « Du coup » est interdit, comme les tournures familières ou datées (« il arrive de drôles de choses », « pas mal de ») et les phrases qui reprennent leur sujet (« l'heure, il ne s'en occupe qu'à la fin », « ce nombre, c'est… »).
 - En gras (`<strong>`), les notions et les conclusions à retenir : un morceau de phrase, rarement une phrase entière, dans chaque sous-chapitre et dans « À retenir ». Celui qui ne lit que le gras doit saisir l'idée. Les textes qui changent dans un atelier restent sans gras.
 
-Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception. Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
+Un texte apprend quelque chose au visiteur, ou il disparaît. N'écris ni mode d'emploi (« Touchez une case »), ni légende qui décrit l'écran, ni justification d'un choix de conception, ni titre qui résume ou compte ce que le site contient (« en six chapitres »). Un exercice ou un tableau se comprend par son dessin : si ce n'est pas le cas, corrige le dessin (un nom de rangée, un libellé de bouton, un état choisi au départ).
 
 Une exception, voulue par le mainteneur : une zone réservée qui resterait vide avant le premier geste porte une invitation courte à essayer (« Écrivez un nombre dans la case de votre choix : les trois autres suivent »). Elle laisse sa place à l'explication dès qu'il y a quelque chose à expliquer.
 
