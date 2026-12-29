@@ -23,19 +23,20 @@
 <main id="contenu">
 <header class="entree">
   <h1>Entrez dans un fichier image</h1>
-  <p>Un ordinateur ne sait pas ce que contient un fichier, car il n’y trouve que des <button type="button" class="mot" data-mot="octet">octets</button>. <strong>C’est le format qui donne un sens à chacun.</strong> Prenons toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Son format, BMP, range en général les <button type="button" class="mot" data-mot="pixel">pixels</button> tels quels, sans les <button type="button" class="mot" data-mot="compression">compresser</button>, et on peut donc les lire un par un.</p>
+  <p>Un ordinateur ne sait pas ce que contient un fichier, car il n’y trouve que des <button type="button" class="mot" data-mot="octet">octets</button> les uns derrière les autres. <strong>C’est le format qui donne un sens à chacun.</strong></p>
+  <p>Et ne vous fiez pas trop à son nom&nbsp;! L’extension, ces quelques lettres après le point, n’est qu’une étiquette. <strong>On peut donner n’importe quelle extension à n’importe quel fichier</strong>, et pas un octet ne change.</p>
   <table class="codages">
-    <tr><th scope="row">Place</th><th scope="col">1<sup>er</sup> octet</th><th scope="col">19<sup>e</sup> octet</th><th scope="col">55<sup>e</sup> octet</th></tr>
-    <tr><th scope="row">Nombre</th><td>66</td><td>24</td><td>82</td></tr>
-    <tr><th scope="row">Sens</th><td>la lettre B</td><td>24 pixels de large</td><td>le bleu du premier pixel</td></tr>
+    <tr><th scope="row">Nom</th><th scope="col">toucan.bmp</th><th scope="col">toucan.jpg</th><th scope="col">toucan.txt</th></tr>
+    <tr><th scope="row">Octets</th><td>66 77…</td><td>66 77…</td><td>66 77…</td></tr>
+    <tr><th scope="row">Format</th><td>BMP</td><td>BMP</td><td>BMP</td></tr>
   </table>
 </header>
 
 <section class="sous-chapitre" id="lecture" aria-labelledby="t-lecture">
   <div class="texte">
     <h2 id="t-lecture">Les octets défilent, l’image se dessine</h2>
-    <p>Le fichier commence par un petit mode d’emploi de 54 octets, sur lequel on reviendra. <strong>Tout le reste, ce sont les pixels, à raison de trois octets chacun.</strong></p>
-    <p>Leur ordre a de quoi surprendre&nbsp;! On commence en bas à gauche, comme sur un graphique dont l’axe monte, et chaque pixel est rangé à l’envers&nbsp;: bleu, vert, rouge.</p>
+    <p>Voici toucan.bmp, un vrai fichier de <span id="f-taille"></span> octets. Le format BMP range en général les <button type="button" class="mot" data-mot="pixel">pixels</button> sans les <button type="button" class="mot" data-mot="compression">compresser</button>. Après un mode d’emploi de 54 octets, <strong>tout le reste contient les pixels, sur trois octets chacun</strong>.</p>
+    <p>Leur ordre surprendLeur ordre a de quoi surprendre&nbsp;!nbsp;! On commence en bas à gauche, comme sur un graphique dont l’axe monte, et chaque pixel est rangé à l’envers&nbsp;: bleu, vert, rouge.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -110,9 +111,9 @@
       </div>
     </details>
     <details>
-      <summary>Renommer un fichier ne le transforme pas</summary>
+      <summary>Comment un logiciel reconnaît-il un format&nbsp;?</summary>
       <div>
-        <p>Si vous renommez toucan.bmp en toucan.jpg, pas un octet ne change. Un logiciel qui lit la signature «&nbsp;BM&nbsp;» y reconnaît toujours un BMP, mais un autre, qui se fie au nom, peut refuser de l’ouvrir.</p>
+        <p>Certains logiciels se fient à l’extension, et peuvent donc refuser d’ouvrir toucan.jpg. D’autres lisent les premiers octets du fichier, que l’on appelle sa signature. Ils y trouvent les lettres «&nbsp;BM&nbsp;», et reconnaissent un BMP quel que soit son nom.</p>
         <p>Beaucoup de formats se présentent ainsi dès leurs premiers octets. Un PNG contient les lettres PNG, un PDF commence par %PDF, et un fichier ZIP par PK, les initiales de Phil Katz, son inventeur.</p>
       </div>
     </details>

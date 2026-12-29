@@ -35,3 +35,7 @@
   .examen .codes dd{font-size:1em}
   .champs .btn{flex:var(--octets) 1 calc(var(--octets)*26px);padding-inline:4px} /* deux fois plus d'octets, deux fois plus large */
 }
+
+/* ---------- Les noms du même fichier ---------- */
+.codages th{font-stretch:75%} /* étroit : trois noms de fichier tiennent côte à côte sur un petit téléphone */
+.codages [scope=row]{width:19%}

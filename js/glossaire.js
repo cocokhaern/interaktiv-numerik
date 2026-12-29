@@ -41,6 +41,7 @@
       fichier: ['Fichier', 'Une suite d’octets qui porte un nom et que l’ordinateur garde, même éteint.'],
       format: ['Format', 'L’accord qui dit ce que signifie chaque octet d’un fichier. BMP, PNG et PDF sont des formats.'],
       entete: ['En-tête', 'Les premiers octets d’un fichier\u00a0: un mode d’emploi pour lire tous les autres.'],
+      extension: ['Extension', 'Les quelques lettres après le point, dans le nom d’un fichier. Elles annoncent un format, mais ne le garantissent pas.'],
       signature: ['Signature', 'Quelques octets, au début d’un fichier, qui permettent de reconnaître son format.'],
       bmp: ['BMP', 'Un format d’image simple, qui range en général les pixels tels quels.'],
       compression: ['Compression', 'Une façon d’écrire la même information avec moins d’octets, parfois en perdant des détails.'],
