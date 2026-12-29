@@ -1,5 +1,10 @@
 /* Chapitre du temps. */
 
+/* Le gras porte les idées à retenir. Une phrase clé est déjà grasse en entier : on l'allège,
+   pour que son passage le plus important ressorte aussi. */
+.texte strong,.suites strong,.logiciels strong,.conclusion strong,.entree strong{font-weight:700}
+.suites .cle{font-weight:450}
+
 /* ---------- Le quartz ---------- */
 #quartz{--commandes:11.8rem;--ideale:330px}
 #q-montre{width:100cqw;height:100cqh}

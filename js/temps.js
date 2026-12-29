@@ -44,9 +44,9 @@
     /* « reste » : combien de vibrations manquent encore quand on choisit cette vitesse. Au ralenti,
        on commence quatre secondes avant que l'aiguille avance, sinon il faudrait l'attendre 17 minutes. */
     const REELLE = { lenteur: 1, reste: RYTHME, duree: 'Une seconde dure une seconde.',
-      texte: 'Le diviseur compte les vibrations. À 32\u00a0768, il envoie un signal à l’aiguille et repart de zéro.' };
+      texte: 'Le diviseur compte les vibrations. Arrivé à 32\u00a0768, il prévient l’aiguille et repart de zéro.' };
     const RALENTI = { lenteur: 1000, reste: 131, duree: 'Une seconde dure près de 17 minutes.',
-      texte: 'Le compte monte jusqu’à 32\u00a0768, le signal part, et l’aiguille avance.' };
+      texte: 'On voit le compte monter\u00a0: à 32\u00a0768 le signal part, et l’aiguille avance.' };
     const canevas = $('q-montre'), SAFRAN = '#f4ab25', BLANC = '#fff', ENCRE = '#1a1420', CRISTAL = '#dfe6ff';
     let vibrations = 0, vitesse = REELLE, marche = !REDUIT.matches, visible = false, id = 0, avant = 0;
 
@@ -235,10 +235,10 @@
     const maintenant = () => Math.floor(Date.now() / 1000);
     const MOMENTS = [
       { nom: 'La Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
-        texte: 'Neil Armstrong marche sur la Lune. Avant 1970, le nombre est négatif.' },
-      { nom: 'Zéro', instant: () => 0, texte: 'Le point de départ, le même pour tous les ordinateurs qui comptent ainsi.' },
-      { nom: 'Un milliard', instant: () => MILLIARD, texte: 'Le compteur passe à dix chiffres, dans la nuit du 8 au 9 septembre 2001.' },
-      { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Le nombre augmente de 1 à chaque seconde.' },
+        texte: 'Neil Armstrong pose le pied sur la Lune. On est avant 1970, donc le nombre est négatif.' },
+      { nom: 'Zéro', instant: () => 0, texte: 'Tout part d’ici, pour tous les ordinateurs qui comptent de cette façon.' },
+      { nom: 'Un milliard', instant: () => MILLIARD, texte: 'Dans la nuit du 8 au 9 septembre 2001, le compteur est passé à dix chiffres.' },
+      { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Et là, c’est maintenant\u00a0: le nombre prend 1 à chaque seconde.' },
     ];
     const curseur = $('c-voyage'), naissance = $('c-naissance');
     let n = maintenant(), direct = true, actuel = null, arrivee = null, visible = false, minuterie = 0, arreterVoyage = () => {}, avantAppui = null;
@@ -312,7 +312,7 @@
       battre();
     });
     curseur.addEventListener('input', () => {
-      partir('Un jour de plus, c’est 24 × 3\u00a0600 = 86\u00a0400 secondes de plus.');
+      partir('Quand on avance d’un jour, on ajoute 24 × 3\u00a0600 secondes, soit 86\u00a0400.');
       n = curseur.value * JOUR;
       afficher();
     });
@@ -441,7 +441,7 @@
       const { heure } = lire(n, ZONE), ete = enEte(n), apres = n >= NUITS[nuit].bascule;
       const regle = ete ? 'Heure d’été\u00a0: on ajoute 2 h à l’heure UTC.' : 'Heure d’hiver\u00a0: on ajoute 1 h à l’heure UTC.';
       if (nuit === 0 && heure.startsWith('02')) return `${apres ? 'Second' : 'Premier'} passage à ${heure}. ${regle}`;
-      if (nuit === 1 && apres) return `${regle} L’affichage saute de 01:59 à 03:00\u00a0: 02:30 n’existe pas.`;
+      if (nuit === 1 && apres) return `${regle} On passe directement de 01:59 à 03:00, donc 02:30 n’existe pas\u00a0!`;
       return regle;
     }
     function dessinerFrise() {
@@ -483,23 +483,23 @@
      vaut jusqu'à la date de sa dernière colonne. L'heure affichée, elle, vient du navigateur, qui en a une copie. */
   const LIEUX = [
     { nom: 'Samoa, 2011', ville: 'Apia, capitale des Samoa', bascule: 1325239200, ligne: 3,
-      avant: 'La table donne −11 h, plus une heure d’été. Cette ligne s’arrête ce jeudi, à minuit.',
-      apres: 'La ligne suivante donne +13 h. Une seconde après jeudi, c’est samedi\u00a0: 24 heures ont sauté.',
+      avant: 'La table donne −11 h, plus une heure d’été, et cette ligne s’arrête ce jeudi à minuit.',
+      apres: 'Ligne suivante\u00a0: +13 h. On était jeudi, et nous voilà samedi\u00a0: 24 heures ont sauté\u00a0!',
       table: [
         ['Pacific/Apia', [['12:33:04', '-', 'LMT', '1892 Jul 5'], ['-11:26:56', '-', 'LMT', '1911'], ['-11:30', '-', '%z', '1950'], ['-11:00', 'WS', '%z', '2011 Dec 29 24:00'], ['13:00', 'WS', '%z', '']]],
         ['Pacific/Guadalcanal', [['10:39:48', '-', 'LMT', '1912 Oct 1'], ['11:00', '-', '%z', '']]],
         ['Pacific/Fakaofo', [['-11:24:56', '-', 'LMT', '1901'], ['-11:00', '-', '%z', '2011 Dec 30'], ['13:00', '-', '%z', '']]],
       ] },
     { nom: 'Paris, 1940', ville: 'Paris', bascule: -932436000, ligne: 2,
-      avant: 'Paris vit à l’heure de Londres\u00a0: aucun décalage avec UTC, plus une heure d’été.',
-      apres: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin\u00a0: une heure de plus.',
+      avant: 'Paris vit à l’heure de Londres\u00a0: aucun décalage avec UTC, à part l’heure d’été.',
+      apres: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin, soit une heure de plus.',
       table: [
         ['Europe/Paris', [['0:09:21', '-', 'LMT', '1891 Mar 16'], ['0:09:21', '-', 'PMT', '1911 Mar 11'], ['0:00', 'France', 'WE%sT', '1940 Jun 14 23:00'], ['1:00', 'C-Eur', 'CE%sT', '1944 Aug 25'], ['0:00', 'France', 'WE%sT', '1945 Sep 16 3:00'], ['1:00', 'France', 'CE%sT', '1977'], ['1:00', 'EU', 'CE%sT', '']]],
         ['Europe/Berlin', [['0:53:28', '-', 'LMT', '1893 Apr'], ['1:00', 'C-Eur', 'CE%sT', '1945 May 24 2:00'], ['1:00', 'SovietZone', 'CE%sT', '1946'], ['1:00', 'Germany', 'CE%sT', '1980'], ['1:00', 'EU', 'CE%sT', '']]],
       ] },
     { nom: 'Corée, 2015', ville: 'Pyongyang, capitale de la Corée du Nord', bascule: 1439564400, ligne: 3,
-      avant: 'Pyongyang partage l’heure de Séoul et de Tokyo\u00a0: 9 heures d’avance sur UTC.',
-      apres: 'Les horloges reculent d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.',
+      avant: 'Pyongyang a la même heure que Séoul et Tokyo, 9 heures d’avance sur UTC.',
+      apres: 'On recule d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.',
       table: [
         ['Asia/Pyongyang', [['8:23:00', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Aug 24'], ['9:00', '-', 'KST', '2015 Aug 15 00:00'], ['8:30', '-', 'KST', '2018 May 4 23:30'], ['9:00', '-', 'KST', '']]],
         ['Asia/Seoul', [['8:27:52', '-', 'LMT', '1908 Apr 1'], ['8:30', '-', 'KST', '1912 Jan 1'], ['9:00', '-', 'JST', '1945 Sep 8'], ['9:00', 'ROK', 'K%sT', '1954 Mar 21'], ['8:30', 'ROK', 'K%sT', '1961 Aug 10'], ['9:00', 'ROK', 'K%sT', '']]],
@@ -557,17 +557,17 @@
        un morceau du précédent : il reste hors du morceau, sinon « -04 » se lirait comme un nombre négatif. */
     const MORCEAUX = [
       { nom: 'année', avant: '', unite: 'un an', changer: s => ajouterMois(12 * s), valeur: () => d.getUTCFullYear(),
-        titre: 'L’année, sur quatre chiffres', texte: () => 'Avec 27 seulement, on ne saurait pas s’il s’agit de 1927 ou de 2027.' },
+        titre: 'L’année, toujours sur quatre chiffres', texte: () => 'Avec 27 tout court, on ne saurait pas si on parle de 1927 ou de 2027.' },
       { nom: 'mois', avant: '-', unite: 'un mois', changer: ajouterMois, valeur: () => deux(d.getUTCMonth() + 1),
-        titre: 'Le mois, toujours en deuxième', texte: () => `Aucun doute possible\u00a0: ${deux(d.getUTCMonth() + 1)} est ici le mois ${/^[ao]/.test(nomDuMois()) ? 'd’' : 'de '}${nomDuMois()}. Les tirets ne font que séparer.` },
+        titre: 'Le mois, toujours en deuxième', texte: () => `Plus de doute possible\u00a0: ${deux(d.getUTCMonth() + 1)}, c’est le mois ${/^[ao]/.test(nomDuMois()) ? 'd’' : 'de '}${nomDuMois()}. Et les tirets ne sont là que pour séparer.` },
       { nom: 'jour', avant: '-', unite: 'un jour', changer: s => plusTard(s * JOUR), valeur: () => deux(d.getUTCDate()),
-        titre: 'Le jour, en dernier', texte: () => 'Du plus grand au plus petit\u00a0: rangées par ordre alphabétique, ces dates se retrouvent aussi dans l’ordre du temps.' },
+        titre: 'Le jour, en dernier', texte: () => 'Comme on va du plus grand au plus petit, trier ces dates par ordre alphabétique suffit à les remettre dans l’ordre du temps.' },
       { nom: 'T', avant: '', valeur: () => 'T',
-        titre: 'La lettre T, pour «\u00a0time\u00a0»', texte: () => 'Elle sépare la date de l’heure, sans laisser d’espace au milieu.' },
+        titre: 'La lettre T, comme «\u00a0time\u00a0»', texte: () => 'Elle sert juste à séparer la date de l’heure sans mettre d’espace.' },
       { nom: 'heure', avant: '', unite: 'une heure', changer: s => plusTard(s * HEURE), valeur: () => `${heure(d)}:00`,
-        titre: 'L’heure, de 00 à 23', texte: () => 'Heures, minutes, secondes. Compter sur 24 heures évite de préciser matin ou après-midi.' },
+        titre: 'L’heure, de 00 à 23', texte: () => 'Heures, minutes, secondes. Et comme on compte sur 24 heures, pas besoin de préciser matin ou après-midi.' },
       { nom: 'décalage', avant: '', unite: 'une heure', valeur: () => `${ecart < 0 ? '-' : '+'}${deux(Math.abs(ecart))}:00`,
-        titre: 'Le décalage avec UTC', texte: () => `${ecart ? `Ici, les montres ont ${enHeures(Math.abs(ecart))} ${ecart > 0 ? 'd’avance' : 'de retard'} sur UTC` : 'Ici, les montres sont à l’heure UTC'}, l’heure de Londres en hiver. Sans lui, l’instant reste inconnu.` },
+        titre: 'Le décalage avec UTC', texte: () => `${ecart ? `Ici, les montres ont ${enHeures(Math.abs(ecart))} ${ecart > 0 ? 'd’avance' : 'de retard'} sur UTC` : 'Ici, les montres sont à l’heure UTC'}, l’heure de Londres en hiver. Sans ça, on ne sait pas de quel instant on parle.` },
     ];
     const nomDuMois = () => d.toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' });
     const DECALAGE = MORCEAUX.at(-1);
@@ -612,11 +612,11 @@
     function expliquer() {
       const reste = MAX - n;
       if (taille === 1) return reste >= 0
-        ? 'Avec huit octets, les cases de gauche attendent, vides.'
-        : 'Rien ne déborde. Avec huit octets, il y a de la place pour 292 milliards d’années.';
+        ? 'Avec huit octets, il reste plein de cases libres à gauche.'
+        : 'Rien ne déborde\u00a0! Avec huit octets, on a de la place pour 292 milliards d’années.';
       if (reste > 0) return `Encore ${reste} seconde${reste > 1 ? 's' : ''} avant la limite.`;
-      if (reste === 0) return 'La limite\u00a0: un 0 pour le signe, puis trente et un 1. C’est le plus grand nombre possible.';
-      return 'La retenue est arrivée jusqu’au signe. Le nombre devient négatif, et l’ordinateur affiche une date de 1901.';
+      if (reste === 0) return 'On touche la limite\u00a0: un 0 pour le signe, puis trente et un 1. Impossible d’écrire un nombre plus grand.';
+      return 'La retenue est remontée jusqu’au signe\u00a0: le nombre devient négatif, et l’ordinateur affiche une date de 1901\u00a0!';
     }
     function afficher() {
       const bitsTous = BigInt.asUintN(TAILLES[taille][1], BigInt(n)).toString(2).padStart(TAILLES[taille][1], '0');

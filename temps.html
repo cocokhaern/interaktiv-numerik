@@ -22,7 +22,7 @@
 <main id="contenu">
 <header class="entree">
   <h1>Une date, c’est un nombre de secondes</h1>
-  <p>Un ordinateur ne sait pas ce qu’est un mardi, un matin ou un anniversaire. Il sait seulement compter. Il compte donc les secondes depuis un point de départ commun, et il en déduit la date et l’heure.</p>
+  <p>Un mardi, un matin, un anniversaire&nbsp;: pour un ordinateur, tout ça ne veut rien dire, car il ne sait que compter. Alors <strong>il compte les secondes depuis un point de départ commun</strong>, et il retrouve la date et l’heure à partir de ce seul nombre.</p>
   <table class="codages">
     <tr><th scope="row">Date</th><th scope="col">1<sup>er</sup> janv. 1970</th><th scope="col">2 janv. 1970</th><th scope="col">1<sup>er</sup> janv. 2000</th></tr>
     <tr><th scope="row">Secondes</th><td>0</td><td>86&nbsp;400</td><td>946&nbsp;684&nbsp;800</td></tr>
@@ -32,8 +32,8 @@
 <section class="sous-chapitre" id="quartz" aria-labelledby="t-quartz">
   <div class="texte">
     <h2 id="t-quartz">D’où vient la seconde&nbsp;?</h2>
-    <p>Dans une montre, la pile fait vibrer un minuscule cristal de quartz. Comme une corde de guitare, il a son propre rythme, fixé par sa matière, sa taille et sa forme. C’est une propriété physique&nbsp;: elle ne change presque pas.</p>
-    <p>On le taille pour obtenir 32&nbsp;768 vibrations par seconde. La montre n’a plus qu’à compter.</p>
+    <p>Il y a un petit morceau de quartz dans presque toutes les montres à pile. Quand la pile l’alimente, il se met à vibrer, un peu comme une corde de guitare, et <strong>toujours au même rythme</strong>, ou presque. Rien de magique là-dedans&nbsp;: c’est une propriété physique du cristal, qui dépend de sa matière, de sa taille et de sa forme.</p>
+    <p>On le taille donc exprès pour qu’il vibre 32&nbsp;768 fois par seconde, et il n’y a plus qu’à compter.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="q-montre" role="img" aria-label="Un quartz vibre, un diviseur compte ses vibrations, et envoie un signal à l’aiguille toutes les 32 768 vibrations."></canvas></div>
@@ -47,16 +47,16 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Mesurer le temps, c’est donc compter.</p>
-    <p>Un ordinateur contient en général une horloge de ce type. Une petite pile l’alimente&nbsp;: elle compte encore quand il est éteint.</p>
+    <p class="cle">Mesurer le temps, ce n’est donc <strong>rien d’autre que compter quelque chose qui se répète</strong>.</p>
+    <p>Votre ordinateur fait pareil. Il a en général sa propre horloge à quartz, avec une petite pile rien que pour elle, et c’est grâce à ça qu’il est encore à l’heure quand vous le rallumez.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="compteur" aria-labelledby="t-compteur">
   <div class="texte">
     <h2 id="t-compteur">Compter depuis 1970</h2>
-    <p>Compter les secondes ne suffit pas&nbsp;: il faut aussi savoir d’où l’on part. Pour la plupart des ordinateurs, c’est le 1<sup>er</sup> janvier 1970 à minuit. Chaque instant a donc son nombre, positif après cette date, négatif avant.</p>
-    <p>Les informaticiens appellent ce point de départ l’<span lang="en">epoch</span>, «&nbsp;époque&nbsp;» en anglais, et ce compte de secondes le temps <span lang="en">epoch</span>.</p>
+    <p>Compter les secondes, c’est bien, mais à partir de quand&nbsp;? Pour la plupart des ordinateurs, <strong>on part du 1<sup>er</sup> janvier 1970 à minuit</strong>. Après cette date le nombre est positif, avant il est négatif, et chaque instant a le sien.</p>
+    <p>Les informaticiens appellent ce point de départ l’<span lang="en">epoch</span> («&nbsp;époque&nbsp;» en anglais), et on parle donc de <strong>temps <span lang="en">epoch</span></strong>.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -75,16 +75,16 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Ce nombre est un temps absolu&nbsp;: au même instant, il est le même partout dans le monde.</p>
-    <p>Minuit, le 1<sup>er</sup> janvier 1970, mais à quel endroit&nbsp;? Il a fallu choisir une heure de référence&nbsp;: le temps universel, ou UTC. C’est l’heure de Londres en hiver, et celle qu’utilise l’aviation dans le monde entier. Les dates de cet atelier sont écrites ainsi.</p>
-    <p>Reste à en tirer l’heure de votre montre.</p>
+    <p class="cle">Ce nombre, c’est le <strong>temps absolu&nbsp;: au même instant, il est le même partout dans le monde</strong>.</p>
+    <p>Mais minuit, minuit où ça&nbsp;? Il a bien fallu se mettre d’accord sur une heure de référence, et c’est <strong>le temps universel, ou UTC</strong>. Il correspond à l’heure de Londres en hiver, et c’est aussi celui que l’aviation utilise dans le monde entier. Les dates que vous venez de voir sont écrites à cette heure-là.</p>
+    <p>Ce n’est sans doute pas celle de votre montre, et c’est tout le sujet de la suite.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="villes" aria-labelledby="t-villes">
   <div class="texte">
     <h2 id="t-villes">Un instant, plusieurs heures</h2>
-    <p>Quand le jour se lève à Paris, c’est déjà l’après-midi à Tokyo. L’instant est le même, mais chacun l’écrit à l’heure de chez lui&nbsp;: c’est le temps relatif. Le fuseau horaire d’un pays dit combien d’heures le séparent du temps universel.</p>
+    <p>Quand le jour se lève à Paris, on est déjà l’après-midi à Tokyo. C’est pourtant le même instant, mais chacun l’écrit à l’heure de chez lui&nbsp;: c’est le <strong>temps relatif</strong>. Et chaque endroit a son <strong>fuseau horaire</strong>, qui dit de combien d’heures il s’écarte du temps universel.</p>
   </div>
   <div class="atelier">
     <div class="scene"><canvas id="v-carte" role="img" aria-label="Une carte du monde, avec le jour, la nuit et l’heure de cinq villes"></canvas></div>
@@ -98,7 +98,7 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Un seul temps absolu, et autant de façons de l’écrire qu’il y a de fuseaux horaires.</p>
+    <p class="cle"><strong>L’instant est unique, c’est son écriture qui change</strong> d’un endroit à l’autre.</p>
     <div class="schema">
       <p><span>Temps absolu</span><b>1&nbsp;000&nbsp;000&nbsp;000</b></p>
       <ul>
@@ -108,15 +108,15 @@
       </ul>
       <p>Temps relatif</p>
     </div>
-    <p>Les fuseaux suivent les frontières plus que le Soleil. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30. La Chine, large de 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
-    <p>Certains pays changent même de décalage en cours d’année. La nuit du changement réserve une surprise.</p>
+    <p>Et ne cherchez pas trop de logique du côté du Soleil, car les fuseaux suivent surtout les frontières et les décisions de chaque pays. L’Inde a choisi un décalage de 5&nbsp;h&nbsp;30, et la Chine, qui s’étend sur 5&nbsp;000 kilomètres, vit partout à l’heure de Pékin.</p>
+    <p>Certains pays changent même de décalage en cours d’année, et la nuit où ça se passe, il arrive de drôles de choses.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="double" aria-labelledby="t-double">
   <div class="texte">
     <h2 id="t-double">L’heure qui existe deux fois</h2>
-    <p>En Europe, on change d’heure deux fois par an, dans la nuit d’un samedi à un dimanche. Un rendez-vous fixé cette nuit-là peut tomber sur une heure qui existe deux fois, ou pas du tout.</p>
+    <p>En Europe, on change d’heure deux fois par an, dans la nuit d’un samedi à un dimanche. Du coup, si vous fixez un rendez-vous cette nuit-là, méfiez-vous&nbsp;: l’heure choisie peut <strong>exister deux fois, ou pas du tout</strong>.</p>
     <div class="vues" id="d-sens" role="group" aria-label="Changement d’heure"></div>
   </div>
   <div class="atelier">
@@ -137,23 +137,23 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Le temps relatif recule ou saute. Le temps absolu avance toujours du même pas.</p>
-    <p>C’est pourquoi un logiciel stocke le temps absolu, fait ses calculs avec lui, et n’écrit l’heure qu’au moment de l’afficher.</p>
-    <p>Encore faut-il savoir pour quel endroit. Chaque date voyage donc avec son fuseau horaire, <span lang="en">timezone</span> en anglais&nbsp;:</p>
+    <p class="cle"><strong>Le temps relatif recule ou fait des sauts, alors que le temps absolu avance toujours au même rythme.</strong></p>
+    <p>C’est pour ça qu’un logiciel bien fait <strong>stocke le temps absolu et calcule avec</strong>. L’heure, il ne s’en occupe qu’au dernier moment, pour l’afficher.</p>
+    <p>Encore faut-il savoir pour quel endroit&nbsp;! Il faut donc <strong>garder le fuseau horaire (<span lang="en">timezone</span> en anglais) avec la date</strong>, partout où elle passe&nbsp;:</p>
     <table class="codages garder">
       <tr><th scope="row">Temps absolu</th><td>1&nbsp;806&nbsp;755&nbsp;400</td></tr>
       <tr><th scope="row">Fuseau horaire</th><td>Europe/Paris</td></tr>
       <tr><th scope="row">Heure affichée</th><td>3 avril 2027, 14:30</td></tr>
     </table>
-    <p>Si un seul logiciel de la chaîne perd le fuseau, l’heure de départ est perdue pour tous les suivants. Et noter «&nbsp;+2 heures&nbsp;» ne le remplace pas&nbsp;: Paris passe à +1 en hiver.</p>
+    <p>Il suffit qu’un seul logiciel l’oublie en route, et plus personne après lui ne peut retrouver l’heure de départ. Et non, noter «&nbsp;+2 heures&nbsp;» ne suffit pas, puisque Paris passe à +1 en hiver.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="fuseaux" aria-labelledby="t-fuseaux">
   <div class="texte">
     <h2 id="t-fuseaux">La grande table des fuseaux</h2>
-    <p>Aux Samoa, dans le Pacifique, le vendredi 30&nbsp;décembre 2011 n’a jamais existé. Le pays a changé de fuseau pour vivre aux mêmes jours que l’Australie, son partenaire commercial.</p>
-    <p>Aucun calcul ne peut deviner une telle décision. Il faut donc la noter dans une table.</p>
+    <p>Aux Samoa, dans le Pacifique, personne n’a vécu le vendredi 30&nbsp;décembre 2011. Le pays a sauté cette journée pour vivre aux mêmes jours que l’Australie, avec qui il commerce beaucoup.</p>
+    <p>Aucun calcul ne peut deviner ça, <strong>il faut donc le noter</strong> dans une table.</p>
     <div class="vues serrees" id="f-lieux" role="group" aria-label="Changement de fuseau"></div>
   </div>
   <div class="atelier">
@@ -175,21 +175,21 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Un décalage horaire ne se calcule pas&nbsp;: il se lit dans une table.</p>
-    <p>Celle-ci est la vraie. Des bénévoles y notent les décisions de tous les pays, pour plus de 400 lieux, et la corrigent plusieurs fois par an. Les plus anciennes remontent au XIX<sup>e</sup> siècle. Une ligne sans date de fin vaut encore aujourd’hui.</p>
-    <p>Presque chaque téléphone, chaque navigateur et chaque serveur en garde une copie. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom, comme <code>Europe/Paris</code>, et la table donne l’heure.</p>
+    <p class="cle"><strong>Un décalage horaire ne se calcule pas, il se lit dans une table.</strong></p>
+    <p>Et celle que vous voyez est la vraie&nbsp;! Des bénévoles y notent les décisions de tous les pays, pour plus de 400 lieux, certaines remontant au XIX<sup>e</sup> siècle, et ils la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’elle est toujours valable aujourd’hui.</p>
+    <p>Il y en a une copie dans presque tous les téléphones, les navigateurs et les serveurs. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom de fuseau, comme <code>Europe/Paris</code>, et <strong>c’est la table qui donne l’heure</strong>.</p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="norme" aria-labelledby="t-norme">
   <div class="texte">
     <h2 id="t-norme">Écrire une date sans se tromper</h2>
-    <p>Chaque pays écrit les dates à sa façon. Que veut dire 03/04/2027&nbsp;?</p>
+    <p>Vous recevez un message daté du 03/04/2027. De quel jour parle-t-on&nbsp;?</p>
     <table class="codages">
       <tr><th scope="col">En France</th><th scope="col">Aux États-Unis</th></tr>
       <tr><td>3 avril</td><td>4 mars</td></tr>
     </table>
-    <p>La norme internationale ISO 8601 fixe un seul ordre, du plus grand au plus petit. Au Japon, on écrit déjà les dates dans cet ordre&nbsp;: 2027/04/03.</p>
+    <p>Pour éviter ce genre de malentendu, la norme ISO 8601 impose <strong>un seul ordre, du plus grand au plus petit</strong>. C’est d’ailleurs déjà l’ordre des Japonais, qui écrivent 2027/04/03.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -215,17 +215,17 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle">Le décalage situe un instant. Le fuseau permet aussi de calculer les suivants.</p>
-    <p>ISO 8601 ne prévoit que le décalage. Il suffit pour un fait passé, comme l’heure d’une photo&nbsp;: elle ne changera plus.</p>
-    <p>Pour une réunion prévue chaque lundi à 9:00, il faut le fuseau. Avec le seul +02:00 noté en été, elle tomberait à 8:00 tout l’hiver.</p>
-    <p>On peut écrire les deux. Depuis 2024, une norme d’Internet ajoute le fuseau entre crochets&nbsp;: <code>2027-04-03T14:30:00+02:00[Europe/Paris]</code></p>
+    <p class="cle"><strong>Avec le décalage, on sait de quel instant on parle. Avec le fuseau, on peut aussi calculer les suivants.</strong></p>
+    <p>La norme ISO 8601 ne prévoit que le décalage. Pour quelque chose qui a déjà eu lieu, comme une photo, c’est largement suffisant, puisque son heure ne bougera plus.</p>
+    <p>Mais pour une réunion tous les lundis à 9:00, <strong>il faut le fuseau</strong>. Si on n’a noté que le +02:00 de l’été, elle tombera à 8:00 pendant tout l’hiver&nbsp;!</p>
+    <p>Et rien n’empêche d’écrire les deux&nbsp;: depuis 2024, une norme d’Internet permet d’ajouter le fuseau entre crochets, comme ceci&nbsp;: <code>2027-04-03T14:30:00+02:00[Europe/Paris]</code></p>
   </div>
 </section>
 
 <section class="sous-chapitre" id="limite" aria-labelledby="t-limite">
   <div class="texte">
     <h2 id="t-limite">2038, le compteur déborde</h2>
-    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255. Pour écrire un nombre plus grand, on en met plusieurs côte à côte. Beaucoup de systèmes anciens ont donné quatre octets à leur compteur de secondes. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
+    <p>Un <button type="button" class="mot" data-mot="octet">octet</button> s’arrête à 255, donc pour compter plus loin on en met plusieurs côte à côte. Beaucoup de systèmes anciens en ont prévu quatre pour leurs secondes, et quatre, ça finit par être trop peu. Le premier <button type="button" class="mot" data-mot="bit">bit</button> y sert de signe&nbsp;: 0 après 1970, 1 avant.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -245,7 +245,8 @@
     </div>
   </div>
   <div class="suites">
-    <p>Les ordinateurs et les téléphones récents comptent déjà sur huit octets. Il reste à trouver et à remplacer les compteurs plus anciens, cachés dans des appareils industriels ou de vieux logiciels.</p>
+    <p class="cle"><strong>Un compteur a toujours une limite</strong>, qui dépend de la place qu’on lui a donnée.</p>
+    <p>Pas de panique pour votre ordinateur ou votre téléphone&nbsp;: s’ils sont récents, ils comptent déjà sur huit octets. Le vrai travail, c’est de retrouver et de remplacer tous les vieux compteurs, cachés dans des appareils industriels ou des logiciels anciens.</p>
   </div>
 </section>
 
@@ -261,18 +262,18 @@
       </div>
     </div>
     <dl>
-      <div><dt>Windows</dt><dd>Dans Excel, tapez une date, puis donnez à la cellule le format Standard. Un nombre apparaît&nbsp;: Excel compte les jours, et le 1<sup>er</sup> janvier 1900 porte le numéro 1.</dd></div>
-      <div><dt>macOS</dt><dd>Dans Numbers, écrivez deux dates en A1 et B1, puis tapez <code>=DATEDIF(A1;B1;"J")</code> dans une autre cellule. Vous obtenez le nombre de jours qui les séparent.</dd></div>
+      <div><dt>Windows</dt><dd>Tapez une date dans Excel, puis donnez à la cellule le format Standard&nbsp;: un nombre apparaît&nbsp;! Excel compte les jours, en partant du 1<sup>er</sup> janvier 1900 qui porte le numéro 1.</dd></div>
+      <div><dt>macOS</dt><dd>Dans Numbers, écrivez deux dates en A1 et B1, puis tapez <code>=DATEDIF(A1;B1;"J")</code> dans une autre cellule&nbsp;: vous obtenez le nombre de jours entre les deux.</dd></div>
     </dl>
   </div>
-  <p>Excel a donc sa propre convention, différente du temps <span lang="en">epoch</span>. Il compte en jours, et une heure y est une fraction de jour&nbsp;: midi vaut 0,5. Surtout, il ne note aucun fuseau. Une date dans Excel est un temps relatif.</p>
-  <p>Un vrai temps <span lang="en">epoch</span> collé en A1 n’y est qu’un nombre ordinaire. Pour en tirer une date, il faut le convertir en jours, puis partir de 1970&nbsp;: <code>=A1/86400+DATE(1970;1;1)</code>, avec un format de date. Le résultat est à l’heure UTC&nbsp;: Excel n’ajoute pas le décalage de votre pays.</p>
+  <p><strong>Excel a donc sa propre convention, qui n’a rien à voir avec le temps <span lang="en">epoch</span>.</strong> Il compte en jours, et une heure n’est qu’une fraction de jour (midi vaut 0,5). Surtout, il ne garde aucun fuseau&nbsp;: <strong>une date dans Excel, c’est toujours du temps relatif</strong>.</p>
+  <p>Et si vous y collez un vrai temps <span lang="en">epoch</span>&nbsp;? Excel le traite comme un nombre ordinaire. À vous de le convertir en jours et de partir de 1970, avec cette formule (s’il est en A1) et un format de date&nbsp;: <code>=A1/86400+DATE(1970;1;1)</code>. Attention, vous obtenez l’heure UTC, car Excel n’ajoute pas le décalage de votre pays.</p>
 </section>
 
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
-  <p>Un instant est un nombre de secondes, le même partout dans le monde&nbsp;: c’est le temps absolu. La date et l’heure sont un temps relatif&nbsp;: une convention d’affichage, choisie par chaque pays pour que midi suive à peu près le Soleil.</p>
-  <p>Des nombres, des lettres, des couleurs, une image, un fichier, une date&nbsp;: du premier bit jusqu’ici, vous n’avez croisé que des nombres, et des accords sur la façon de les lire.</p>
+  <p>Un instant, c’est <strong>un nombre de secondes, le même partout dans le monde</strong>&nbsp;: voilà le temps absolu. La date et l’heure, c’est du temps relatif, <strong>une simple convention d’affichage</strong>, que chaque pays choisit pour que midi suive plus ou moins le Soleil.</p>
+  <p>Des nombres, des lettres, des couleurs, une image, un fichier et maintenant une date&nbsp;: depuis le premier bit, vous n’avez croisé que des nombres, et <strong>des gens qui se sont mis d’accord sur la façon de les lire</strong>.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
@@ -281,43 +282,43 @@
     <details>
       <summary>Pourquoi 32&nbsp;768 vibrations&nbsp;?</summary>
       <div>
-        <p>C’est 2 multiplié par lui-même&nbsp;: 2 × 2 × 2…, avec quinze fois le nombre 2. Un compteur de quinze bits a exactement 32&nbsp;768 états. Une fois plein, il revient tout seul à zéro, et ce retour donne le signal de la seconde.</p>
-        <p>Le quartz a aussi un talent rare&nbsp;: une tension électrique le déforme, et sa déformation crée à son tour une tension. La pile peut donc entretenir sa vibration, et le diviseur la capter.</p>
-        <p>On taille donc le quartz pour qu’il vibre à ce rythme précis.</p>
+        <p>Parce que c’est 2 multiplié par lui-même&nbsp;: 2 × 2 × 2…, avec quinze fois le nombre 2. Un compteur de quinze bits a donc exactement 32&nbsp;768 états, et une fois plein, il revient tout seul à zéro. C’est ce retour qui donne le signal de la seconde.</p>
+        <p>Le quartz a aussi un talent plutôt rare&nbsp;: une tension électrique le déforme, et quand il se déforme, il crée à son tour une tension. Du coup, la pile peut entretenir sa vibration, et le diviseur peut la capter.</p>
+        <p>Il ne reste plus qu’à tailler le quartz pour qu’il vibre à ce rythme précis.</p>
       </div>
     </details>
     <details>
       <summary>Pourquoi 1970&nbsp;?</summary>
       <div>
-        <p>Ce point de départ vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Son premier compteur partait de 1971 et comptait soixante fois par seconde. À ce rythme, quatre octets étaient pleins au bout de deux ans et demi.</p>
-        <p>Ses auteurs sont donc passés à la seconde entière, et ont choisi une date ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
+        <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Sauf qu’à ce rythme, quatre octets étaient pleins au bout de deux ans et demi&nbsp;!</p>
+        <p>Ses auteurs sont donc passés à la seconde entière, et ils en ont profité pour choisir une date bien ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
       </div>
     </details>
     <details>
       <summary>Du nombre à la date, quelques divisions</summary>
       <div>
-        <p>Il y a 86&nbsp;400 secondes dans un jour, 3&nbsp;600 dans une heure et 60 dans une minute. L’ordinateur divise donc le nombre par 86&nbsp;400 pour compter les jours, puis il découpe le reste en heures, en minutes et en secondes.</p>
-        <p>Il range ensuite ces jours dans les années et les mois, sans oublier les années bissextiles.</p>
+        <p>Il y a 86&nbsp;400 secondes dans un jour, 3&nbsp;600 dans une heure et 60 dans une minute. L’ordinateur divise donc le nombre par 86&nbsp;400 pour savoir combien de jours sont passés, puis il découpe ce qui reste en heures, en minutes et en secondes.</p>
+        <p>Il n’a plus qu’à répartir ces jours dans les années et les mois, sans oublier les années bissextiles.</p>
       </div>
     </details>
     <details>
       <summary>Comment un ordinateur reste-t-il à l’heure&nbsp;?</summary>
       <div>
-        <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et corrige son compteur.</p>
-        <p>Ces serveurs suivent des horloges atomiques. Depuis 1967, la seconde est définie ainsi&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
+        <p>Un quartz ordinaire peut se tromper d’une ou deux secondes par jour, selon la température. Ça a l’air de rien, mais ça finit par se voir&nbsp;! L’ordinateur demande donc régulièrement l’heure à un serveur, par internet, et il corrige son compteur.</p>
+        <p>Et ces serveurs, qui leur donne l’heure&nbsp;? Des horloges atomiques. Depuis 1967, c’est même comme ça qu’on définit la seconde&nbsp;: 9&nbsp;192&nbsp;631&nbsp;770 oscillations de l’onde associée à l’atome de césium.</p>
       </div>
     </details>
     <details>
       <summary>Les secondes ajoutées, que le compteur ignore</summary>
       <div>
-        <p>La Terre ne tourne pas tout à fait régulièrement. De 1972 à 2016, on a donc ajouté 27 secondes à l’heure officielle pour qu’elle suive le Soleil. Le compteur des ordinateurs fait comme si elles n’existaient pas&nbsp;: pour lui, un jour dure toujours 86&nbsp;400 secondes.</p>
-        <p>Ces ajouts ont provoqué assez de pannes pour qu’on y renonce. En octobre 2026, la Conférence générale des poids et mesures a décidé de les arrêter à partir du 20 mai 2027.</p>
+        <p>La Terre ne tourne pas tout à fait régulièrement. Entre 1972 et 2016, on a donc ajouté 27 secondes à l’heure officielle pour qu’elle suive le Soleil. Le compteur des ordinateurs, lui, fait comme si elles n’existaient pas, et un jour y dure toujours 86&nbsp;400 secondes.</p>
+        <p>Ces ajouts ont provoqué pas mal de pannes, au point qu’on a fini par y renoncer&nbsp;: en octobre 2026, la Conférence générale des poids et mesures a décidé de les arrêter à partir du 20 mai 2027.</p>
       </div>
     </details>
     <details>
       <summary>Le 29 février 1900 n’a jamais existé</summary>
       <div>
-        <p>Excel lui donne pourtant le numéro 60. L’année 1900 n’était pas bissextile, mais Lotus 1-2-3, un tableur plus ancien, la comptait comme telle. Excel a repris cette erreur pour que les fichiers passent de l’un à l’autre sans que les dates se décalent.</p>
+        <p>Et pourtant, Excel lui donne le numéro 60&nbsp;! L’année 1900 n’était pas bissextile, mais Lotus 1-2-3, un tableur plus ancien, la comptait comme telle. Excel a donc repris cette erreur exprès, pour qu’on puisse passer un fichier de l’un à l’autre sans que toutes les dates se décalent.</p>
       </div>
     </details>
   </div>
