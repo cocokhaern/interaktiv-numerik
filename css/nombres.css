@@ -10,9 +10,11 @@
 
 /* ---------- Cuivre, fibre et disque ----------
    Sur téléphone, chaque signal est un bloc qui tient à l'écran avec son texte. Sur grand écran,
-   les trois se partagent la hauteur, et l'on voit que c'est le même message. */
+   les trois se partagent la hauteur, et l'on voit que c'est le même message. Ce sont pourtant trois
+   exemples indépendants : le mur se voit entre eux, pour qu'on ne les lise pas comme un seul schéma. */
 .signaux{height:auto;container-type:normal;justify-items:stretch;margin:var(--e3) calc(-1*var(--marge)) 0;background:none}
 .signaux figure{margin:0}
+.signaux figure+figure{margin-top:var(--e3)}
 .signaux canvas{height:230px}
 .signaux figcaption{display:grid;gap:4px;padding:12px var(--marge) var(--e3)}
 
@@ -97,10 +99,10 @@
 #n-saisie{min-height:4.7em;padding:0 14px 12px}
 
 @media(min-width:1000px){
-  .signaux{grid-area:1/2/-1/-1;height:calc(100svh - var(--barre));margin:0;padding:0;background:var(--encre);color:var(--blanc);grid-template-rows:repeat(3,minmax(0,1fr));place-content:stretch}
+  .signaux{grid-area:1/2/-1/-1;height:calc(100svh - var(--barre));margin:0;padding:var(--e2);gap:var(--e2);background:var(--scene);color:var(--blanc);grid-template-rows:repeat(3,minmax(0,1fr));place-content:stretch}
   /* La rangée est bornée à la hauteur de la figure : sans cela, le dessin garderait ses proportions et son relevé dépasserait en bas. */
-  .signaux figure{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:var(--e3);align-items:center}
-  .signaux figure+figure{border-top:1px solid #ffffff59}
+  .signaux figure{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:var(--e3);align-items:center;background:var(--encre)}
+  .signaux figure+figure{margin-top:0}
   .signaux canvas{height:100%}
   .signaux figcaption{padding:var(--e2) var(--e3) var(--e2) 0}
   .signaux p{line-height:1.4}

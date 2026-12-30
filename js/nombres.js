@@ -20,10 +20,10 @@
     MORSE.push(0, 0, 0, 0); // une pause avant de recommencer
     const LETTRE = [...bits(83)].map(Number); // la lettre S
     const canevas = [$('s-phare'), $('s-cuivre'), $('s-fibre'), $('s-disque')];
-    /* Les dessins sont composés pour un cadre d'au moins 340 × 230. Sur une grande scène, on
-       agrandit l'unité au lieu d'étirer les formes. */
+    /* Les dessins sont composés pour un cadre d'au moins 340 × 230. Sur une scène plus grande
+       ou plus basse, on change l'unité au lieu d'étirer les formes ou de les superposer. */
     function cadre(c) {
-      const { g, l, h } = toile(c), k = Math.max(1, Math.min(l / 340, h / 230));
+      const { g, l, h } = toile(c), k = Math.min(l / 340, h / 230);
       g.scale(k, k);
       return { g, l: l / k, h: h / k };
     }
