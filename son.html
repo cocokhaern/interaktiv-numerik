@@ -58,7 +58,7 @@
   <div class="texte">
     <h2 id="t-mesures">Zoomer dans un son</h2>
     <p>Voici une seconde de son. De loin, sa forme paraît lisse, comme une photo. Mais de près, <strong>on découvre qu’elle est faite de 44&nbsp;100 petites mesures</strong>, comme une photo est faite de pixels.</p>
-    <div class="glissiere" data-sons role="group" aria-label="Son à observer"></div>
+    <div class="glissiere" data-sons="suivi" role="group" aria-label="Son à observer"></div>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -83,8 +83,9 @@
 <section class="sous-chapitre" id="rythme" aria-labelledby="t-rythme">
   <div class="texte">
     <h2 id="t-rythme">Combien de mesures par seconde&nbsp;?</h2>
-    <p>Avec trop peu de pixels, une image perd ses détails. Pour un son, c’est pareil&nbsp;: <strong>entre deux mesures, on ne sait plus rien</strong>, et ce qui vibre trop vite est perdu ou déformé.</p>
-    <div class="glissiere" data-sons role="group" aria-label="Son à mesurer"></div>
+    <p>Avec trop peu de pixels, une image perd ses détails. Ceux d’un son sont ses <button type="button" class="mot" data-mot="harmonique">harmoniques</button>&nbsp;: des vibrations plus rapides que la note principale, nombreuses dans une cloche.</p>
+    <p><strong>Moins on prend de mesures, moins on entend les harmoniques aigus.</strong></p>
+    <div class="glissiere" data-sons="rythme" role="group" aria-label="Son à mesurer"></div>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -125,7 +126,7 @@
   <div class="texte">
     <h2 id="t-finesse">La finesse de chaque mesure</h2>
     <p>Une position doit devenir un nombre, et on l’arrondit donc à la hauteur la plus proche. <strong>Plus on donne de <button type="button" class="mot" data-mot="bit">bits</button> à chaque mesure, plus il y a de hauteurs possibles.</strong> C’est la profondeur du son, comme il y a une <button type="button" class="mot" data-mot="profondeur">profondeur de couleur</button>.</p>
-    <div class="glissiere" id="p-sons" data-sons="discrets" role="group" aria-label="Son à arrondir" hidden></div>
+    <div class="glissiere" data-sons="finesse" role="group" aria-label="Son à arrondir" hidden></div>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -155,7 +156,7 @@
   <div class="texte">
     <h2 id="t-wav">Le son devient un fichier</h2>
     <p>Pour garder un son, il ne reste qu’à écrire ses mesures l’une derrière l’autre. <strong>C’est ce que fait un fichier WAV</strong>&nbsp;: un <button type="button" class="mot" data-mot="octet">octet</button> par mesure en 8 bits, deux en 16 bits.</p>
-    <div class="glissiere" data-sons role="group" aria-label="Son à enregistrer"></div>
+    <div class="glissiere" data-sons="suivi" role="group" aria-label="Son à enregistrer"></div>
   </div>
   <div class="atelier">
     <div class="scene">

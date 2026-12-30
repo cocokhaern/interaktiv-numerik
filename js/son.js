@@ -43,33 +43,33 @@
     { nom: 'Note grave', fichier: 'note-grave', aigu: 220, mesures: composer([[220, 1]]) },
     { nom: 'Note aiguë', fichier: 'note-aigue', aigu: 880, mesures: composer([[880, 1]]) },
     { nom: 'Accord', fichier: 'accord', aigu: 392, mesures: composer([[262, 1], [330, 1], [392, 1]]) },
-    { nom: 'Cloche', fichier: 'cloche', aigu: 8800, discret: true, mesures: adoucir(composer(VIBRATIONS_CLOCHE), 0.001, 0.02) },
+    { nom: 'Cloche', fichier: 'cloche', aigu: 8800, discret: true, vibrations: VIBRATIONS_CLOCHE, mesures: adoucir(composer(VIBRATIONS_CLOCHE), 0.001, 0.02) },
   ];
 
-  /* Le son choisi est commun à tout le chapitre : on suit le même du zoom jusqu'au fichier. L'atelier de
-     la finesse ne propose que les sons dont la fin est faible, car c'est là que l'arrondi s'entend. */
+  /* Le zoom et le fichier suivent un même son, du premier au dernier atelier. Les deux ateliers entre eux
+     ont leur propre choix et partent toujours de la cloche : ses nombreux harmoniques et sa fin très
+     faible rendent la perte évidente, alors qu'une note pure n'y perdrait rien. */
   const CLOCHE = SONS[3];
-  let son = CLOCHE;
-  const surSon = [];
-  const activer = [];
-  function choisirSon(s) {
-    son = s;
+  const choisi = { suivi: CLOCHE, rythme: CLOCHE, finesse: CLOCHE };
+  const surSon = { suivi: [], rythme: [], finesse: [] }; // ce qu'il faut redessiner quand un choix change
+  let activer = [];
+  function choisirSon(atelier, son) {
+    choisi[atelier] = son;
     activer.forEach(f => f());
-    surSon.forEach(f => f());
+    surSon[atelier].forEach(f => f());
   }
   function remplirChoix() {
-    activer.length = 0;
-    for (const hote of document.querySelectorAll('[data-sons]')) {
-      const discrets = hote.dataset.sons === 'discrets', liste = discrets ? SONS.filter(s => s.discret) : SONS;
+    activer = [...document.querySelectorAll('[data-sons]')].map(hote => {
+      const atelier = hote.dataset.sons;
+      const liste = atelier === 'finesse' ? SONS.filter(s => s.discret) : SONS;
       hote.replaceChildren();
-      const actif = choix(hote, liste.map(s => s.nom), i => choisirSon(liste[i]));
+      const actif = choix(hote, liste.map(s => s.nom), i => choisirSon(atelier, liste[i]));
       for (const b of hote.children) b.className = 'btn';
       hote.hidden = liste.length < 2;
-      activer.push(() => actif(liste.indexOf(discrets ? sonDiscret() : son)));
-    }
+      return () => actif(liste.indexOf(choisi[atelier]));
+    });
     activer.forEach(f => f());
   }
-  const sonDiscret = () => son.discret ? son : CLOCHE;
 
   /* ============================================================ L'écoute */
   /* Un seul son à la fois. Le navigateur n'autorise le son qu'après un geste : le contexte audio n'est
@@ -320,8 +320,8 @@
     function dessiner() {
       const { n, debut } = vues(), { g, l, h } = toile($('z-detail')), pas = l / n;
       const y = h / 2, demi = h / 2 - 28;
-      tracerEnsemble($('z-ensemble'), son.mesures, debut, n, lecture);
-      tracerMesures(g, { x: 0, y, l, demi, debut, n, valeur: i => mesure(son.mesures, i) });
+      tracerEnsemble($('z-ensemble'), choisi.suivi.mesures, debut, n, lecture);
+      tracerMesures(g, { x: 0, y, l, demi, debut, n, valeur: i => mesure(choisi.suivi.mesures, i) });
       tracerAxe(g, 0, y, l);
       if (lecture !== null) { g.fillStyle = BLANC; g.fillRect((lecture * RYTHME - debut) * pas - 1, 0, 2, h); }
       if (pas < 34) return;
@@ -331,7 +331,7 @@
       g.textBaseline = 'middle';
       g.font = `600 condensed ${Math.min(19, pas / 3.4)}px ${POLICE}`;
       for (let i = debut; i < debut + n; i++) {
-        const v = mesure(son.mesures, i);
+        const v = mesure(choisi.suivi.mesures, i);
         g.fillText(nombre(Math.round(v * 32768)), (i - debut + 0.5) * pas, y - v * demi + (v < 0 ? 14 : -13));
       }
       g.globalAlpha = 1;
@@ -359,13 +359,13 @@
       dessiner();
       id = requestAnimationFrame(suivre);
     }
-    const ecoute = brancherEcoute($('z-ecouter'), () => son.mesures, { boucle: false, surLecture(oui) {
+    const ecoute = brancherEcoute($('z-ecouter'), () => choisi.suivi.mesures, { boucle: false, surLecture(oui) {
       cancelAnimationFrame(id);
       lecture = null;
       if (oui && !REDUIT.matches) suivre(); else dessiner();
     } });
     for (const c of ['z-zoom', 'z-instant']) $(c).addEventListener('input', () => { avis = ''; afficher(); });
-    surSon.push(() => { avis = ''; ecoute.rafraichir(); afficher(); });
+    surSon.suivi.push(() => { avis = ''; ecoute.rafraichir(); afficher(); });
     redessiner($('z-detail'), afficher);
     return texte => { avis = texte; afficher(); };
   }
@@ -427,7 +427,7 @@
         const s = existante ?? { nom: 'Ma voix', fichier: 'ma-voix', aigu: RYTHME / 2, discret: true, voix: true };
         s.mesures = adoucir(egaliser(voix), 0.005, 0.02);
         if (!existante) { SONS.push(s); remplirChoix(); }
-        choisirSon(s);
+        for (const atelier of Object.keys(choisi)) choisirSon(atelier, s);
         bouton.textContent = 'Recommencer l’enregistrement';
         annoncer('Voici votre voix. Elle vous suit aussi dans les ateliers suivants.');
       } catch (e) {
@@ -465,20 +465,22 @@
     function dessiner() {
       const k = saut(), { g, l, h } = toile($('r-son')), n = Math.round(DUREE * RYTHME), depart = Math.floor(DEBUT / k) * k;
       const place = { x: 0, y: h / 2, l, demi: h / 2 - 10 };
-      tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: i => mesure(son.mesures, depart + i * k) });
+      tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: i => mesure(choisi.rythme.mesures, depart + i * k) });
       tracerAxe(g, 0, h / 2, l);
-      if (k > 1) tracerCourbe(g, place, p => mesure(son.mesures, Math.round(depart + p * n - k / 2)), BLANC, 2);
+      if (k > 1) tracerCourbe(g, place, p => mesure(choisi.rythme.mesures, Math.round(depart + p * n - k / 2)), BLANC, 2);
       const canevas = $('r-image'), cote = COTE / k;
       canevas.width = canevas.height = cote; // c'est le CSS qui l'agrandit, en répétant les pixels
       canevas.getContext('2d').putImageData(new ImageData(Images.peindreToucan(cote), cote), 0, 0);
       $('r-pixels').textContent = `${cote} × ${cote} pixels`;
     }
-    const ecoute = brancherEcoute($('r-ecouter'), () => rejouer(son.mesures, saut()));
+    const ecoute = brancherEcoute($('r-ecouter'), () => rejouer(choisi.rythme.mesures, saut()));
     function decrire(k) {
       if (k === 1) return 'C’est le son d’origine. On n’a retiré aucune mesure.';
-      const debut = `On garde une mesure sur ${k}.`;
-      if (son.aigu < RYTHME / k / 2) return `${debut} Ce son vibre assez lentement\u00a0: il reste intact.`;
-      return `${debut} ${k < 8 ? 'Les vibrations les plus rapides sont mal mesurées, et le son change déjà.' : k < 32 ? 'On entend de faux sons à la place des vibrations rapides.' : 'Le son est méconnaissable, tout comme le toucan.'}`;
+      const debut = `On garde une mesure sur ${k}.`, { aigu, vibrations } = choisi.rythme, limite = RYTHME / k / 2;
+      if (aigu < limite) return `${debut} ${vibrations ? 'Tous les harmoniques sont encore là.' : 'Ce son vibre assez lentement\u00a0: il reste intact.'}`;
+      if (!vibrations) return `${debut} ${k < 8 ? 'Les harmoniques les plus aigus disparaissent.' : k < 32 ? 'Les harmoniques aigus ont disparu, et la voix est étouffée.' : 'Il ne reste presque rien de la voix.'}`;
+      const reste = vibrations.filter(([f]) => f < limite).length;
+      return `${debut} Les harmoniques aigus disparaissent\u00a0: il reste ${reste} vibrations sur ${vibrations.length}.`;
     }
     function afficher() {
       const k = saut(), n = nombre(Math.round(RYTHME / k));
@@ -489,7 +491,7 @@
     }
     const changer = () => { afficher(); ecoute.rafraichir(); };
     $('r-rythme').addEventListener('input', changer);
-    surSon.push(changer);
+    surSon.rythme.push(changer);
     redessiner($('r-son'), afficher);
   }
 
@@ -572,7 +574,7 @@
       for (let v = 0; v <= 1; v += pas) for (const s of [-v, v]) g.fillRect(0, y - s * demi - 0.5, l, 1);
     }
     function dessiner() {
-      const mesures = sonDiscret().mesures;
+      const mesures = choisi.finesse.mesures;
       const haut = toile($('p-ensemble')), bas = toile($('p-detail'));
       const marche = b === 1 ? 0.5 : 2 / 2 ** b;
       dessinerHauteurs(haut.g, haut.h / 2, haut.l, haut.h / 2, marche);
@@ -588,7 +590,7 @@
     }
     const ecoute = brancherEcoute($('p-ecouter'), () => arrondies);
     function afficher() {
-      const mesures = sonDiscret().mesures;
+      const mesures = choisi.finesse.mesures;
       arrondies = mesures.map(v => arrondir(v, b));
       depart = chercherFaible(mesures);
       actif(BITS.indexOf(b));
@@ -598,7 +600,7 @@
       ecoute.rafraichir();
     }
     const actif = choix($('p-bits'), BITS.map(n => `${n} bit${n > 1 ? 's' : ''}`), i => { b = BITS[i]; afficher(); });
-    surSon.push(afficher);
+    surSon.finesse.push(afficher);
     afficher();
     redessiner($('p-detail'), dessiner);
   }
@@ -660,7 +662,7 @@
       tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 4, debut, n: visibles, couleur: i => i === p ? BLANC : SAFRAN,
         valeur: i => i < 0 || i >= RYTHME ? 0 : (valeur(i) - silence) / demi });
       tracerAxe(g, 0, h / 2, l);
-      tracerEnsemble($('w-ensemble'), son.mesures, debut, visibles);
+      tracerEnsemble($('w-ensemble'), choisi.suivi.mesures, debut, visibles);
     }
     function decrire(p) {
       if (p < 0) return ['L’en-tête, 44 octets', 'Il commence par quatre lettres de la table ASCII, et donne les deux réglages\u00a0: les mesures par seconde et les bits.'];
@@ -680,13 +682,13 @@
       dessiner();
     }
     function changerFichier() {
-      octets = ecrireWav(son.mesures, b);
+      octets = ecrireWav(choisi.suivi.mesures, b);
       actif(FINESSES.indexOf(b));
       URL.revokeObjectURL(adresse);
       adresse = URL.createObjectURL(new Blob([octets], { type: 'audio/wav' }));
       const lien = $('w-telecharger');
       lien.href = adresse;
-      lien.download = `${son.fichier}-${b}-bits.wav`;
+      lien.download = `${choisi.suivi.fichier}-${b}-bits.wav`;
       lien.setAttribute('aria-label', `Télécharger ${lien.download}, ${nombre(octets.length)} octets`);
       afficher();
     }
@@ -694,7 +696,7 @@
     $('w-position').max = RYTHME - 1;
     $('w-position').value = 1000; // le HTML ne pouvait pas dépasser le maximum par défaut, qui est 100
     $('w-position').addEventListener('input', afficher);
-    surSon.push(changerFichier);
+    surSon.suivi.push(changerFichier);
     changerFichier();
     redessiner($('w-detail'), dessiner);
   }

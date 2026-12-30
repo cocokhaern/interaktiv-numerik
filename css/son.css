@@ -6,6 +6,11 @@
 .ecoutes .btn{flex:1 1 0}
 
 [data-sons] [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+@media(min-width:1000px){
+  /* Une seule ligne, même quand la voix du visiteur ajoute un cinquième bouton. */
+  [data-sons]{flex-wrap:nowrap;gap:6px}
+  [data-sons] .btn{flex:1 1 auto;padding-inline:2px;font-stretch:80%;white-space:nowrap}
+}
 
 /* La seconde entière, sur laquelle est posé un curseur invisible. On garde ainsi le clavier, le doigt et
    l'annonce vocale d'un vrai curseur, et le cadre dessiné dessous montre où l'on est. */
