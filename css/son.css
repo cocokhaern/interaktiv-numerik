@@ -34,7 +34,9 @@
 #p-detail{background:#0000002e}
 
 /* ---------- Combien de mesures ? ---------- */
-.parallele{display:grid;grid-template-columns:minmax(0,1fr) min(34cqw,70cqh);align-items:center;gap:var(--e2);width:100cqw;height:100cqh}
+/* La rangée a une hauteur imposée. Sinon elle s'agrandit avec le nombre de pixels du canevas, qui se
+   redessine alors plus grand : sur un écran agrandi (125 %), le dessin grandirait sans fin. */
+.parallele{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) min(34cqw,70cqh);align-items:center;gap:var(--e2);width:100cqw;height:100cqh}
 .parallele figure{margin:0}
 #r-son{height:100%}
 #r-image{aspect-ratio:1;image-rendering:pixelated}
