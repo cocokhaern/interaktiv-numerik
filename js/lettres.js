@@ -106,6 +106,27 @@
     const actif = choix(boutons, [`${debut} à ${debut + 63}`, `${debut + 64} à ${debut + 127}`], m => surChoix(m));
     return m => { actif(m); table.dataset.moitie = m; };
   }
+  /* Écrit un caractère en très grand. La plupart tiennent dans leur case, mais certains, comme des
+     signes cunéiformes, sont bien plus larges que hauts : on réduit seulement ceux-là. */
+  function agrandir(hote, texte) {
+    const signe = creer('span', { textContent: texte });
+    hote.replaceChildren(signe);
+    const trop = signe.offsetWidth / (hote.clientWidth * 0.92);
+    if (trop > 1) signe.style.fontSize = `${1 / trop}em`;
+  }
+  /* Le caractère choisi, au-dessus de son tableau. */
+  function creerVedette(hote) {
+    const glyphe = creer('p', { className: 'glyphe' }), nom = creer('p', { className: 'nom-signe' }), numero = creer('p', { className: 'rang-table' });
+    hote.append(glyphe, creer('div', {}, nom, numero));
+    let montre = '';
+    // Sur téléphone la vedette n'a pas de taille : on la mesure à nouveau si la fenêtre s'agrandit.
+    new ResizeObserver(() => agrandir(glyphe, montre)).observe(glyphe);
+    return (signe, sonNom, n) => {
+      agrandir(glyphe, montre = signe);
+      nom.textContent = sonNom;
+      numero.textContent = `Numéro ${n}`;
+    };
+  }
   const ligneTable = valeurs => creer('tr', {}, ...valeurs.map(textContent => creer('td', { textContent })));
 
   /* ---------- La table ASCII ---------- */
@@ -129,7 +150,7 @@
     COMMANDES[127] = ['DEL', 'effacement', 'Sur un ruban perforé, percer les sept trous rayait un caractère. 127 est justement le numéro dont les sept bits valent 1.'];
 
     const signe = k => k === 32 ? 'espace' : COMMANDES[k]?.[0] ?? String.fromCharCode(k);
-    const { touches, marquer } = creerTable($('c-table'), 128, afficher);
+    const { touches, marquer } = creerTable($('c-table'), 128, afficher), montrerVedette = creerVedette($('c-vedette'));
     const montrerMoitie = creerMoities($('c-moities'), $('c-table'), 0, m => afficher([48, 65][m])); // le 0, ou le A
     touches.forEach((b, k) => {
       remplirCase(b, k, k === 32 ? '␣' : signe(k), COMMANDES[k]?.[1] ?? signe(k));
@@ -144,10 +165,12 @@
       const lignes = lettre ? [n & ~32, n | 32] : [n];
       $('c-code').replaceChildren(...lignes.map(k => ligneTable([signe(k), k, hexa(k), bits(k)])));
       const commande = COMMANDES[n];
+      montrerVedette(n === 32 ? '␣' : c, commande?.[1] ?? Noms.de(String.fromCharCode(n)), n);
       $('c-fiche').textContent = commande ? `Commande «\u00a0${commande[1]}\u00a0». ${commande[2] ?? 'Elle réglait le dialogue entre deux téléscripteurs, et on ne la croise presque plus.'}`
         : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, l’ordinateur fait une simple addition. Un seul bit change, celui qui vaut 32.`
         : n >= 48 && n <= 57 ? `Attention, le caractère «\u00a0${c}\u00a0» n’est pas le nombre ${c}\u00a0: c’est un signe, qui porte le numéro ${n}.`
-        : 'La ponctuation a elle aussi ses numéros, et même l’espace, qui porte le 32.';
+        : n === 32 ? 'Même l’espace a son numéro, le 32. Pour un ordinateur, c’est un caractère comme un autre.'
+        : `Ce signe se nomme «\u00a0${Noms.de(c)}\u00a0». La ponctuation a elle aussi ses numéros.`;
     }
     afficher(65);
   }
@@ -157,7 +180,8 @@
     const noms = Object.keys(TABLES).filter(t => TABLES[t].signes);
     let jeu = 0, n = 233;
     const changer = k => { n = k + 128; afficher(); };
-    const { touches, marquer } = creerTable($('x-table'), 128, changer);
+    const { touches, marquer } = creerTable($('x-table'), 128, changer), montrerVedette = creerVedette($('x-vedette'));
+    const nommer = c => c === ERREUR ? 'numéro sans caractère' : Noms.de(c);
     const montrerMoitie = creerMoities($('x-moities'), $('x-table'), 128, m => changer([0, 105][m])); // le €, ou le é
     // Chaque bouton montre ce que devient le même numéro dans sa table.
     const boutons = noms.map((nom, i) => {
@@ -180,13 +204,16 @@
       montrerMoitie(n - 128 >> 6);
       touches.forEach((b, k) => {
         const c = signes[k + 128];
-        remplirCase(b, k + 128, c === ERREUR ? '' : visible(c), c === ERREUR ? 'vide' : visible(c));
+        remplirCase(b, k + 128, c === ERREUR ? '' : visible(c), nommer(c));
       });
       boutons.forEach(({ b, signe, signes }, i) => {
         b.setAttribute('aria-pressed', String(i === jeu));
         signe.textContent = signes[n] === ERREUR ? '∅' : visible(signes[n]);
       });
       $('x-code').replaceChildren(ligneTable([noms[jeu], n, hexa(n), bits(n)]));
+      const c = signes[n];
+      $('x-nom').textContent = c === ERREUR ? nommer(c) : `${montrer(c)}\u00a0: ${nommer(c)}`;
+      montrerVedette(c === ERREUR ? '' : montrer(c), nommer(c), n);
       $('x-texte').textContent = constat();
     }
     afficher();
@@ -220,34 +247,30 @@
   // Un accent à combiner se pose sur une lettre : on lui prête un cercle pointillé.
   const montrer = c => /\p{M}/u.test(c) ? `◌${c}` : visible(c);
 
-  /* ---------- UTF-8, UTF-16 et UTF-32 ---------- */
+  // Un octet dans sa case, toujours en hexadécimal, décimal et binaire à la fois.
+  const caseOctet = o => creer('p', { className: 'un-octet' }, creer('strong', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('span', { textContent: bits(o) }));
+
+  /* ---------- Unicode et UTF-8 ---------- */
   function unicode() {
-    // Écrit un numéro sur n octets, le plus grand d'abord : c'est l'ordre dans lequel on lit un nombre.
-    const surOctets = (v, n) => Array.from({ length: n }, (_, i) => Math.floor(v / 256 ** (n - 1 - i)) % 256);
-    const FORMATS = [
-      ['UTF-8', c => TABLES['UTF-8'].ecrire(c)],
-      // En JavaScript, un texte est déjà une suite de morceaux de 16 bits.
-      ['UTF-16', c => Array.from({ length: c.length }, (_, i) => surOctets(c.charCodeAt(i), 2)).flat()],
-      ['UTF-32', c => surOctets(c.codePointAt(0), 4)],
-    ];
     const SIGNES = [
       ['A', 'Son numéro est celui d’ASCII. UTF-8 l’écrit en un seul octet, et les anciens fichiers anglais restent donc lisibles.'],
       ['é', 'Après 127, UTF-8 passe à deux octets. C’est pourquoi un accent se remarque tout de suite quand on se trompe de table.'],
       ['€', 'L’euro n’existait pas quand les premières tables ont été dessinées. Unicode lui a simplement donné une place de plus.'],
-      ['中', 'Ce caractère veut dire «\u00a0milieu\u00a0» en chinois. UTF-16 est ici plus court qu’UTF-8.'],
+      ['中', 'Ce caractère veut dire «\u00a0milieu\u00a0» en chinois. Comme la plupart des caractères chinois, il prend trois octets.'],
       ['𒀀', 'Ce signe cunéiforme, tracé dans l’argile il y a plus de 4\u00a0000 ans, voulait dire «\u00a0eau\u00a0» en sumérien. Plus personne ne parle cette langue.'],
-      ['😀', 'Un emoji est un caractère comme un autre. Son numéro dépasse 65\u00a0535, donc UTF-16 a besoin de quatre octets.'],
+      ['😀', 'Un emoji est un caractère comme un autre. Son numéro est si grand qu’il lui faut quatre octets, le maximum.'],
     ];
     const actif = choix($('v-signes'), SIGNES.map(([c]) => c), i => { $('v-libre').value = ''; afficher(...SIGNES[i]); });
+    let montre = '';
     // Pour un caractère sans histoire préparée, on dit d'où il vient et combien de place il prend.
     function decrire(c) {
-      const ecriture = ecritureDe(c.codePointAt(0)), [utf8, utf16] = FORMATS.map(([, ecrire]) => ecrire(c).length);
-      return `${ecriture ? `Famille\u00a0: ${ecriture.nom}. ` : ''}UTF-8 l’écrit en ${pluriel(utf8, 'octet')}, UTF-16 en ${utf16}, et UTF-32 en 4.`;
+      const ecriture = ecritureDe(c.codePointAt(0));
+      return `${ecriture ? `Famille\u00a0: ${ecriture.nom}. ` : ''}UTF-8 l’écrit en ${pluriel(TABLES['UTF-8'].ecrire(c).length, 'octet')}.`;
     }
     function afficher(c, texte = decrire(c)) {
       actif(SIGNES.findIndex(([signe]) => signe === c));
-      $('v-formats').replaceChildren(...FORMATS.map(([nom, ecrire]) => creer('div', {}, creer('b', { textContent: nom }),
-        ...ecrire(c).map(o => creer('p', {}, creer('strong', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('span', { textContent: bits(o) }))))));
+      agrandir($('v-glyphe'), montrer(montre = c));
+      $('v-octets').replaceChildren(...TABLES['UTF-8'].ecrire(c).map(caseOctet));
       $('v-titre').textContent = `${montrer(c)} porte le numéro ${milliers(c.codePointAt(0))}`;
       $('v-texte').textContent = texte;
     }
@@ -268,6 +291,26 @@
       afficher(c);
     });
     afficher(...SIGNES[1]);
+    new ResizeObserver(() => agrandir($('v-glyphe'), montrer(montre))).observe($('v-glyphe'));
+  }
+
+  /* ---------- Complément : UTF-8, UTF-16 et UTF-32 ---------- */
+  function comparerFormats() {
+    // Écrit un numéro sur n octets, le plus grand d'abord : c'est l'ordre dans lequel on lit un nombre.
+    const surOctets = (v, n) => Array.from({ length: n }, (_, i) => Math.floor(v / 256 ** (n - 1 - i)) % 256);
+    const FORMATS = [
+      ['UTF-8', c => TABLES['UTF-8'].ecrire(c)],
+      // En JavaScript, un texte est déjà une suite de morceaux de 16 bits.
+      ['UTF-16', c => Array.from({ length: c.length }, (_, i) => surOctets(c.charCodeAt(i), 2)).flat()],
+      ['UTF-32', c => surOctets(c.codePointAt(0), 4)],
+    ];
+    const SIGNES = ['A', 'é', '中', '😀'];
+    const actif = choix($('f-signes'), SIGNES, afficher);
+    function afficher(i) {
+      actif(i);
+      $('f-formats').replaceChildren(...FORMATS.map(([nom, ecrire]) => creer('div', {}, creer('b', { textContent: nom }), ...ecrire(SIGNES[i]).map(caseOctet))));
+    }
+    afficher(1);
   }
 
   /* Dessine les octets par groupes. Un groupe se ferme dès que les lettres écrites
@@ -315,9 +358,19 @@
   /* Les octets restent aussi grands que possible, mais tous visibles : on essaie des cases de plus
      en plus petites jusqu'à ce que tout tienne dans la hauteur donnée par le CSS. */
   function ajuster(hote) {
-    let cote = parseFloat(getComputedStyle(hote).getPropertyValue('--cote-max'));
-    do hote.style.setProperty('--cote', `${cote}px`);
-    while (hote.scrollHeight > hote.clientHeight + 1 && (cote -= 2) >= 18);
+    const mesure = nom => parseFloat(getComputedStyle(hote).getPropertyValue(nom));
+    const surUneLigne = () => hote.firstElementChild.offsetTop === hote.lastElementChild.offsetTop;
+    /* Réduit les cases tant qu'il le faut, sans passer sous « minimum ». Dit si elle y est arrivée. */
+    function reduire(convient, minimum) {
+      for (let cote = mesure('--cote-max'); cote >= minimum; cote -= 2) {
+        hote.style.setProperty('--cote', `${cote}px`);
+        if (convient()) return true;
+      }
+      return false;
+    }
+    const tientEnHauteur = () => hote.scrollHeight <= hote.clientHeight + 1;
+    // « --cote-ligne » n'existe que là où l'on préfère une seule ligne. Sinon, on ne regarde que la hauteur.
+    if (!reduire(() => surUneLigne() && tientEnHauteur(), mesure('--cote-ligne') || Infinity)) reduire(tientEnHauteur, 18);
   }
   const ajusterAuRedimensionnement = hote => new ResizeObserver(() => ajuster(hote)).observe(hote);
 
@@ -483,6 +536,7 @@
   ascii();
   accents();
   unicode();
+  comparerFormats();
   deuxTables();
   relireOuConvertir();
   mecanique();

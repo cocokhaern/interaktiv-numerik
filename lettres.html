@@ -14,6 +14,7 @@
 <script src="js/commun.js" defer></script>
 <script src="js/sommaire.js" defer></script>
 <script src="js/glossaire.js" defer></script>
+<script src="js/noms.js" defer></script>
 <script src="js/lettres.js" defer></script>
 </head>
 <body data-chapitre="lettres">
@@ -37,7 +38,11 @@
     <p>Les 32 premiers et le dernier ne désignent pas des signes, mais des commandes. Elles pilotaient les téléscripteurs, ces machines à écrire reliées par un câble, et plusieurs servent encore tous les jours.</p>
   </div>
   <div class="atelier">
-    <div class="scene"><div class="table" id="c-table" role="group" aria-label="Les 128 numéros de la table ASCII"></div></div>
+    <div class="scene">
+      <!-- Sur grand écran seulement. Cachée aux lecteurs d'écran, car la fiche leur dit déjà la même chose. -->
+      <div class="vedette" id="c-vedette" aria-hidden="true"></div>
+      <div class="table" id="c-table" role="group" aria-label="Les 128 numéros de la table ASCII"></div>
+    </div>
     <div class="commandes">
       <div class="vues moities" id="c-moities" role="group" aria-label="Moitié affichée"></div>
       <div class="fiche" aria-live="polite">
@@ -54,12 +59,16 @@
     <p>ASCII n’utilise que sept <button type="button" class="mot" data-mot="bit">bits</button>. Avec le huitième, on gagne les numéros 128 à 255, mais ces 128 places ne suffisent pas pour toutes les langues du monde. <strong>Chaque région les a donc remplies à sa façon, et le même numéro désigne donc une lettre différente d’une région à l’autre.</strong></p>
   </div>
   <div class="atelier">
-    <div class="scene"><div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div></div>
+    <div class="scene">
+      <div class="vedette" id="x-vedette" aria-hidden="true"></div>
+      <div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div>
+    </div>
     <div class="commandes">
       <div class="vues moities" id="x-moities" role="group" aria-label="Moitié affichée"></div>
       <div class="regions" id="x-jeux" role="group" aria-label="Table utilisée"></div>
       <div class="fiche" aria-live="polite">
         <table><thead><tr><th scope="col">Table</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="x-code"></tbody></table>
+        <p class="cle" id="x-nom"></p>
         <p id="x-texte"></p>
       </div>
     </div>
@@ -73,10 +82,15 @@
   <div class="texte">
     <h2 id="t-unicode">Unicode et <span class="entier">UTF-8</span>&nbsp;: une table pour tout le monde</h2>
     <p>Et si tout le monde utilisait la même table&nbsp;? Unicode <strong>donne un numéro unique à chaque caractère de presque toutes les écritures</strong>, emojis compris. Il y en a déjà plus de 150&nbsp;000&nbsp;!</p>
-    <p>Il existe trois façons d’écrire ces numéros en <button type="button" class="mot" data-mot="octet">octets</button>. <strong>La plus courante est UTF-8</strong>, la norme du web aujourd’hui.</p>
+    <p>Ces numéros sont souvent trop grands pour un seul <button type="button" class="mot" data-mot="octet">octet</button>. <strong>UTF-8, la norme du web, les écrit donc sur un à quatre octets</strong>, selon le caractère.</p>
   </div>
   <div class="atelier">
-    <div class="scene"><div class="formats" id="v-formats"></div></div>
+    <div class="scene">
+      <div class="portrait">
+        <p class="glyphe" id="v-glyphe" aria-hidden="true"></p>
+        <div class="octets-utf8" id="v-octets"></div>
+      </div>
+    </div>
     <div class="commandes">
       <div class="vues signes" id="v-signes" role="group" aria-label="Caractère"></div>
       <div class="paire">
@@ -154,8 +168,11 @@
   <h2 id="t-plus-loin">Pour aller plus loin</h2>
   <div>
     <details>
-      <summary>Pourquoi trois formats pour une seule table&nbsp;?</summary>
+      <summary>UTF-8, UTF-16, UTF-32&nbsp;: trois formats pour une seule table</summary>
       <div>
+        <p>UTF-8 n’est pas la seule façon d’écrire en octets les numéros d’Unicode. Il en existe deux autres, et le même caractère n’y prend pas la même place.</p>
+        <div class="vues signes" id="f-signes" role="group" aria-label="Caractère à comparer"></div>
+        <div class="formats" id="f-formats"></div>
         <p>Au départ, Unicode devait tenir sur 16 bits, soit 65&nbsp;536 numéros, mais cela n’a pas suffi. Il a fallu étendre la table à plus d’un million de places, pour les écritures anciennes, des milliers de caractères chinois et, plus tard, les emojis. Les trois formats couvrent toute cette table, et ils ne diffèrent que par la taille de leurs morceaux.</p>
         <h3>UTF-8, par morceaux de 1 octet</h3>
         <p>Un caractère y prend de 1 à 4 octets. Ce format est compact pour nos langues et identique à ASCII au début, ce qui en fait le choix des fichiers et du web.</p>
