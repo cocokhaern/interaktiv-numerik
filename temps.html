@@ -95,13 +95,13 @@
     </div>
   </div>
   <div class="suites">
-    <p class="cle"><strong>L’instant est unique, seule son écriture change</strong> d’un endroit à l’autre.</p>
+    <p class="cle"><strong>L’instant est unique, seule son écriture change</strong> d’un endroit à l’autre. Voici par exemple celui où ce site a commencé&nbsp;:</p>
     <div class="schema">
-      <p><span>Temps absolu</span><b>1&nbsp;234&nbsp;567&nbsp;890</b></p>
+      <p><span>Temps absolu</span><b>1&nbsp;798&nbsp;301&nbsp;337</b></p>
       <ul>
-        <li><span>New York</span> <b>18:31</b> <span>13 févr. 2009</span></li>
-        <li><span>Paris</span> <b>00:31</b> <span>14 févr. 2009</span></li>
-        <li><span>Katmandou</span> <b>05:16</b> <span>14 févr. 2009</span></li>
+        <li><span>New York</span> <b>11:08</b> <span>26 déc. 2026</span></li>
+        <li><span>Paris</span> <b>17:08</b> <span>26 déc. 2026</span></li>
+        <li><span>Tokyo</span> <b>01:08</b> <span>27 déc. 2026</span></li>
       </ul>
       <p>Temps relatif</p>
     </div>
@@ -146,7 +146,7 @@
   <div class="texte">
     <h2 id="t-fuseaux">La grande table des fuseaux</h2>
     <p>Aux Samoa, dans le Pacifique, personne n’a vécu le vendredi 30&nbsp;décembre 2011. Le pays a sauté cette journée pour vivre aux mêmes jours que l’Australie, avec qui il commerce beaucoup.</p>
-    <p>Aucun calcul ne peut deviner une telle décision, <strong>il faut donc la noter dans une table</strong>. C’est la <strong><span lang="en">tz database</span></strong>, où des bénévoles notent les changements d’heure de 418 lieux depuis le XIX<sup>e</sup>&nbsp;siècle.</p>
+    <p>Aucun calcul ne peut deviner une telle décision, <strong>il faut donc la noter dans une table</strong>. C’est la <strong><span lang="en">tz database</span></strong>, où des bénévoles rassemblent les changements d’heure de 418 lieux, du XIX<sup>e</sup>&nbsp;siècle à aujourd’hui.</p>
   </div>
   <div class="atelier">
     <div class="scene">
@@ -170,7 +170,8 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Un décalage horaire ne se calcule pas, il se lit dans une table.</strong></p>
-    <p>Vous venez de parcourir la vraie table, et ses bénévoles la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’elle est toujours valable aujourd’hui.</p>
+    <p>Vous venez de parcourir la vraie table, et ses bénévoles la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’aucun autre changement n’est encore décidé.</p>
+    <p>Ses auteurs préviennent toutefois que <strong>les dates d’avant 1970 sont moins sûres</strong>, car les archives manquent ou se contredisent.</p>
     <p>Il y en a une copie dans presque tous les téléphones, les navigateurs et les serveurs. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom de fuseau, comme <code>Europe/Paris</code>, et <strong>c’est la table qui donne l’heure</strong>.</p>
   </div>
 </section>
@@ -285,7 +286,7 @@
     <details>
       <summary>Pourquoi 1970&nbsp;?</summary>
       <div>
-        <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Mais à ce rythme, quatre octets étaient pleins au bout de deux ans et demi&nbsp;!</p>
+        <p>Ce point de départ nous vient d’Unix, un système né à cette époque et dont descendent Linux, Android et macOS. Au début, son compteur partait de 1971 et comptait soixante fois par seconde. Mais à ce rythme, quatre octets étaient pleins au bout d’un peu plus de deux ans&nbsp;!</p>
         <p>Ses auteurs sont donc passés à la seconde entière, et ils en ont profité pour choisir une date bien ronde&nbsp;: le 1<sup>er</sup> janvier 1970.</p>
       </div>
     </details>

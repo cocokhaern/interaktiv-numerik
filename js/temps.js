@@ -217,8 +217,8 @@
       { nom: 'Premier pas\nsur la Lune', instant: () => Date.UTC(1969, 6, 21, 2, 56, 15) / 1000,
         texte: 'Neil Armstrong pose le pied sur la Lune. On est avant 1970, donc le nombre est négatif.' },
       { nom: 'Zéro', instant: () => 0, texte: 'Tout part d’ici, pour tous les ordinateurs qui comptent de cette façon.' },
-      { nom: '1\u00a0234\u00a0567\u00a0890', instant: () => 1234567890,
-        texte: 'Le 13 février 2009, tous les chiffres du compteur se sont suivis dans l’ordre.' },
+      { nom: 'Création\nde ce site', instant: () => Date.UTC(2026, 11, 26, 16, 8, 57) / 1000,
+        texte: 'Le premier message du projet est parti à cette seconde-là. À Paris, il était 17:08.' },
       { nom: 'Maintenant', instant: maintenant, direct: true, texte: 'Nous voilà aujourd’hui\u00a0: le nombre augmente de 1 à chaque seconde.' },
     ];
     const curseur = $('c-voyage'), naissance = $('c-naissance');
@@ -456,21 +456,21 @@
   }
 
   /* ---------- La grande table des fuseaux ----------
-     La table entière est dans fuseaux.js. On la déroule comme un seul long rouleau, zone après zone :
-     le nom de la zone sur une rangée, ses lignes sur les suivantes. L'état est le rang du changement
-     choisi dans sa zone : le passage de la ligne « rang - 1 » à la ligne « rang ». */
+     La table entière est dans fuseaux.js, et l'on en montre une seule zone à la fois : son nom sur la
+     première rangée, ses lignes sur les suivantes. L'état est le rang du changement choisi dans cette
+     zone : le passage de la ligne « rang - 1 » à la ligne « rang ». */
   const HISTOIRES = [
     { nom: 'Samoa, 2011', lieu: 'Pacific/Apia', rang: 4,
       texte: 'Le pays rejoint ceux qui ont un jour d’avance. On était jeudi, nous voilà samedi\u00a0: 24 heures ont sauté\u00a0!' },
-    { nom: 'Alaska, 1867', lieu: 'America/Juneau', rang: 1,
-      texte: 'Les États-Unis viennent d’acheter l’Alaska à la Russie. La date recule d’un jour, comme en Amérique.' },
+    { nom: 'Alaska, 1867', lieu: 'America/Sitka', rang: 1,
+      texte: 'La Russie remet l’Alaska aux États-Unis, qui l’ont acheté. On prend la date de l’Amérique\u00a0: le même jour recommence.' },
     { nom: 'Paris, 1940', lieu: 'Europe/Paris', rang: 3,
       texte: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin, soit une heure de plus.' },
     { nom: 'Népal, 1986', lieu: 'Asia/Kathmandu', rang: 2,
       texte: 'Le Népal quitte l’heure de l’Inde et ajoute un quart d’heure\u00a0: 5 h 45 d’avance sur UTC.' },
     { nom: 'Kiribati, 1994', lieu: 'Pacific/Kiritimati', rang: 3,
       texte: 'Une partie du pays avait un jour de retard sur l’autre. Pour la rattraper, elle saute le 31 décembre 1994.' },
-    { nom: 'Corée, 2015', lieu: 'Asia/Pyongyang', rang: 4,
+    { nom: 'Corée du Nord, 2015', lieu: 'Asia/Pyongyang', rang: 4,
       texte: 'On recule d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.' },
   ];
   const CONTINENTS = {
@@ -478,15 +478,10 @@
     Australia: 'Australie', Europe: 'Europe', Indian: 'Océan Indien', Pacific: 'Pacifique',
   };
   function fuseaux() {
-    const { ZONES, LIEUX } = Fuseaux, VOYAGE = 900; // en millisecondes, le temps de dérouler la table
+    const { ZONES, LIEUX } = Fuseaux;
     const menu = $('f-lieu'), curseur = $('f-change'), scene = $('f-scene'), corps = $('f-table').tBodies[0];
-    const rouleau = [], debuts = new Map(); // toutes les rangées, et le rang de la première de chaque zone
-    let total = 0; // les lignes seules, sans les noms des zones
-    for (const zone of ZONES) {
-      debuts.set(zone, rouleau.length);
-      rouleau.push({ titre: `Zone ${zone.nom}` }, ...zone.lignes.map(l => ({ cases: l.cases, numero: ++total })));
-    }
-    let lieu, rang, position = 0, rangees = 5, arreterVoyage = () => {};
+    const total = ZONES.reduce((n, z) => n + z.lignes.length, 0);
+    let lieu, rang, haut = 0, rangees = 5; // « haut » : la première ligne visible, quand la zone est trop longue
 
     const zone = () => LIEUX.get(lieu);
     const ville = nom => nom.split('/').at(-1).replaceAll('_', ' ');
@@ -501,22 +496,25 @@
       const histoire = HISTOIRES.find(h => h.lieu === lieu && h.rang === rang);
       if (histoire) return histoire.texte;
       const [a, b] = zone().lignes.slice(rang - 1), ecart = a.apres - a.avant, nom = ville(zone().nom);
-      if (a.cases[2] === '-00') return 'Avant cette date, personne n’habitait ici\u00a0: il n’y avait pas d’heure à donner.';
-      if (b.cases[2] === '-00') return 'À partir de cette date, plus personne n’habite ici\u00a0: il n’y a plus d’heure à donner.';
+      if (a.cases[2] === '-00') return 'Avant cette date, la table ne donne aucune heure, car elle considère ce lieu comme inhabité.';
+      if (b.cases[2] === '-00') return 'À partir de cette date, la table ne donne plus d’heure, car elle considère ce lieu comme inhabité.';
       if (Math.abs(ecart) > JOUR / 2) return `${nom} rejoint les pays qui ont un jour ${ecart > 0 ? 'd’avance\u00a0: une journée disparaît.' : 'de retard\u00a0: la même journée recommence.'}`;
       if (a.cases[2] === 'LMT') return `Jusqu’ici, ${nom} vivait à l’heure de son Soleil. ${ecart
-        ? `Avec l’heure commune, la ville ${ecart > 0 ? 'avance' : 'recule'} de ${enDuree(Math.abs(ecart))}.` : 'Cette heure devient officielle.'}`;
+        ? `Avec l’heure commune, les montres ${ecart > 0 ? 'avancent' : 'reculent'} de ${enDuree(Math.abs(ecart))}.` : 'Cette heure devient officielle.'}`;
       if (ecart) return `À ${nom}, on ${ecart > 0 ? 'avance' : 'recule'} de ${enDuree(Math.abs(ecart))}. Le décalage passe de ${signer(a.avant)} à ${signer(a.apres)}.`;
+      if (a.cases[0] !== b.cases[0]) return `À ${nom}, les montres ne bougent pas ce jour-là. Le décalage de base change, mais l’heure d’été compense exactement la différence.`;
       if (a.cases[1] !== b.cases[1]) return `À ${nom}, l’heure ne bouge pas ce jour-là. Ce sont les règles de l’heure d’été qui changent.`;
-      return `À ${nom}, l’heure ne bouge pas ce jour-là, seul son nom change.`;
+      if (a.cases[2] !== b.cases[2]) return `À ${nom}, l’heure ne bouge pas ce jour-là, seul son nom change.`;
+      return `À ${nom}, l’heure ne bouge pas ce jour-là\u00a0: la table passe simplement à la ligne suivante.`;
     }
-    /* N'affiche que les rangées qui tiennent, le changement au milieu. */
-    function derouler() {
-      const haut = Math.min(rouleau.length - rangees, Math.max(0, Math.round(position) - Math.floor(rangees / 2)));
-      const arrivee = debuts.get(zone()) + rang;
-      corps.replaceChildren(...rouleau.slice(haut, haut + rangees).map(({ titre, cases }, i) => titre
-        ? creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: titre }))
-        : creer('tr', { className: { [arrivee]: 'avant', [arrivee + 1]: 'apres' }[haut + i] ?? '' }, ...cases.map(textContent => creer('td', { textContent })))));
+    /* La table reste immobile, et c'est la ligne en couleur qui s'y déplace. Si la zone est trop longue
+       pour l'écran, on la fait glisser juste assez pour que les deux lignes du changement se voient. */
+    function dessinerTable() {
+      const { nom, lignes } = zone(), visibles = Math.min(lignes.length, rangees - 1); // une rangée pour le nom
+      haut = Math.min(Math.max(haut, rang + 1 - visibles), rang - 1, lignes.length - visibles);
+      corps.replaceChildren(creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: `Zone ${nom}` })),
+        ...lignes.slice(haut, haut + visibles).map(({ cases }, i) =>
+          creer('tr', { className: { [rang - 1]: 'avant', [rang]: 'apres' }[haut + i] ?? '' }, ...cases.map(textContent => creer('td', { textContent })))));
     }
     function afficher() {
       const { lignes, nom } = zone(), { fin, avant, apres } = lignes[rang - 1];
@@ -524,7 +522,7 @@
       $('f-bascule').replaceChildren(...moments.map(m => creer('p', {},
         creer('span', { textContent: nombre(m.n) }), creer('span', { textContent: m.date }), creer('b', { textContent: `${m.heure}:${m.secondes}` }))));
       $('f-rang').textContent = lieu === nom
-        ? `Ligne ${nombre(rouleau[debuts.get(zone()) + rang + 1].numero)} sur ${nombre(total)}`
+        ? `${lignes.length} lignes, sur les ${nombre(total)} de la table`
         : `${ville(lieu)} a la même heure que ${ville(nom)} depuis 1970`;
       curseur.max = lignes.length - 1;
       curseur.value = rang;
@@ -532,17 +530,13 @@
       const lu = moments.map(m => `${m.date}, ${m.heure}:${m.secondes}`).join(', puis ');
       curseur.setAttribute('aria-valuetext', lu);
       annoncer('f-texte', expliquer(), lu);
+      dessinerTable();
     }
     function aller(vers, r) {
+      if (vers !== lieu) haut = 0;
       lieu = vers;
       rang = r;
       afficher();
-      arreterVoyage();
-      const depart = position, arrivee = debuts.get(zone()) + rang;
-      arreterVoyage = transition(VOYAGE, p => {
-        position = depart + (arrivee - depart) * (1 - (1 - p) ** 3); // part vite, puis ralentit
-        derouler();
-      });
     }
 
     const groupe = (label, options) => creer('optgroup', { label }, ...options.map(([texte, valeur]) => creer('option', { textContent: texte, value: valeur })));
@@ -569,7 +563,7 @@
       const occupe = [...scene.children].reduce((h, e) => h + (e === corps.parentNode ? corps.parentNode.tHead.offsetHeight : e.offsetHeight), 0);
       const libre = scene.clientHeight - occupe - 3 * parseFloat(getComputedStyle(scene).rowGap);
       rangees = Math.max(3, Math.floor(libre / corps.parentNode.tHead.offsetHeight));
-      derouler();
+      dessinerTable();
     }
     aller(HISTOIRES[0].lieu, HISTOIRES[0].rang);
     new ResizeObserver(mesurer).observe(scene);

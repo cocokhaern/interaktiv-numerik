@@ -62,7 +62,7 @@
 
 /* ---------- La table des fuseaux ----------
    Le vrai fichier, d'où les caractères de largeur fixe. Les colonnes ont la largeur de leur contenu le
-   plus long dans toute la table, en « ch » (un caractère) : rien ne bouge quand elle défile. */
+   plus long dans toute la table, en « ch » (un caractère) : rien ne bouge d'une zone à l'autre. */
 #fuseaux{--commandes:10rem;--ideale:352px}
 .fuseaux{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:clamp(8px,2cqh,20px);width:min(100cqw - 2*var(--marge),860px);height:min(100cqh - 20px,640px)}
 .fuseaux p{max-width:none;line-height:1.2}

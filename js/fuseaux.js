@@ -1,7 +1,9 @@
 /* La table des fuseaux horaires, pour le chapitre du temps.
 
-   Elle vient de la « tz database », version 2026f, qui est dans le domaine public :
-   https://github.com/eggert/tz. On en garde toutes les lignes « Zone » des lieux nommés dans son
+   Elle vient de la « tz database », qui est dans le domaine public : https://github.com/eggert/tz.
+   C'est l'état du 27 décembre 2026 (commit e499490), un peu après la version 2026f. Il contient déjà
+   le changement du Groenland prévu en 2027, et les vraies dates de l'ouest du Canada, que la 2026f
+   décalait exprès pour ménager d'autres logiciels. On en garde toutes les lignes « Zone » des lieux nommés dans son
    fichier zone.tab, soit 312 zones et 1 937 lignes. Les règles d'heure d'été, plus longues, n'y sont pas.
 
    « @ » annonce une zone. Chaque ligne suivante porte jusqu'à sept champs, séparés par « | » :
