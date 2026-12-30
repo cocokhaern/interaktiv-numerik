@@ -513,24 +513,26 @@
     return borne(Math.round(v * demi), -demi, demi - 1) / demi;
   }
   function atelierFinesse() {
-    const BITS = [1, 4, 8, 16], LOUPE = 441, ETENDUE = 5 / 128; // un centième de seconde, et cinq marches de 8 bits
+    const BITS = [1, 4, 8, 16], LOUPE = 441; // un centième de seconde
     const TEXTES = {
       1: 'En avant ou en arrière, rien d’autre. Le son grésille, et pourtant on le devine encore.',
-      4: 'Ce qui est plus faible que la première marche est arrondi à zéro\u00a0: la fin du son a disparu.',
+      4: 'Il ne reste que quelques marches. À la fin, le son est plus faible que la première, et il disparaît.',
       8: 'C’est un octet par mesure. Quand le son faiblit, il ne reste que quelques marches, et un léger souffle apparaît.',
       16: 'C’est la finesse du CD. Même la fin du son, très faible, garde sa forme.',
     };
-    let b = 8, arrondies, depart;
-    /* La loupe se place là où le son est faible, à environ trois marches de 8 bits : plus fort, les
-       marches seraient trop petites devant lui, et plus faible, il n'y aurait rien à voir. */
-    function chercherFaible(mesures) {
+    const DISPARU = 'Ici, le son est plus faible que la première marche. Toutes ses mesures sont arrondies à zéro.';
+    let b = 8, arrondies;
+    const depart = () => Math.round($('p-instant').value / 1000 * RYTHME);
+    const sommetEn = (mesures, i) => mesures.subarray(i, i + LOUPE).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    /* Au départ, la loupe est là où le son atteint un cinquième de sa force : en 4 bits, il lui reste
+       deux marches, et en 8 bits, les siennes se voient encore. Plus à droite, on le voit disparaître. */
+    function chercherDepart(mesures) {
       let meilleur = 0, ecart = Infinity;
       for (let i = 0; i + LOUPE <= RYTHME; i += LOUPE) {
-        const sommet = mesures.subarray(i, i + LOUPE).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-        const e = Math.abs(Math.log((sommet + 1e-6) / (3 / 128)));
+        const e = Math.abs(Math.log((sommetEn(mesures, i) + 1e-6) / 0.2));
         if (e < ecart) { ecart = e; meilleur = i; }
       }
-      return meilleur;
+      return Math.round(meilleur / RYTHME * 1000);
     }
     function dessinerHauteurs(g, y, l, demi, pas) {
       if (pas * demi < 5) return;
@@ -545,27 +547,38 @@
       tracerMesures(haut.g, { x: 0, y: haut.h / 2, l: haut.l, demi: haut.h / 2, debut: 0, n: RYTHME, valeur: i => arrondies[i] });
       haut.g.strokeStyle = BLANC;
       haut.g.lineWidth = 2;
-      const x = depart / RYTHME * haut.l, cadre = Math.max(8, LOUPE / RYTHME * haut.l);
-      haut.g.strokeRect(borne(x - 2, 1, haut.l - cadre - 1), haut.h / 2 - 12, cadre, 24);
+      const debut = depart(), x = debut / RYTHME * haut.l, cadre = Math.max(10, LOUPE / RYTHME * haut.l);
+      haut.g.strokeRect(borne(x, 1, haut.l - cadre - 1), 1, cadre, haut.h - 2);
+      // La loupe grossit davantage un son faible, sans quoi on ne verrait rien de lui.
+      const etendue = Math.max(sommetEn(mesures, debut) * 1.3, 5 / 128);
       const place = { x: 0, y: bas.h / 2, l: bas.l, demi: bas.h / 2 };
-      dessinerHauteurs(bas.g, bas.h / 2, bas.l, bas.h / 2, marche / ETENDUE);
-      tracerMesures(bas.g, { ...place, debut: depart, n: LOUPE, valeur: i => borne(arrondies[i] / ETENDUE, -1, 1) });
-      tracerCourbe(bas.g, place, p => mesure(mesures, Math.round(depart + p * LOUPE)) / ETENDUE, BLANC, 2);
+      dessinerHauteurs(bas.g, bas.h / 2, bas.l, bas.h / 2, marche / etendue);
+      tracerMesures(bas.g, { ...place, debut, n: LOUPE, valeur: i => borne((arrondies[i] ?? 0) / etendue, -1, 1) });
+      tracerCourbe(bas.g, place, p => mesure(mesures, Math.round(debut + p * LOUPE)) / etendue, BLANC, 2);
     }
     const ecoute = brancherEcoute($('p-ecouter'), () => arrondies);
     function afficher() {
       const mesures = choisi.finesse.mesures;
       arrondies = mesures.map(v => arrondir(v, b));
-      depart = chercherFaible(mesures);
       actif(BITS.indexOf(b));
       $('p-titre').textContent = `${nombre(2 ** b)} nombres${b === 1 ? '\u00a0: 0 et 1' : `, de ${nombre(-(2 ** (b - 1)))} à ${nombre(2 ** (b - 1) - 1)}`}`;
-      $('p-texte').textContent = TEXTES[b];
-      dessiner();
+      observer();
       ecoute.rafraichir();
     }
+    function observer() {
+      const debut = depart(), muet = arrondies.subarray(debut, debut + LOUPE).every(v => v === 0);
+      $('p-instant').setAttribute('aria-valuetext', `${$('p-instant').value} millièmes de seconde`);
+      $('p-texte').textContent = muet && b < 16 ? DISPARU : TEXTES[b];
+      dessiner();
+    }
+    function changerSon() {
+      $('p-instant').value = chercherDepart(choisi.finesse.mesures);
+      afficher();
+    }
     const actif = choix($('p-bits'), BITS.map(n => `${n} bit${n > 1 ? 's' : ''}`), i => { b = BITS[i]; afficher(); });
-    surSon.finesse.push(afficher);
-    afficher();
+    $('p-instant').addEventListener('input', observer);
+    surSon.finesse.push(changerSon);
+    changerSon();
     redessiner($('p-detail'), dessiner);
   }
 
