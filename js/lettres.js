@@ -290,7 +290,9 @@
       return essai.getImageData(0, 0, 40, 40).data.join();
     }
     const VIDE = dessin(''), MANQUANT = dessin('\u{10ffff}');
-    const seDessine = c => ![VIDE, MANQUANT].includes(dessin(c));
+    // Certains navigateurs refusent, par discrétion, de relire un canevas : même un A y paraît vide. On accepte alors tout.
+    const lisible = dessin('A') !== VIDE;
+    const seDessine = c => !lisible || ![VIDE, MANQUANT].includes(dessin(c));
     /* On tire d'abord l'écriture, puis le caractère : un tirage direct ne donnerait presque que du
        chinois et du coréen, qui occupent la plus grande part de la table. */
     $('v-hasard').addEventListener('click', () => {
