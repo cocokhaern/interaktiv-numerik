@@ -478,9 +478,8 @@
     Australia: 'Australie', Europe: 'Europe', Indian: 'Océan Indien', Pacific: 'Pacifique',
   };
   function fuseaux() {
-    const { ZONES, LIEUX } = Fuseaux;
+    const { LIEUX } = Fuseaux;
     const menu = $('f-lieu'), curseur = $('f-change'), scene = $('f-scene'), corps = $('f-table').tBodies[0];
-    const total = ZONES.reduce((n, z) => n + z.lignes.length, 0);
     let lieu, rang, haut = 0, rangees = 5; // « haut » : la première ligne visible, quand la zone est trop longue
 
     const zone = () => LIEUX.get(lieu);
@@ -512,18 +511,17 @@
     function dessinerTable() {
       const { nom, lignes } = zone(), visibles = Math.min(lignes.length, rangees - 1); // une rangée pour le nom
       haut = Math.min(Math.max(haut, rang + 1 - visibles), rang - 1, lignes.length - visibles);
-      corps.replaceChildren(creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4, textContent: `Zone ${nom}` })),
+      // Certains lieux partagent la zone d'un autre : sans un mot, on croirait que la table s'est trompée de ville.
+      const partage = lieu === nom ? '' : `, et ${ville(lieu)} depuis 1970`;
+      corps.replaceChildren(creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4 }, `Zone ${nom}`, creer('span', { textContent: partage }))),
         ...lignes.slice(haut, haut + visibles).map(({ cases }, i) =>
           creer('tr', { className: { [rang - 1]: 'avant', [rang]: 'apres' }[haut + i] ?? '' }, ...cases.map(textContent => creer('td', { textContent })))));
     }
     function afficher() {
-      const { lignes, nom } = zone(), { fin, avant, apres } = lignes[rang - 1];
+      const { lignes } = zone(), { fin, avant, apres } = lignes[rang - 1];
       const moments = [[fin - 1, avant], [fin, apres]].map(([n, decalage]) => ({ n, ...lire(n + decalage) }));
       $('f-bascule').replaceChildren(...moments.map(m => creer('p', {},
         creer('span', { textContent: nombre(m.n) }), creer('span', { textContent: m.date }), creer('b', { textContent: `${m.heure}:${m.secondes}` }))));
-      $('f-rang').textContent = lieu === nom
-        ? `${lignes.length} lignes, sur les ${nombre(total)} de la table`
-        : `${ville(lieu)} a la même heure que ${ville(nom)} depuis 1970`;
       curseur.max = lignes.length - 1;
       curseur.value = rang;
       curseur.disabled = lignes.length === 2; // un seul changement : rien à parcourir
@@ -561,7 +559,7 @@
     /* La place dépend de l'écran : on compte combien de rangées y tiennent. */
     function mesurer() {
       const occupe = [...scene.children].reduce((h, e) => h + (e === corps.parentNode ? corps.parentNode.tHead.offsetHeight : e.offsetHeight), 0);
-      const libre = scene.clientHeight - occupe - 3 * parseFloat(getComputedStyle(scene).rowGap);
+      const libre = scene.clientHeight - occupe - 2 * parseFloat(getComputedStyle(scene).rowGap);
       rangees = Math.max(3, Math.floor(libre / corps.parentNode.tHead.offsetHeight));
       dessinerTable();
     }

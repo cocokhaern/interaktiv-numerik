@@ -2395,5 +2395,5 @@ Pacific/Wallis=Pacific/Tarawa`;
     ...ZONES.map(z => [z.nom, z]),
     ...RENVOIS.split('\n').map(l => l.split('=')).map(([lieu, zone]) => [lieu, parNom.get(zone)]),
   ]);
-  return { ZONES, LIEUX };
+  return { LIEUX };
 })();

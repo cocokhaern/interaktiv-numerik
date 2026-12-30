@@ -64,7 +64,7 @@
    Le vrai fichier, d'où les caractères de largeur fixe. Les colonnes ont la largeur de leur contenu le
    plus long dans toute la table, en « ch » (un caractère) : rien ne bouge d'une zone à l'autre. */
 #fuseaux{--commandes:11.2rem;--ideale:352px}
-.fuseaux{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:clamp(8px,2cqh,20px);width:min(100cqw - 2*var(--marge),860px);height:min(100cqh - 20px,640px)}
+.fuseaux{display:grid;grid-template-rows:auto auto minmax(0,1fr);row-gap:clamp(8px,2cqh,20px);width:min(100cqw - 2*var(--marge),860px);height:min(100cqh - 20px,640px)}
 .fuseaux p{max-width:none;line-height:1.2}
 .fuseaux select{flex:1;min-width:0;font-size:1.05rem}
 .fuseaux .btn{flex:none}
@@ -80,10 +80,10 @@
 #f-table :is(th,td):nth-child(3){display:none} /* le nom de l'heure : le téléphone n'a pas la place */
 #f-table th{font-weight:700}
 #f-table tbody th{grid-column:1/-1}
+#f-table th span{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:500;font-stretch:80%} /* notre précision, et non le texte de la table */
 #f-table thead{box-shadow:inset 0 -1px}
 #f-table .avant{box-shadow:inset 0 0 0 1px var(--blanc)}
 #f-table .apres{background:var(--safran);color:var(--encre)}
-#f-rang{font-size:calc(min(3.6cqw,1.1rem)/var(--echelle));font-variant-numeric:tabular-nums}
 @media(min-width:1000px){
   #f-table{font-size:min(2.2cqw,1.05rem)}
   #f-table tr{grid-template-columns:9ch 12ch 9ch 22ch;column-gap:2ch}
