@@ -303,8 +303,8 @@
       const maximum = cible.reduce((s, v) => s + Math.max(v, 255 - v), 0);
       const proche = ecart ? Math.min(99, Math.round(100 - ecart / maximum * 100)) : 100;
       $('d-jauge').style.width = `${proche}%`;
-      const reponse = `C’était ${cible.join(', ')}, soit ${codeHexa(cible)}.`;
-      $('d-texte').textContent = abandon ? reponse : ecart ? `Proximité\u00a0: ${proche} %.` : `Trouvé\u00a0! ${reponse}`;
+      const reponse = `${cible.join(', ')}, soit ${codeHexa(cible)}.`;
+      $('d-texte').textContent = abandon ? `C’était ${reponse}` : ecart ? `Proximité\u00a0: ${proche} %.` : `Trouvé\u00a0! ${reponse}`;
       inactif($('d-reponse'), !ecart);
     }
     function nouvelle() {
