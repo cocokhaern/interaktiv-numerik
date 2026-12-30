@@ -24,6 +24,9 @@
       ['profondeur', 'La profondeur de couleur'], ['hdr', 'Le HDR'], ['defi', 'Retrouvez cette couleur'], ...FIN] },
     { cle: 'image', nom: 'Image', page: 'image.html', sousChapitres: [
       ['largeur', 'Des pixels bout à bout'], ['creer', 'Créer une image'], ['retoucher', 'Retoucher, c’est calculer'], ...FIN] },
+    { cle: 'son', nom: 'Son', page: 'son.html', sousChapitres: [
+      ['vibration', 'L’air qui vibre'], ['mesures', 'Zoomer dans un son'], ['rythme', 'Combien de mesures\u00a0?'],
+      ['fausse-note', 'Pourquoi 44\u00a0100\u00a0?'], ['finesse', 'La finesse d’une mesure'], ['wav', 'Dans un fichier WAV'], ...FIN] },
     { cle: 'fichier', nom: 'Fichier', page: 'fichier.html', sousChapitres: [
       ['lecture', 'Les octets défilent'], ['entete', 'Le mode d’emploi du fichier'], ['extension', 'Renommer n’est pas convertir'], ...FIN] },
     { cle: 'temps', nom: 'Temps', page: 'temps.html', sousChapitres: [
@@ -31,7 +34,7 @@
       ['double', 'L’heure qui existe deux fois'], ['fuseaux', 'La table des fuseaux'], ['norme', 'Écrire une date'], ['limite', 'Le bug de 2038'], ...FIN] },
     { cle: 'glossaire', nom: 'Glossaire', page: 'glossaire.html', sousChapitres: [
       ['mots-nombres', 'Les nombres'], ['mots-lettres', 'Les lettres'], ['mots-couleur', 'La couleur'], ['mots-image', 'L’image'],
-      ['mots-fichier', 'Le fichier'], ['mots-temps', 'Le temps']] },
+      ['mots-son', 'Le son'], ['mots-fichier', 'Le fichier'], ['mots-temps', 'Le temps']] },
   ];
   const courant = CHAPITRES.find(a => a.cle === document.body.dataset.chapitre);
 

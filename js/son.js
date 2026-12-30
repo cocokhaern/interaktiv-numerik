@@ -1,0 +1,724 @@
+/* Chapitre du son. Un son est un tableau de 44 100 mesures par seconde, entre −1 et 1 : c'est la
+   position de la membrane, vers l'arrière ou vers l'avant. Tous les dessins, tous les sons joués et le
+   fichier WAV sont calculés à partir de ce tableau : ce que l'on voit est donc ce que l'on entend. */
+(() => {
+  const { $, REDUIT, POLICE, milliers, bits, hexa, creer, choix, inactif, toile } = Commun;
+  const RYTHME = 44100, TOUR = Math.PI * 2;
+  const BLANC = '#fff', SAFRAN = '#f4ab25', DISCRET = '#ffffff73';
+  /* Un vrai signe moins, et des espaces pleines, plus lisibles dans des chiffres étroits. */
+  const nombre = n => milliers(n).replace('-', '−').replaceAll('\u202f', '\u00a0');
+  const borne = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  /* Un dessin sur canevas ne suit pas seul la taille de sa scène ni l'arrivée de la police. */
+  function redessiner(canevas, dessiner) {
+    new ResizeObserver(dessiner).observe(canevas);
+    document.fonts.ready.then(dessiner);
+  }
+
+  /* ============================================================ Les sons */
+  /* Une seconde de son, calculée mesure par mesure. Chaque vibration qui le compose est décrite par
+     [vibrations par seconde, force, vitesse à laquelle elle s'éteint]. */
+  function composer(vibrations) {
+    const mesures = Float32Array.from({ length: RYTHME }, (_, i) => {
+      const t = i / RYTHME;
+      return vibrations.reduce((s, [f, force, chute = 0]) => s + force * Math.exp(-chute * t) * Math.sin(TOUR * f * t), 0);
+    });
+    return egaliser(mesures);
+  }
+  /* Ramène le son à une même force, sans toucher aux limites : la plus grande mesure vaut 0,9. */
+  function egaliser(mesures) {
+    const sommet = mesures.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    return sommet ? mesures.map(v => v * 0.9 / sommet) : mesures;
+  }
+  /* Adoucit le début et la fin : un son coupé net claque. */
+  function adoucir(mesures, debut, fin) {
+    const n = mesures.length;
+    return mesures.map((v, i) => v * Math.min(1, i / (debut * RYTHME), (n - 1 - i) / (fin * RYTHME)));
+  }
+  /* « aigu » est la vibration la plus rapide du son. Une cloche en réunit beaucoup à la fois : les plus
+     rapides s'éteignent en premier, et il ne reste à la fin qu'une note grave et faible. */
+  const VIBRATIONS_CLOCHE = [[220, 0.5, 3.4], [440, 1, 5], [528, 0.6, 6], [660, 0.4, 6], [880, 0.6, 7], [1175, 0.4, 9],
+    [1760, 0.4, 11], [2350, 0.3, 14], [3520, 0.25, 17], [4900, 0.2, 21], [6700, 0.16, 25], [8800, 0.12, 30]];
+  const SONS = [
+    { nom: 'Note grave', fichier: 'note-grave', aigu: 220, mesures: composer([[220, 1]]) },
+    { nom: 'Note aiguë', fichier: 'note-aigue', aigu: 880, mesures: composer([[880, 1]]) },
+    { nom: 'Accord', fichier: 'accord', aigu: 392, mesures: composer([[262, 1], [330, 1], [392, 1]]) },
+    { nom: 'Cloche', fichier: 'cloche', aigu: 8800, discret: true, mesures: adoucir(composer(VIBRATIONS_CLOCHE), 0.001, 0.02) },
+  ];
+
+  /* Le son choisi est commun à tout le chapitre : on suit le même du zoom jusqu'au fichier. L'atelier de
+     la finesse ne propose que les sons dont la fin est faible, car c'est là que l'arrondi s'entend. */
+  const CLOCHE = SONS[3];
+  let son = CLOCHE;
+  const surSon = [];
+  const activer = [];
+  function choisirSon(s) {
+    son = s;
+    activer.forEach(f => f());
+    surSon.forEach(f => f());
+  }
+  function remplirChoix() {
+    activer.length = 0;
+    for (const hote of document.querySelectorAll('[data-sons]')) {
+      const discrets = hote.dataset.sons === 'discrets', liste = discrets ? SONS.filter(s => s.discret) : SONS;
+      hote.replaceChildren();
+      const actif = choix(hote, liste.map(s => s.nom), i => choisirSon(liste[i]));
+      for (const b of hote.children) b.className = 'btn';
+      hote.hidden = liste.length < 2;
+      activer.push(() => actif(liste.indexOf(discrets ? sonDiscret() : son)));
+    }
+    activer.forEach(f => f());
+  }
+  const sonDiscret = () => son.discret ? son : CLOCHE;
+
+  /* ============================================================ L'écoute */
+  /* Un seul son à la fois. Le navigateur n'autorise le son qu'après un geste : le contexte audio n'est
+     donc créé qu'au premier appui. */
+  const Lecteur = (() => {
+    const VOLUME = 0.3, FONDU = 0.012; // un fondu de quelques millièmes de seconde évite un claquement
+    let contexte = null, source = null, gain = null, depart = 0, duree = 1, auBout = null;
+    function ouvrir() {
+      contexte ??= new AudioContext({ sampleRate: RYTHME });
+      // Sans cela, un iPhone en mode silencieux couperait le son demandé par le visiteur.
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      contexte.resume();
+      return contexte;
+    }
+    function lacher() {
+      if (!source) return;
+      const t = contexte.currentTime;
+      source.onended = null;
+      gain.gain.setTargetAtTime(0, t, FONDU / 3);
+      source.stop(t + FONDU * 2);
+      source = null;
+    }
+    function jouer(mesures, boucle, position = 0) {
+      lacher();
+      const tampon = contexte.createBuffer(1, mesures.length, RYTHME), t = contexte.currentTime;
+      tampon.copyToChannel(mesures, 0);
+      source = new AudioBufferSourceNode(contexte, { buffer: tampon, loop: boucle });
+      gain = new GainNode(contexte, { gain: 0 });
+      gain.gain.setTargetAtTime(VOLUME, t, FONDU / 3);
+      source.connect(gain).connect(contexte.destination);
+      duree = mesures.length / RYTHME;
+      depart = t - position;
+      source.onended = () => arreter();
+      source.start(t, position);
+    }
+    function arreter() {
+      lacher();
+      const f = auBout;
+      auBout = null;
+      f?.();
+    }
+    const position = () => source ? Math.max(0, contexte.currentTime - depart) % duree : null;
+    return {
+      ouvrir, arreter, position,
+      lancer(mesures, boucle, fin) { arreter(); ouvrir(); auBout = fin; jouer(mesures, boucle); },
+      // Change le son sans l'interrompre : on entend un réglage au moment où on le bouge.
+      remplacer: mesures => jouer(mesures, true, position()),
+    };
+  })();
+  /* Un bouton qui lance l'écoute et l'arrête. Le son tourne en boucle, pour qu'on entende l'effet d'un
+     réglage pendant qu'on le change. « surLecture » est appelée au départ et à l'arrêt. */
+  const boutonsEcoute = [];
+  function brancherEcoute(bouton, mesures, { boucle = true, surLecture = () => {} } = {}) {
+    let actif = false;
+    boutonsEcoute.push(bouton);
+    const libelle = bouton.textContent;
+    const montrer = oui => {
+      actif = oui;
+      bouton.textContent = oui ? 'Arrêter' : libelle;
+      surLecture(oui);
+    };
+    bouton.addEventListener('click', () => {
+      if (actif) return Lecteur.arreter();
+      Lecteur.lancer(mesures(), boucle, () => montrer(false));
+      montrer(true);
+    });
+    // Un son ne continue pas quand on a quitté ce qu'il illustre.
+    const vu = bouton.closest('.sous-chapitre, .essai');
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && actif) Lecteur.arreter(); }).observe(vu);
+    return { rafraichir() { if (actif) boucle ? Lecteur.remplacer(mesures()) : Lecteur.arreter(); } };
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Lecteur.arreter(); });
+
+  /* ============================================================ Le dessin des mesures */
+  /* Dessine « n » mesures à partir de « debut », en barres posées sur le milieu. Quand une barre serait
+     plus fine que l'écran ne le permet, on dessine pour chaque colonne la plus haute et la plus basse des
+     mesures qu'elle contient : c'est la forme que montrent tous les logiciels de son. */
+  function tracerMesures(g, { x, y, l, demi, debut, n, valeur, couleur = () => SAFRAN }) {
+    const pas = l / n;
+    g.save();
+    g.beginPath();
+    g.rect(x, y - demi, l, demi * 2);
+    g.clip();
+    if (pas < 3) {
+      g.fillStyle = couleur(-1);
+      for (let c = 0; c < l; c++) {
+        let haut = 0, bas = 0;
+        for (let i = Math.floor(debut + c / pas); i < debut + (c + 1) / pas; i++) {
+          const v = valeur(i);
+          haut = Math.max(haut, v);
+          bas = Math.min(bas, v);
+        }
+        g.fillRect(x + c, y - haut * demi - 0.5, 1.2, (haut - bas) * demi + 1);
+      }
+    } else {
+      const joint = Math.min(2, pas * 0.2);
+      for (let i = Math.floor(debut); i < debut + n; i++) {
+        const haut = valeur(i) * demi;
+        g.fillStyle = couleur(i);
+        g.fillRect(x + (i - debut) * pas + joint / 2, y - Math.max(haut, 0) - 0.5, pas - joint, Math.abs(haut) + 1);
+      }
+    }
+    g.restore();
+  }
+  /* Une courbe continue. « f » donne la position pour une abscisse de 0 à 1. */
+  function tracerCourbe(g, { x, y, l, demi }, f, couleur, epaisseur) {
+    g.strokeStyle = couleur;
+    g.lineWidth = epaisseur;
+    g.lineJoin = 'round';
+    g.beginPath();
+    for (let c = 0; c <= l; c++) g.lineTo(x + c, y - f(c / l) * demi);
+    g.stroke();
+  }
+  function tracerAxe(g, x, y, l) {
+    g.fillStyle = DISCRET;
+    g.fillRect(x, y - 0.5, l, 1);
+  }
+  const mesure = (mesures, i) => mesures[i] ?? 0; // avant le début et après la fin, le silence
+
+  /* La seconde entière, avec un cadre autour du passage agrandi. */
+  function tracerEnsemble(canevas, mesures, debut, n, lecture = null) {
+    const { g, l, h } = toile(canevas);
+    tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 3, debut: 0, n: mesures.length, valeur: i => mesure(mesures, i), couleur: () => '#ffffffb3' });
+    const large = Math.max(6, n / mesures.length * l), x = borne(debut / mesures.length * l + (n / mesures.length * l - large) / 2, 0, l - large);
+    g.strokeStyle = SAFRAN;
+    g.lineWidth = 3;
+    g.strokeRect(x + 1.5, 1.5, large - 3, h - 3);
+    if (lecture !== null) { g.fillStyle = BLANC; g.fillRect(lecture * l - 1, 0, 2, h); }
+  }
+
+  /* ============================================================ L'air qui vibre */
+  function atelierVibration() {
+    const RALENTI = 400;
+    const canevas = $('v-dessin');
+    let phase = 1, id = 0, avant = 0;
+    const rythme = () => +$('v-rythme').value, force = () => +$('v-force').value / 100;
+    // Une petite irrégularité, toujours la même, pour que l'air ne ressemble pas à une grille.
+    const hasardFixe = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s) - 0.5; };
+
+    function dessinerHautParleur(g, x, y, t, d) {
+      const fond = x - t * 0.34, bord = t * 0.46;
+      g.lineWidth = 2;
+      g.strokeStyle = BLANC;
+      g.fillStyle = '#ffffff1f';
+      // L'aimant et l'armature ne bougent pas. Seule la membrane, en jaune, va et vient.
+      for (const [gauche, haut, large, h] of [[fond - t * 0.16, -t * 0.2, t * 0.16, t * 0.4], [x - t * 0.03, -bord - t * 0.06, t * 0.06, t * 0.06], [x - t * 0.03, bord, t * 0.06, t * 0.06]]) {
+        g.fillRect(gauche, y + haut, large, h);
+        g.strokeRect(gauche, y + haut, large, h);
+      }
+      g.beginPath();
+      g.moveTo(fond, y - t * 0.2); g.lineTo(x - t * 0.03, y - bord);
+      g.moveTo(fond, y + t * 0.2); g.lineTo(x - t * 0.03, y + bord);
+      g.stroke();
+      g.fillStyle = SAFRAN;
+      g.beginPath();
+      g.moveTo(x, y - bord); g.lineTo(fond + t * 0.06 + d, y - t * 0.1);
+      g.lineTo(fond + t * 0.06 + d, y + t * 0.1); g.lineTo(x, y + bord);
+      g.quadraticCurveTo(x - t * 0.12 + d * 2, y, x, y - bord);
+      g.fill();
+    }
+    function dessiner() {
+      const { g, l, h } = toile(canevas), marge = Math.min(24, l * 0.04);
+      const t = Math.min(h * 0.5, l * 0.3), x = marge + t * 0.54, y = marge + t * 0.52;
+      const longueur = (l - x) * 0.55 * 220 / rythme(), k = TOUR / longueur; // un son aigu serre ses vagues
+      const ampleur = force() * Math.min(l * 0.03, 0.75 / k);
+      const position = d => Math.sin(phase - k * d); // l'air éloigné répète, plus tard, ce qu'a fait la membrane
+      dessinerHautParleur(g, x, y, t, force() * t * 0.09 * position(0));
+      const debut = x + t * 0.14, pas = borne(l / 62, 6.5, 13), points = Math.max(2, pas * 0.3);
+      const haut = y - t * 0.52, rangs = Math.floor(t * 1.04 / pas), temoin = { i: Math.floor((l - debut) / pas * 0.55), j: Math.floor(rangs / 2) };
+      for (let i = -1; debut + i * pas < l + pas; i++) for (let j = 0; j < rangs; j++) {
+        const repos = debut + (i + hasardFixe(i, j) * 0.7) * pas, ici = i === temoin.i && j === temoin.j;
+        const cote = ici ? points * 3 : points;
+        g.fillStyle = ici ? SAFRAN : BLANC;
+        g.fillRect(repos + ampleur * position(repos - x) - cote / 2, haut + (j + 0.5 + hasardFixe(j, i) * 0.7) * pas - cote / 2, cote, cote);
+      }
+      // Sous l'air, la même vibration en courbe, avec la même échelle horizontale.
+      const milieu = (haut + t * 1.04 + h) / 2, demi = Math.max(10, (h - haut - t * 1.04) / 2 - marge * 0.8), taille = borne(l / 34, 13, 20);
+      tracerAxe(g, x, milieu, l - x);
+      tracerCourbe(g, { x, y: milieu, l: l - x, demi }, p => force() * position(p * (l - x)), SAFRAN, 4);
+      g.fillStyle = BLANC;
+      g.font = `500 ${taille}px ${POLICE}`;
+      g.textAlign = 'right';
+      g.textBaseline = 'middle';
+      g.fillText('en avant', x - 10, milieu - demi * 0.7);
+      g.fillText('en arrière', x - 10, milieu + demi * 0.7);
+    }
+    function boucle(maintenant) {
+      phase += Math.min(100, Math.max(0, maintenant - avant)) / 1000 * TOUR * rythme() / RALENTI;
+      avant = maintenant;
+      dessiner();
+      id = requestAnimationFrame(boucle);
+    }
+    /* À qui a demandé moins d'animations, on montre une image fixe. Le mouvement est pourtant ici
+       l'explication : il démarre donc avec le bouton « Écouter », et s'arrête avec lui. */
+    let visible = false, ecoutee = false;
+    function animer() {
+      cancelAnimationFrame(id);
+      if (!visible || REDUIT.matches && !ecoutee) return;
+      avant = performance.now();
+      id = requestAnimationFrame(boucle);
+    }
+    const ecoute = brancherEcoute($('v-ecouter'), () => Float32Array.from({ length: RYTHME }, (_, i) => force() * Math.sin(TOUR * rythme() * i / RYTHME)),
+      { surLecture(oui) { ecoutee = oui; animer(); } });
+    function afficher() {
+      const f = rythme();
+      $('v-rythme-v').textContent = nombre(f);
+      $('v-rythme').setAttribute('aria-valuetext', `${nombre(f)} par seconde`);
+      $('v-force-v').textContent = `${$('v-force').value}\u00a0%`;
+      $('v-texte').textContent = `${nombre(f)} vibrations par seconde\u00a0: ${f < 260 ? 'c’est grave' : f < 600 ? 'ni grave, ni aigu' : 'c’est aigu'}. Le dessin est ralenti ${RALENTI} fois.`;
+      dessiner();
+      ecoute.rafraichir();
+    }
+    for (const c of ['v-rythme', 'v-force']) $(c).addEventListener('input', afficher);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; animer(); }).observe(canevas);
+    redessiner(canevas, dessiner);
+    afficher();
+  }
+
+  /* ============================================================ Zoomer dans un son */
+  function atelierZoom() {
+    let lecture = null, id = 0, avis = '';
+    const vues = () => { // combien de mesures sont visibles, et à partir de laquelle
+      const z = $('z-zoom').value / 100, mini = borne(Math.floor($('z-detail').clientWidth / 58), 5, 16);
+      const n = Math.round(RYTHME ** (1 - z) * mini ** z); // chaque cran divise la durée par le même nombre
+      const debut = borne(Math.round($('z-instant').value / 1000 * RYTHME - n / 2), 0, RYTHME - n);
+      return { n, debut };
+    };
+    function dessiner() {
+      const { n, debut } = vues(), { g, l, h } = toile($('z-detail')), pas = l / n;
+      const y = h / 2, demi = h / 2 - 28;
+      tracerEnsemble($('z-ensemble'), son.mesures, debut, n, lecture);
+      tracerMesures(g, { x: 0, y, l, demi, debut, n, valeur: i => mesure(son.mesures, i) });
+      tracerAxe(g, 0, y, l);
+      if (lecture !== null) { g.fillStyle = BLANC; g.fillRect((lecture * RYTHME - debut) * pas - 1, 0, 2, h); }
+      if (pas < 34) return;
+      g.globalAlpha = Math.min(1, (pas - 34) / 12);
+      g.fillStyle = BLANC;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `600 condensed ${Math.min(19, pas / 3.4)}px ${POLICE}`;
+      for (let i = debut; i < debut + n; i++) {
+        const v = mesure(son.mesures, i);
+        g.fillText(nombre(Math.round(v * 32768)), (i - debut + 0.5) * pas, y - v * demi + (v < 0 ? 14 : -13));
+      }
+      g.globalAlpha = 1;
+    }
+    function decrire(n) {
+      if (n > 9000) return 'On reconnaît la forme du son, du plus fort au plus faible.';
+      if (n > 700) return 'La vibration apparaît\u00a0: ce sont les allers-retours de la membrane.';
+      if (n > 90) return 'La courbe semble encore lisse, et pourtant…';
+      if (n > 24) return 'Elle est faite de petits pas\u00a0! Chaque barre est une mesure.';
+      return 'Un nombre par mesure\u00a0! S’il est négatif, la membrane est vers l’arrière.';
+    }
+    function afficher() {
+      const { n } = vues(), duree = n / RYTHME * 1000; // en millièmes de seconde
+      const temps = n === RYTHME ? 'Une seconde entière' : `${duree.toLocaleString('fr-FR', { maximumSignificantDigits: 2 })} ${duree >= 2 ? 'millièmes' : 'millième'} de seconde`;
+      $('z-zoom-v').textContent = `×\u00a0${nombre(Math.round(RYTHME / n))}`;
+      $('z-zoom').setAttribute('aria-valuetext', `${nombre(n)} mesures visibles`);
+      $('z-instant').setAttribute('aria-valuetext', `${$('z-instant').value} millièmes de seconde`);
+      $('z-titre').textContent = `${temps}\u00a0: ${nombre(n)} mesures`;
+      $('z-texte').textContent = avis || decrire(n);
+      dessiner();
+    }
+    function suivre() {
+      const p = Lecteur.position();
+      lecture = p;
+      dessiner();
+      id = requestAnimationFrame(suivre);
+    }
+    const ecoute = brancherEcoute($('z-ecouter'), () => son.mesures, { boucle: false, surLecture(oui) {
+      cancelAnimationFrame(id);
+      lecture = null;
+      if (oui && !REDUIT.matches) suivre(); else dessiner();
+    } });
+    for (const c of ['z-zoom', 'z-instant']) $(c).addEventListener('input', () => { avis = ''; afficher(); });
+    surSon.push(() => { avis = ''; ecoute.rafraichir(); afficher(); });
+    redessiner($('z-detail'), afficher);
+    return texte => { avis = texte; afficher(); };
+  }
+
+  /* ============================================================ Votre voix */
+  /* L'enregistrement ne quitte pas la page. On capte deux secondes et demie, puis on garde la seconde la
+     plus forte : il est ainsi inutile de parler au bon moment. */
+  function brancherMicro(annoncer) {
+    const DUREE = 2500, bouton = $('micro');
+    const REFUS = {
+      NotAllowedError: 'Le navigateur n’a pas donné accès au micro. Vous pouvez l’autoriser dans ses réglages, ou continuer avec les autres sons.',
+      NotFoundError: 'Aucun micro n’est branché. Les autres sons restent disponibles.',
+    };
+    const DEFAUT = 'L’enregistrement n’a pas fonctionné dans ce navigateur. Les autres sons restent disponibles.';
+    let occupe = false;
+    const attendre = duree => new Promise(fini => setTimeout(fini, duree));
+
+    async function capter() {
+      const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+      try {
+        annoncer('Parlez\u00a0! L’enregistrement dure deux secondes et demie.');
+        const appareil = new MediaRecorder(flux), morceaux = [];
+        appareil.ondataavailable = e => morceaux.push(e.data);
+        const fini = new Promise((bon, mauvais) => { appareil.onstop = bon; appareil.onerror = e => mauvais(e.error); });
+        appareil.start();
+        await attendre(DUREE);
+        appareil.stop();
+        await fini;
+        // Le navigateur a compressé ce qu'il a capté. Il le retransforme ici en 44 100 mesures par seconde.
+        const contexte = Lecteur.ouvrir();
+        return (await contexte.decodeAudioData(await new Blob(morceaux).arrayBuffer())).getChannelData(0);
+      } finally {
+        flux.getTracks().forEach(p => p.stop()); // éteint le micro, et son témoin
+      }
+    }
+    function garderUneSeconde(tout) {
+      const energie = i => (tout[i] ?? 0) ** 2;
+      let somme = 0, meilleure = -1, debut = 0;
+      for (let i = 0; i < RYTHME; i++) somme += energie(i);
+      for (let i = 0; i + RYTHME <= tout.length; i++) {
+        if (somme > meilleure) { meilleure = somme; debut = i; }
+        somme += energie(i + RYTHME) - energie(i);
+      }
+      return Float32Array.from({ length: RYTHME }, (_, i) => tout[debut + i] ?? 0);
+    }
+    bouton.addEventListener('click', async () => {
+      if (occupe) return;
+      Lecteur.arreter();
+      occupe = true;
+      boutonsEcoute.forEach(b => inactif(b, true)); // sinon le micro capterait le son du chapitre
+      const session = navigator.audioSession;
+      try {
+        if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('micro indisponible');
+        annoncer('Votre navigateur va vous demander l’accès au micro.');
+        if (session) session.type = 'play-and-record';
+        const voix = garderUneSeconde(await capter());
+        if (voix.every(v => Math.abs(v) < 0.01)) return annoncer('On n’entend presque rien. Rapprochez-vous du micro et recommencez.');
+        const existante = SONS.find(s => s.voix);
+        const s = existante ?? { nom: 'Ma voix', fichier: 'ma-voix', aigu: RYTHME / 2, discret: true, voix: true };
+        s.mesures = adoucir(egaliser(voix), 0.005, 0.02);
+        if (!existante) { SONS.push(s); remplirChoix(); }
+        choisirSon(s);
+        bouton.textContent = 'Recommencer l’enregistrement';
+        annoncer('Voici votre voix. Elle vous suit aussi dans les ateliers suivants.');
+      } catch (e) {
+        annoncer(REFUS[e.name] ?? DEFAUT);
+      } finally {
+        if (session) session.type = 'playback';
+        occupe = false;
+        boutonsEcoute.forEach(b => inactif(b, false));
+      }
+    });
+  }
+
+  /* ============================================================ Combien de mesures par seconde ? */
+  /* Ce que l'appareil rejoue quand on n'a gardé qu'une mesure sur k : la courbe la plus lisse qui passe
+     par ces mesures. Chaque point est une moyenne des mesures voisines, dont les poids (dits de
+     Lanczos) s'approchent de ceux d'un vrai lecteur. On ne filtre rien avant de retirer des
+     mesures : c'est ce qui laisse apparaître les fausses notes. */
+  function rejouer(mesures, k) {
+    if (k === 1) return mesures;
+    const PORTEE = 12, sinc = x => x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    // Les poids ne dépendent que de la place entre deux mesures gardées : k places possibles.
+    const poids = Array.from({ length: k }, (_, p) => Array.from({ length: PORTEE * 2 }, (_, m) => {
+      const x = p / k - (m - PORTEE + 1);
+      return Math.abs(x) < PORTEE ? sinc(x) * sinc(x / PORTEE) : 0;
+    }));
+    return mesures.map((_, i) => {
+      const base = Math.floor(i / k) - PORTEE + 1;
+      return poids[i % k].reduce((s, w, m) => s + w * mesure(mesures, (base + m) * k), 0);
+    });
+  }
+
+  function atelierRythme() {
+    const DUREE = 0.006, DEBUT = 2205, COTE = 128; // un vingtième de seconde après l'attaque
+    const saut = () => 2 ** (5 - $('r-rythme').value); // on garde une mesure sur 32, 16, 8, 4, 2 ou 1
+    function dessiner() {
+      const k = saut(), { g, l, h } = toile($('r-son')), n = Math.round(DUREE * RYTHME), depart = Math.floor(DEBUT / k) * k;
+      const place = { x: 0, y: h / 2, l, demi: h / 2 - 10 };
+      tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: i => mesure(son.mesures, depart + i * k) });
+      tracerAxe(g, 0, h / 2, l);
+      if (k > 1) tracerCourbe(g, place, p => mesure(son.mesures, Math.round(depart + p * n - k / 2)), BLANC, 2);
+      const canevas = $('r-image'), cote = COTE / k;
+      canevas.width = canevas.height = cote; // c'est le CSS qui l'agrandit, en répétant les pixels
+      canevas.getContext('2d').putImageData(new ImageData(Images.peindreToucan(cote), cote), 0, 0);
+      $('r-pixels').textContent = `${cote} × ${cote} pixels`;
+    }
+    const ecoute = brancherEcoute($('r-ecouter'), () => rejouer(son.mesures, saut()));
+    function decrire(k) {
+      if (k === 1) return 'C’est le son d’origine. On n’a retiré aucune mesure.';
+      const debut = `On garde une mesure sur ${k}.`;
+      if (son.aigu < RYTHME / k / 2) return `${debut} Ce son vibre assez lentement\u00a0: il reste intact.`;
+      return `${debut} ${k < 8 ? 'Les vibrations les plus rapides sont mal mesurées, et le son change déjà.' : k < 32 ? 'On entend de faux sons à la place des vibrations rapides.' : 'Le son est méconnaissable, tout comme le toucan.'}`;
+    }
+    function afficher() {
+      const k = saut(), n = nombre(Math.round(RYTHME / k));
+      $('r-rythme-v').textContent = n;
+      $('r-rythme').setAttribute('aria-valuetext', `${n} mesures par seconde`);
+      $('r-texte').textContent = decrire(k);
+      dessiner();
+    }
+    const changer = () => { afficher(); ecoute.rafraichir(); };
+    $('r-rythme').addEventListener('input', changer);
+    surSon.push(changer);
+    redessiner($('r-son'), afficher);
+  }
+
+  /* ============================================================ La fausse note */
+  function atelierFausseNote() {
+    const NOTE = 1000, DUREE = 0.01;
+    const rythme = () => +$('n-rythme').value;
+    /* Avec R mesures par seconde, une note de f vibrations donne les mêmes mesures qu'une note de
+       R − f. L'appareil choisit toujours la plus lente des deux. */
+    const rejouee = () => rythme() > 2 * NOTE ? NOTE : rythme() - NOTE;
+    function position(t) {
+      const r = rythme();
+      if (r === 2 * NOTE) return 0; // chaque mesure tombe au passage par le milieu
+      return r > 2 * NOTE ? Math.sin(TOUR * NOTE * t) : -Math.sin(TOUR * (r - NOTE) * t);
+    }
+    const note = f => Float32Array.from({ length: RYTHME }, (_, i) => 0.9 * f(i / RYTHME));
+    function dessiner() {
+      const { g, l, h } = toile($('n-dessin')), place = { x: 0, y: h / 2, l, demi: h / 2 * 0.8 };
+      tracerAxe(g, 0, h / 2, l);
+      tracerCourbe(g, place, p => Math.sin(TOUR * NOTE * p * DUREE), DISCRET, 2);
+      tracerCourbe(g, place, p => position(p * DUREE), SAFRAN, 5);
+      const cote = borne(l / 60, 9, 16);
+      for (let i = 0; i <= rythme() * DUREE; i++) {
+        const t = i / rythme(), x = t / DUREE * l, y = h / 2 - Math.sin(TOUR * NOTE * t) * place.demi;
+        g.fillStyle = '#43113a';
+        g.fillRect(x - cote / 2 - 2, y - cote / 2 - 2, cote + 4, cote + 4);
+        g.fillStyle = BLANC;
+        g.fillRect(x - cote / 2, y - cote / 2, cote, cote);
+      }
+    }
+    brancherEcoute($('n-vraie'), () => note(t => Math.sin(TOUR * NOTE * t)));
+    const ecoute = brancherEcoute($('n-mesuree'), () => note(position));
+    function afficher() {
+      const r = rythme(), f = rejouee(), parVibration = (r / NOTE).toLocaleString('fr-FR');
+      $('n-rythme-v').textContent = nombre(r);
+      $('n-rythme').setAttribute('aria-valuetext', `${nombre(r)} mesures par seconde`);
+      $('n-titre').textContent = r === 2 * NOTE ? 'On n’entend plus rien'
+        : r < 2 * NOTE ? `Fausse note\u00a0: ${nombre(f)} vibrations par seconde` : 'La note est la bonne\u00a0!';
+      $('n-texte').textContent = r === 2 * NOTE ? 'Avec deux mesures par vibration, elles tombent ici toutes au milieu.'
+        : `La vraie note en compte ${nombre(NOTE)}, et on prend ${parVibration} mesure${r / NOTE >= 2 ? 's' : ''} par vibration.`;
+      dessiner();
+      ecoute.rafraichir();
+    }
+    $('n-rythme').addEventListener('input', afficher);
+    redessiner($('n-dessin'), dessiner);
+    afficher();
+  }
+
+  /* ============================================================ La finesse */
+  /* Arrondit une position à la hauteur la plus proche, parmi 2 puissance « b ». Avec un seul bit, il ne
+     reste que deux hauteurs : une devant, une derrière. */
+  function arrondir(v, b) {
+    if (b === 1) return v >= 0 ? 0.5 : -0.5;
+    const demi = 2 ** (b - 1);
+    return borne(Math.round(v * demi), -demi, demi - 1) / demi;
+  }
+  function atelierFinesse() {
+    const BITS = [1, 4, 8, 16], LOUPE = 441, ETENDUE = 5 / 128; // un centième de seconde, et cinq marches de 8 bits
+    const TEXTES = {
+      1: 'En avant ou en arrière, rien d’autre. Le son grésille, et pourtant on le devine encore.',
+      4: 'Ce qui est plus faible que la première marche est arrondi à zéro\u00a0: la fin du son a disparu.',
+      8: 'C’est un octet par mesure. Quand le son faiblit, il ne reste que quelques marches, et un léger souffle apparaît.',
+      16: 'C’est la finesse du CD. Même la fin du son, très faible, garde sa forme.',
+    };
+    let b = 8, arrondies, depart;
+    /* La loupe se place là où le son est faible, à environ trois marches de 8 bits : plus fort, les
+       marches seraient trop petites devant lui, et plus faible, il n'y aurait rien à voir. */
+    function chercherFaible(mesures) {
+      let meilleur = 0, ecart = Infinity;
+      for (let i = 0; i + LOUPE <= RYTHME; i += LOUPE) {
+        const sommet = mesures.subarray(i, i + LOUPE).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+        const e = Math.abs(Math.log((sommet + 1e-6) / (3 / 128)));
+        if (e < ecart) { ecart = e; meilleur = i; }
+      }
+      return meilleur;
+    }
+    function dessinerHauteurs(g, y, l, demi, pas) {
+      if (pas * demi < 5) return;
+      g.fillStyle = '#ffffff38';
+      for (let v = 0; v <= 1; v += pas) for (const s of [-v, v]) g.fillRect(0, y - s * demi - 0.5, l, 1);
+    }
+    function dessiner() {
+      const mesures = sonDiscret().mesures;
+      const haut = toile($('p-ensemble')), bas = toile($('p-detail'));
+      const marche = b === 1 ? 0.5 : 2 / 2 ** b;
+      dessinerHauteurs(haut.g, haut.h / 2, haut.l, haut.h / 2, marche);
+      tracerMesures(haut.g, { x: 0, y: haut.h / 2, l: haut.l, demi: haut.h / 2, debut: 0, n: RYTHME, valeur: i => arrondies[i] });
+      haut.g.strokeStyle = BLANC;
+      haut.g.lineWidth = 2;
+      const x = depart / RYTHME * haut.l, cadre = Math.max(8, LOUPE / RYTHME * haut.l);
+      haut.g.strokeRect(borne(x - 2, 1, haut.l - cadre - 1), haut.h / 2 - 12, cadre, 24);
+      const place = { x: 0, y: bas.h / 2, l: bas.l, demi: bas.h / 2 };
+      dessinerHauteurs(bas.g, bas.h / 2, bas.l, bas.h / 2, marche / ETENDUE);
+      tracerMesures(bas.g, { ...place, debut: depart, n: LOUPE, valeur: i => borne(arrondies[i] / ETENDUE, -1, 1) });
+      tracerCourbe(bas.g, place, p => mesure(mesures, Math.round(depart + p * LOUPE)) / ETENDUE, BLANC, 2);
+    }
+    const ecoute = brancherEcoute($('p-ecouter'), () => arrondies);
+    function afficher() {
+      const mesures = sonDiscret().mesures;
+      arrondies = mesures.map(v => arrondir(v, b));
+      depart = chercherFaible(mesures);
+      actif(BITS.indexOf(b));
+      $('p-titre').textContent = `${nombre(2 ** b)} hauteurs possibles`;
+      $('p-texte').textContent = TEXTES[b];
+      dessiner();
+      ecoute.rafraichir();
+    }
+    const actif = choix($('p-bits'), BITS.map(n => `${n} bit${n > 1 ? 's' : ''}`), i => { b = BITS[i]; afficher(); });
+    surSon.push(afficher);
+    afficher();
+    redessiner($('p-detail'), dessiner);
+  }
+
+  /* ============================================================ Le fichier WAV */
+  const ENTETE = 44;
+  /* Un vrai fichier : le bouton « Télécharger » donne ces octets, et l'atelier lit les mêmes. */
+  function ecrireWav(mesures, b) {
+    const parMesure = b / 8, taille = mesures.length * parMesure;
+    const octets = new Uint8Array(ENTETE + taille), v = new DataView(octets.buffer);
+    const lettres = (place, texte) => octets.set([...texte].map(c => c.charCodeAt(0)), place);
+    lettres(0, 'RIFF');
+    v.setUint32(4, ENTETE - 8 + taille, true);        // « true » : le plus petit d'abord, comme dans un BMP
+    lettres(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true);                        // taille de la description qui suit
+    v.setUint16(20, 1, true);                         // mesures écrites telles quelles
+    v.setUint16(22, 1, true);                         // un seul son : ni gauche, ni droite
+    v.setUint32(24, RYTHME, true);
+    v.setUint32(28, RYTHME * parMesure, true);        // octets par seconde
+    v.setUint16(32, parMesure, true);
+    v.setUint16(34, b, true);
+    lettres(36, 'data');
+    v.setUint32(40, taille, true);
+    mesures.forEach((m, i) => {
+      const n = arrondir(m, b) * 2 ** (b - 1);
+      // Le format veut des nombres positifs en 8 bits (128 est le silence), et avec un signe en 16 bits.
+      if (b === 8) octets[ENTETE + i] = n + 128; else v.setInt16(ENTETE + i * 2, n, true);
+    });
+    return octets;
+  }
+  function atelierFichier() {
+    const FINESSES = [8, 16];
+    let b = 16, octets, adresse = '';
+    const position = () => +$('w-position').value; // le numéro de la mesure lue, ou −1 pour l'en-tête
+    const placeDe = i => ENTETE + i * b / 8;
+    const valeur = i => b === 8 ? octets[placeDe(i)] : new DataView(octets.buffer).getInt16(placeDe(i), true);
+
+    /* Quatre octets se suivent toujours à l'écran : quatre mesures en 8 bits, deux en 16 bits. */
+    function groupes(p) {
+      if (p < 0) return [{ titre: '« RIFF »', octets: [...octets.subarray(0, 4)] }];
+      const parMesure = b / 8, premiere = Math.min(p, RYTHME - 4 / parMesure);
+      return Array.from({ length: 4 / parMesure }, (_, i) => {
+        const debut = placeDe(premiere + i);
+        return { titre: `Mesure ${nombre(premiere + i + 1)}`, octets: [...octets.subarray(debut, debut + parMesure)], lue: premiere + i === p };
+      });
+    }
+    function montrerOctets(p) {
+      $('w-octets').replaceChildren(...groupes(p).map(({ titre, octets: contenu, lue }) => {
+        const cases = contenu.map(o => creer('div', {}, creer('b', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('small', { textContent: bits(o) })));
+        const groupe = creer('div', { className: lue === false ? 'groupe' : 'groupe lu' }, creer('p', { textContent: titre }), ...cases);
+        groupe.style.setProperty('--octets', contenu.length);
+        return groupe;
+      }));
+    }
+    function dessiner() {
+      const p = position(), { g, l, h } = toile($('w-detail'));
+      const visibles = Math.floor(l / 14), debut = Math.max(p, 0) - Math.floor(visibles / 2);
+      const silence = b === 8 ? 128 : 0, demi = 2 ** (b - 1);
+      tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 4, debut, n: visibles, couleur: i => i === p ? BLANC : SAFRAN,
+        valeur: i => i < 0 || i >= RYTHME ? 0 : (valeur(i) - silence) / demi });
+      tracerAxe(g, 0, h / 2, l);
+      tracerEnsemble($('w-ensemble'), son.mesures, debut, visibles);
+    }
+    function decrire(p) {
+      if (p < 0) return ['L’en-tête, 44 octets', 'Il commence par quatre lettres de la table ASCII, et donne les deux réglages\u00a0: les mesures par seconde et les bits.'];
+      const v = valeur(p), [o1, o2] = octets.subarray(placeDe(p), placeDe(p) + 2);
+      const cote = n => n > 0 ? 'vers l’avant' : n < 0 ? 'vers l’arrière' : 'au milieu';
+      const titre = `Mesure ${nombre(p + 1)}\u00a0: ${nombre(v)}`;
+      if (b === 8) return [titre, `L’octet est la mesure elle-même. Le milieu est à 128\u00a0: la membrane est donc ${cote(v - 128)}.`];
+      const somme = o1 + 256 * o2;
+      return [titre, `${o1} + 256 × ${o2} = ${nombre(somme)}${v < 0 ? `. Au-delà de 32\u00a0767, on retire 65\u00a0536\u00a0: le nombre est négatif, et la membrane ${cote(v)}` : `, et la membrane est ${cote(v)}`}.`];
+    }
+    function afficher() {
+      const p = position(), [titre, texte] = decrire(p);
+      $('w-titre').textContent = titre;
+      $('w-texte').textContent = texte;
+      $('w-position').setAttribute('aria-valuetext', titre);
+      montrerOctets(p);
+      dessiner();
+    }
+    function changerFichier() {
+      octets = ecrireWav(son.mesures, b);
+      actif(FINESSES.indexOf(b));
+      URL.revokeObjectURL(adresse);
+      adresse = URL.createObjectURL(new Blob([octets], { type: 'audio/wav' }));
+      const lien = $('w-telecharger');
+      lien.href = adresse;
+      lien.download = `${son.fichier}-${b}-bits.wav`;
+      lien.setAttribute('aria-label', `Télécharger ${lien.download}, ${nombre(octets.length)} octets`);
+      afficher();
+    }
+    const actif = choix($('w-bits'), FINESSES.map(n => `${n} bits`), i => { b = FINESSES[i]; changerFichier(); });
+    $('w-position').max = RYTHME - 1;
+    $('w-position').value = 1000; // le HTML ne pouvait pas dépasser le maximum par défaut, qui est 100
+    $('w-position').addEventListener('input', afficher);
+    surSon.push(changerFichier);
+    changerFichier();
+    redessiner($('w-detail'), dessiner);
+  }
+
+  /* ============================================================ Complément : volume et mélange */
+  function complementMelange() {
+    const A = 220, B = 550, DUREE = 0.02, INSTANT = 0.0062;
+    const forces = () => ['m-a', 'm-b'].map(c => $(c).value / 100);
+    const notes = t => [A, B].map(f => 0.5 * Math.sin(TOUR * f * t));
+    function dessiner() {
+      const { g, l, h } = toile($('m-dessin')), rang = h / 3, [a, b] = forces();
+      const trait = (k, f, couleur) => {
+        const y = rang * (k + 0.5);
+        tracerAxe(g, 0, y, l);
+        tracerCourbe(g, { x: 0, y, l, demi: rang * 0.46 }, p => f(notes(p * DUREE)), couleur, 3);
+        g.fillStyle = BLANC;
+        g.fillRect(INSTANT / DUREE * l - 5, y - f(notes(INSTANT)) * rang * 0.46 - 5, 10, 10);
+      };
+      trait(0, ([n]) => n * a * 2, BLANC);
+      trait(1, ([, n]) => n * b * 2, BLANC);
+      trait(2, ([n, m]) => n * a + m * b, SAFRAN);
+    }
+    const ecoute = brancherEcoute($('m-ecouter'), () => {
+      const [a, b] = forces();
+      return Float32Array.from({ length: RYTHME }, (_, i) => { const [n, m] = notes(i / RYTHME); return n * a + m * b; });
+    });
+    function afficher() {
+      const [a, b] = forces(), [n, m] = notes(INSTANT).map((v, i) => Math.round(v * [a, b][i] * 32768));
+      for (const c of ['m-a', 'm-b']) $(`${c}-v`).textContent = `×\u00a0${($(c).value / 100).toLocaleString('fr-FR')}`;
+      $('m-texte').textContent = `Aux carrés blancs\u00a0: ${nombre(n)} + ${m < 0 ? `(${nombre(m)})` : nombre(m)} = ${nombre(n + m)}.`;
+      dessiner();
+      ecoute.rafraichir();
+    }
+    for (const c of ['m-a', 'm-b']) $(c).addEventListener('input', afficher);
+    new ResizeObserver(dessiner).observe($('m-dessin'));
+    afficher();
+  }
+
+  remplirChoix();
+  atelierVibration();
+  brancherMicro(atelierZoom());
+  atelierRythme();
+  atelierFausseNote();
+  atelierFinesse();
+  atelierFichier();
+  complementMelange();
+})();

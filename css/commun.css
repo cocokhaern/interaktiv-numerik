@@ -18,6 +18,7 @@
   --petrole:#0c3a40;
   --brique:#98301f;
   --outremer:#2138b8;
+  --prune:#5b1a4a;
   --rouge:#ff8078;               /* les trois lumières d'un pixel, assez claires pour un fond sombre */
   --vert:#3fd873;
   --bleu:#8fb2ff;
@@ -51,6 +52,7 @@
 [data-chapitre=temps]{--mur:var(--outremer);--texte:var(--blanc);--scene:#18298c;--accent:#93a5ff}
 [data-chapitre=couleur]{--mur:var(--encre);--texte:var(--blanc);--scene:#000;--accent:var(--blanc)}
 [data-chapitre=image]{--mur:var(--pierre);--texte:var(--encre);--scene:#bfbebc;--accent:var(--pierre)} /* gris neutres, pour ne pas fausser les couleurs */
+[data-chapitre=son]{--mur:var(--prune);--texte:var(--blanc);--scene:#43113a;--accent:#ec8fce}
 [data-chapitre=fichier]{--mur:var(--petrole);--texte:var(--blanc);--scene:#06262b;--accent:#56b4be}
 
 /* ---------- Base ---------- */
@@ -114,6 +116,12 @@ output,.chiffres{font-variant-numeric:tabular-nums}
 .plus-loin summary{padding:14px 0;font-size:var(--t-sous);font-weight:600;line-height:1.3;cursor:pointer}
 .plus-loin details>div{display:grid;gap:var(--e2);padding-bottom:var(--e3)}
 .plus-loin .codes{justify-content:start}
+
+/* Un petit dessin à manipuler dans un complément. Le dessin et ses réglages tiennent ensemble à l'écran, comme dans un atelier : l'un sous l'autre
+   au téléphone, côte à côte dès que la place le permet. */
+.essai{display:grid;gap:var(--e2);grid-template-columns:minmax(0,1fr)}
+.essai>div{display:grid;gap:var(--e1);align-content:start}
+@media(min-width:600px){.essai{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 /* La porte vers le chapitre suivant laisse voir la couleur de son mur. */
 .porte{display:grid;gap:var(--e1);padding:var(--e4) var(--marge) var(--e4) var(--bord);background:var(--mur);color:var(--texte);text-decoration:none}

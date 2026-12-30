@@ -1,0 +1,61 @@
+/* Chapitre du son. */
+.plein{width:100cqw;height:100cqh}
+/* « Écouter » devient « Arrêter » : une largeur fixe évite que la ligne bouge. */
+.ecoute{min-width:6.4rem}
+.legende{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--e2)}
+.ecoutes .btn{flex:1 1 0}
+
+[data-sons] [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+
+/* La seconde entière, sur laquelle est posé un curseur invisible. On garde ainsi le clavier, le doigt et
+   l'annonce vocale d'un vrai curseur, et le cadre dessiné dessous montre où l'on est. */
+.apercu{position:relative;border-block:1px solid #ffffff73;background:#0000002e}
+.apercu canvas{height:100%}
+.apercu input{position:absolute;inset:0;height:100%;opacity:0}
+.apercu:has(:focus-visible){outline:3px solid var(--texte);outline-offset:-3px}
+
+#vibration{--commandes:14.25rem;--ideale:78vw}
+#mesures{--commandes:14.25rem;--ideale:88vw}
+#rythme{--commandes:14.25rem;--ideale:64vw}
+#fausse-note{--commandes:17rem;--ideale:60vw}
+#finesse{--commandes:14rem;--ideale:88vw}
+#wav{--commandes:13.25rem;--ideale:100vw}
+
+.plongee{display:grid;grid-template-rows:min(26cqh,150px) minmax(0,1fr);gap:4px;width:100cqw;height:100cqh}
+.plongee canvas{height:100%}
+#finesse .plongee{grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--e1)}
+#p-detail{background:#0000002e}
+
+/* ---------- Combien de mesures ? ---------- */
+.parallele{display:grid;grid-template-columns:minmax(0,1fr) min(34cqw,70cqh);align-items:center;gap:var(--e2);width:100cqw;height:100cqh}
+.parallele figure{margin:0}
+#r-son{height:100%}
+#r-image{aspect-ratio:1;image-rendering:pixelated}
+.parallele figcaption{padding-top:6px;font-size:calc(1rem/var(--echelle));font-weight:600;font-stretch:80%;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- Le fichier ----------
+   Les chiffres font partie du dessin : ils suivent la largeur de la scène, et non la taille du texte. */
+.fichier{display:grid;grid-template-rows:min(16cqh,110px) minmax(0,1fr) auto;gap:var(--e1);width:100cqw;height:100cqh}
+#w-detail{height:100%}
+.octets{display:flex;gap:6px;padding:0 6px 6px;font-size:calc(min(4.1cqw,5.2cqh,1.9rem)/var(--echelle));font-variant-numeric:tabular-nums;line-height:1.25;text-align:center}
+.groupe{flex:var(--octets) 1 0;display:grid;grid-template-columns:repeat(var(--octets),1fr);border:1px solid #ffffff73}
+.octets p{grid-column:1/-1;max-width:none;padding:2px 0;border-bottom:1px solid #ffffff73;font-size:.86em;font-stretch:75%;white-space:nowrap}
+.groupe.lu{border-color:var(--texte)}
+.groupe.lu p{background:var(--texte);color:var(--mur);font-weight:650}
+.groupe div{display:grid;padding:3px 0}
+.octets b{font-size:1.6em;line-height:1.15;color:var(--safran)}
+.octets small{font-size:1em;font-stretch:75%}
+#w-bits{flex:1.4 1 0}
+#w-telecharger{flex:1 1 0;text-decoration:none}
+
+.finesses{font-size:var(--t-petit)}
+.finesses td{padding:6px 4px;vertical-align:top}
+#m-dessin{height:210px;background:var(--scene)}
+
+@media(min-width:1000px){
+  :is(#vibration,#mesures,#rythme,#fausse-note,#finesse,#wav) .scene{padding:0} /* le son traverse toute la scène */
+  .parallele{padding-right:var(--e4);gap:var(--e4)}
+  .parallele figcaption{font-size:var(--t-sous)}
+  .fichier{grid-template-rows:min(16cqh,110px) minmax(0,1fr) auto;padding-bottom:var(--e2)}
+  .octets{gap:var(--e1);padding-inline:var(--marge)}
+}

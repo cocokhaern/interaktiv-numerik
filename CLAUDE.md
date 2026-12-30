@@ -32,7 +32,7 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | Mot | Rôle | Repère dans le code |
 |---|---|---|
 | Parcours | La suite conseillée des chapitres, présentée à l'accueil. | `#parcours` |
-| Chapitre | Une page, un thème, annoncé par son titre : nombres, lettres, couleur, image, fichier, temps. | `data-chapitre` |
+| Chapitre | Une page, un thème, annoncé par son titre : nombres, lettres, couleur, image, son, fichier, temps. | `data-chapitre` |
 | Mur | La couleur propre à un chapitre. | `--mur` |
 | Introduction | Le titre et deux ou trois phrases : ce qu'un ordinateur ne sait pas faire, puis comment des nombres y répondent. | `.entree` |
 | Exemple d'ouverture | Un petit tableau qui place deux ou trois exemples face à leurs nombres. | `.codages` |
@@ -71,11 +71,12 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 - La police (`css/police.css`) occupe des lignes très longues : cherche avec `grep -n` et lis par plages, sans charger ces lignes.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.
-- Le parcours va des nombres aux lettres, à la couleur, à l'image, au fichier BMP, puis au temps. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans le chapitre des nombres : les suivants s'en servent sans les redéfinir.
+- Le parcours va des nombres aux lettres, à la couleur, à l'image, au son, au fichier BMP, puis au temps. Bit, octet, binaire et hexadécimal s'expliquent une seule fois, dans le chapitre des nombres : les suivants s'en servent sans les redéfinir.
 - Une couleur ou un octet s'affiche toujours en décimal, hexadécimal et binaire à la fois, sans bouton pour choisir.
 - Chaque chapitre a un encart « Dans vos logiciels » : une application courante sous Windows, et son équivalent sous macOS.
 - Une animation lancée par le visiteur peut s'interrompre. Les signaux du chapitre des nombres et le quartz du chapitre du temps tournent en permanence, sans bouton : c'est un choix du mainteneur. Une animation qui tourne seule s'arrête hors de l'écran. Toutes respectent `prefers-reduced-motion`, sauf ces deux-là, dont le mouvement est l'explication : garde-les lents, petits et sous trois éclats par seconde.
-- La compression, le son et les formes auront chacun leur chapitre : ailleurs, une phrase suffit.
+- Un son ne démarre que sur un geste du visiteur, à un volume modéré. Il tourne en boucle pendant qu'on le règle, et s'arrête dès qu'on quitte son sous-chapitre. Il est calculé par le navigateur, et le dessin suffit toujours à comprendre sans l'entendre. La voix enregistrée ne quitte pas la page.
+- La compression et les formes auront chacun leur chapitre : ailleurs, une phrase suffit.
 - Le mainteneur est à l'aise en back-end, moins en front-end : les commentaires, en français, expliquent pourquoi le code est ainsi.
 
 ## Pédagogie

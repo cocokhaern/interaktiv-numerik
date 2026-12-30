@@ -40,6 +40,15 @@
       definition: ['Définition', 'Le nombre de pixels d’une image, en largeur et en hauteur. On dit aussi ses dimensions.'],
       filtre: ['Filtre', 'Un calcul appliqué à tous les pixels d’une image, par exemple pour l’éclaircir.'],
     },
+    son: {
+      frequence: ['Fréquence', 'Le nombre de vibrations par seconde, compté en hertz (Hz). Plus elle est élevée, plus le son est aigu.'],
+      mesure: ['Mesure d’un son', 'La position de la membrane d’un micro à un instant précis, notée par un nombre. On dit aussi échantillon.'],
+      rythme: ['Fréquence d’échantillonnage', 'Le nombre de mesures prises en une seconde. Un CD en compte 44\u00a0100.'],
+      faussenote: ['Repliement', 'La fausse note qui apparaît quand un son est mesuré moins de deux fois par vibration. En anglais, aliasing.'],
+      profondeurson: ['Profondeur du son', 'Le nombre de bits donnés à chaque mesure\u00a0: 16 sur un CD, souvent 24 en studio. On dit aussi résolution.'],
+      wav: ['WAV', 'Un format de son simple, qui range en général les mesures telles quelles.'],
+      midi: ['MIDI', 'Une norme qui note les gestes d’un musicien, touche par touche, au lieu du son lui-même.'],
+    },
     fichier: {
       fichier: ['Fichier', 'Une suite d’octets qui porte un nom et que l’ordinateur garde, même éteint.'],
       format: ['Format', 'L’accord qui dit ce que signifie chaque octet d’un fichier. BMP, PNG et PDF sont des formats.'],

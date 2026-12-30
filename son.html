@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un son, c’est une liste de mesures · Interaktiv Numerik</title>
+<meta name="description" content="Zoomez dans un son jusqu’à voir ses mesures, entendez ce qui change quand on en retire, et lisez les octets d’un vrai fichier WAV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='%23f4ab25' d='M0 0h2v2H0z'/%3E%3Cpath fill='%231a1420' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/police.css">
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/sommaire.css">
+<link rel="stylesheet" href="css/son.css">
+<!-- « defer » : les scripts s'exécutent dans cet ordre, une fois la page entièrement lue. -->
+<script src="js/commun.js" defer></script>
+<script src="js/sommaire.js" defer></script>
+<script src="js/images.js" defer></script>
+<script src="js/glossaire.js" defer></script>
+<script src="js/son.js" defer></script>
+</head>
+<body data-chapitre="son">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<main id="contenu">
+<header class="entree">
+  <h1>Un son, c’est une liste de mesures</h1>
+  <p>Un ordinateur ne sait pas ce qu’est un son. Dans l’air, un son est une vibration sans morceaux ni étapes, alors qu’un ordinateur n’a que des nombres à sa disposition. <strong>On mesure donc cette vibration des milliers de fois par seconde, et chaque mesure devient un nombre.</strong> C’est <span class="entier">l’<button type="button" class="mot" data-mot="echantillonnage">échantillonnage</button>,</span> comme pour une image découpée en <button type="button" class="mot" data-mot="pixel">pixels</button>.</p>
+  <table class="codages">
+    <tr><td></td><th scope="col">Une image</th><th scope="col">Un son</th></tr>
+    <tr><th scope="row">On découpe</th><td>une surface</td><td>du temps</td></tr>
+    <tr><th scope="row">En petits</th><td>pixels</td><td>instants</td></tr>
+    <tr><th scope="row">On note</th><td>une couleur</td><td>une position</td></tr>
+    <tr><th scope="row">Exemple</th><td><span class="pastille" style="--teinte:#ff8c28"></span> 255, 140, 40</td><td>12&nbsp;480</td></tr>
+  </table>
+</header>
+
+<section class="sous-chapitre" id="vibration" aria-labelledby="t-vibration">
+  <div class="texte">
+    <h2 id="t-vibration">L’air qui vibre</h2>
+    <p>Un haut-parleur contient une membrane qui avance et qui recule. En avançant, elle pousse l’air, qui pousse l’air voisin, et ainsi de suite jusqu’à votre oreille. <strong>Un son est ce va-et-vient, qui se transmet de proche en proche</strong>, alors que l’air, lui, reste à peu près sur place.</p>
+  </div>
+  <div class="atelier">
+    <div class="scene"><canvas class="plein" id="v-dessin" role="img" aria-label="La membrane d’un haut-parleur va et vient, et l’air se serre puis s’écarte devant elle. Dessous, une courbe donne la position de l’air."></canvas></div>
+    <div class="commandes">
+      <div class="paire">
+        <div class="champ"><label for="v-rythme">Vibrations <output id="v-rythme-v" for="v-rythme"></output></label><input type="range" id="v-rythme" min="100" max="1000" step="10" value="220"></div>
+        <div class="champ"><label for="v-force">Force <output id="v-force-v" for="v-force"></output></label><input type="range" id="v-force" min="20" max="100" step="10" value="70"></div>
+      </div>
+      <div class="legende"><p class="cle" id="v-texte" aria-live="polite"></p><button type="button" class="btn ecoute" id="v-ecouter">Écouter</button></div>
+    </div>
+  </div>
+  <div class="suites">
+    <p>Un micro fait le chemin inverse&nbsp;: c’est l’air qui pousse sa membrane. <strong>Pour garder un son, il suffit donc de noter la position de cette membrane</strong>, instant après instant.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="mesures" aria-labelledby="t-mesures">
+  <div class="texte">
+    <h2 id="t-mesures">Zoomer dans un son</h2>
+    <p>Voici une seconde de son. De loin, sa forme paraît lisse, comme une photo. Mais de près, <strong>on découvre qu’elle est faite de 44&nbsp;100 petites mesures</strong>, comme une photo est faite de pixels.</p>
+    <div class="glissiere" data-sons role="group" aria-label="Son à observer"></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="plongee">
+        <div class="apercu"><canvas id="z-ensemble"></canvas><input type="range" id="z-instant" min="0" max="1000" value="60" aria-label="Instant observé"></div>
+        <canvas id="z-detail" role="img" aria-label="Le passage agrandi, mesure par mesure"></canvas>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><label for="z-zoom">Zoom <output id="z-zoom-v" for="z-zoom"></output></label><button type="button" class="btn ecoute" id="z-ecouter">Écouter</button><input type="range" id="z-zoom" min="0" max="100" value="0"></div>
+      <p class="cle" id="z-titre"></p>
+      <p id="z-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <h3>Et votre voix&nbsp;?</h3>
+    <p>Elle se mesure de la même façon. L’enregistrement reste dans cette page, sur votre appareil, et il disparaît dès que vous la fermez.</p>
+    <p><button type="button" class="btn" id="micro">Enregistrer ma voix</button></p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="rythme" aria-labelledby="t-rythme">
+  <div class="texte">
+    <h2 id="t-rythme">Combien de mesures par seconde&nbsp;?</h2>
+    <p>Avec trop peu de pixels, une image perd ses détails. Pour un son, c’est pareil&nbsp;: <strong>entre deux mesures, on ne sait plus rien</strong>, et ce qui vibre trop vite est perdu ou déformé.</p>
+    <div class="glissiere" data-sons role="group" aria-label="Son à mesurer"></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="parallele">
+        <canvas id="r-son" role="img" aria-label="Six millièmes de seconde du son, découpés en mesures"></canvas>
+        <figure><canvas id="r-image" role="img" aria-label="Un toucan découpé en pixels"></canvas><figcaption id="r-pixels"></figcaption></figure>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="champ"><label for="r-rythme">Mesures par seconde <output id="r-rythme-v" for="r-rythme"></output></label><input type="range" id="r-rythme" min="0" max="5" value="2"></div>
+      <div class="legende"><p class="cle" id="r-texte" aria-live="polite"></p><button type="button" class="btn ecoute" id="r-ecouter">Écouter</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="fausse-note" aria-labelledby="t-fausse-note">
+  <div class="texte">
+    <h2 id="t-fausse-note">Pourquoi 44&nbsp;100&nbsp;?</h2>
+    <p>Pour rejouer un son, l’appareil relie ses mesures par une courbe. Si elles sont trop espacées, cette courbe n’est plus la bonne, et on entend <strong>une fausse note, qui n’existait pas</strong>.</p>
+    <p class="cle"><strong>Il faut plus de deux mesures par vibration.</strong></p>
+  </div>
+  <div class="atelier">
+    <div class="scene"><canvas class="plein" id="n-dessin" role="img" aria-label="Les mesures sont des points posés sur la vraie note. La courbe qui les relie est le son que l’on entendra."></canvas></div>
+    <div class="commandes">
+      <div class="champ"><label for="n-rythme">Mesures par seconde <output id="n-rythme-v" for="n-rythme"></output></label><input type="range" id="n-rythme" min="1200" max="4000" step="100" value="1200"></div>
+      <div class="rang ecoutes"><button type="button" class="btn" id="n-vraie">Vraie note</button><button type="button" class="btn" id="n-mesuree">Note rejouée</button></div>
+      <p class="cle" id="n-titre"></p>
+      <p id="n-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <p>L’oreille humaine perçoit au mieux 20&nbsp;000 vibrations par seconde, et de moins en moins avec l’âge. <strong>Il faut donc plus de 40&nbsp;000 mesures par seconde pour ne rien perdre de ce que l’on entend.</strong></p>
+    <p>Les 4&nbsp;100 autres sont une marge. Avant de mesurer, on retire les vibrations trop rapides, celles qui donneraient de fausses notes, et aucun filtre ne sait couper net à 20&nbsp;000.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="finesse" aria-labelledby="t-finesse">
+  <div class="texte">
+    <h2 id="t-finesse">La finesse de chaque mesure</h2>
+    <p>Une position doit devenir un nombre, et on l’arrondit donc à la hauteur la plus proche. <strong>Plus on donne de <button type="button" class="mot" data-mot="bit">bits</button> à chaque mesure, plus il y a de hauteurs possibles.</strong> C’est la profondeur du son, comme il y a une <button type="button" class="mot" data-mot="profondeur">profondeur de couleur</button>.</p>
+    <div class="glissiere" id="p-sons" data-sons="discrets" role="group" aria-label="Son à arrondir" hidden></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="plongee">
+        <canvas id="p-ensemble" role="img" aria-label="Une seconde de son, avec les hauteurs possibles"></canvas>
+        <canvas id="p-detail" role="img" aria-label="La fin du son, très agrandie"></canvas>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="vues" id="p-bits" role="group" aria-label="Bits par mesure"></div>
+      <div class="legende"><p class="cle chiffres" id="p-titre"></p><button type="button" class="btn ecoute" id="p-ecouter">Écouter</button></div>
+      <p id="p-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <h3>Et au-delà de 16 bits&nbsp;?</h3>
+    <table class="codages finesses">
+      <tr><th scope="row">16 bits</th><td>65&nbsp;536 hauteurs</td><td>le CD</td></tr>
+      <tr><th scope="row">24 bits</th><td>16,8 millions</td><td>le studio, les abonnements en haute qualité</td></tr>
+      <tr><th scope="row">32 bits</th><td>nombres à virgule</td><td>le studio</td></tr>
+    </table>
+    <p>En studio, on règle, on mélange et on recalcule un son des dizaines de fois. <strong>Cette finesse supplémentaire évite que les arrondis s’accumulent.</strong> Avec les nombres à virgule, on peut même rattraper un passage enregistré trop fort. À l’écoute, en revanche, il est très difficile de distinguer 24 bits de 16.</p>
+  </div>
+</section>
+
+<section class="sous-chapitre" id="wav" aria-labelledby="t-wav">
+  <div class="texte">
+    <h2 id="t-wav">Le son devient un fichier</h2>
+    <p>Pour garder un son, il ne reste qu’à écrire ses mesures l’une derrière l’autre. <strong>C’est ce que fait un fichier WAV</strong>&nbsp;: un <button type="button" class="mot" data-mot="octet">octet</button> par mesure en 8 bits, deux en 16 bits.</p>
+    <div class="glissiere" data-sons role="group" aria-label="Son à enregistrer"></div>
+  </div>
+  <div class="atelier">
+    <div class="scene">
+      <div class="fichier">
+        <div class="apercu"><canvas id="w-ensemble"></canvas><input type="range" id="w-position" min="-1" value="1000" aria-label="Position dans le fichier"></div>
+        <canvas id="w-detail" role="img" aria-label="Les mesures voisines"></canvas>
+        <div class="octets" id="w-octets"></div>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="rang"><div class="vues" id="w-bits" role="group" aria-label="Bits par mesure"></div><a class="btn" id="w-telecharger">Télécharger</a></div>
+      <div aria-live="polite">
+        <p class="cle chiffres" id="w-titre"></p>
+        <p class="chiffres" id="w-texte"></p>
+      </div>
+    </div>
+  </div>
+  <div class="suites">
+    <p><strong>Le fichier téléchargé contient exactement ces octets.</strong> Ouvrez-le dans votre lecteur de musique&nbsp;: il n’y trouvera rien d’autre que ces nombres, et pourtant vous entendrez le son.</p>
+  </div>
+</section>
+
+<section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
+  <h2 id="t-logiciels">Dans vos logiciels&nbsp;: les réglages du son</h2>
+  <dl>
+    <div><dt>Windows</dt><dd>Ouvrez Paramètres, Système, puis Son, et choisissez votre casque ou vos haut-parleurs. Le réglage Format réunit les deux nombres de ce chapitre&nbsp;: <strong>la finesse et les mesures par seconde</strong>, par exemple 24 bits et 48&nbsp;000 Hz.</dd></div>
+    <div><dt>macOS</dt><dd>Ouvrez Configuration audio et MIDI et choisissez votre appareil. Le menu Format propose les mêmes réglages.</dd></div>
+  </dl>
+</section>
+
+<section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
+  <h2 id="t-retenir">À retenir</h2>
+  <p>Un son est une vibration, et <strong>l’enregistrer revient à mesurer sa position des milliers de fois par seconde</strong>. Le résultat est une simple liste de nombres.</p>
+  <p>Deux réglages décident de sa qualité&nbsp;: <strong>le nombre de mesures par seconde, et la finesse de chacune</strong>. Si les deux suffisent, l’oreille n’entend plus la différence.</p>
+</section>
+
+<section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">
+  <h2 id="t-plus-loin">Pour aller plus loin</h2>
+  <div>
+    <details>
+      <summary>Comment changer le volume ou mélanger deux sons&nbsp;?</summary>
+      <div>
+        <p><strong>Pour changer le volume, on multiplie chaque mesure par le même nombre. Pour mélanger deux sons, on additionne leurs mesures</strong>, une par une. Un morceau entier, avec sa voix et ses instruments, n’est qu’une longue addition.</p>
+        <div class="essai">
+          <canvas id="m-dessin" role="img" aria-label="Une note grave, une note plus aiguë, et leur somme"></canvas>
+          <div>
+            <div class="paire">
+              <div class="champ"><label for="m-a">Première note <output id="m-a-v" for="m-a"></output></label><input type="range" id="m-a" min="0" max="100" step="10" value="100"></div>
+              <div class="champ"><label for="m-b">Seconde note <output id="m-b-v" for="m-b"></output></label><input type="range" id="m-b" min="0" max="100" step="10" value="50"></div>
+            </div>
+            <p class="chiffres" id="m-texte" aria-live="polite"></p>
+            <button type="button" class="btn ecoute" id="m-ecouter">Écouter</button>
+          </div>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>Comment fonctionne la stéréo&nbsp;?</summary>
+      <div>
+        <p>On enregistre deux sons au lieu d’un, le premier pour l’oreille gauche et le second pour la droite. Dans un fichier WAV, leurs mesures alternent&nbsp;: gauche, droite, gauche, droite, et ainsi de suite.</p>
+        <p>Si une guitare est plus forte à gauche, ses nombres y sont plus grands, et <strong>notre cerveau en déduit qu’elle se trouve de ce côté</strong>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Combien pèse une chanson&nbsp;?</summary>
+      <div>
+        <p>Prenons trois minutes de musique, avec la qualité d’un CD&nbsp;:</p>
+        <dl class="codes">
+          <dt>Mesures</dt><dd>44&nbsp;100 × 180 secondes = 7&nbsp;938&nbsp;000</dd>
+          <dt>En stéréo</dt><dd>× 2 = 15&nbsp;876&nbsp;000</dd>
+          <dt>Octets</dt><dd>× 2 = 31&nbsp;752&nbsp;000, soit près de 32 Mo</dd>
+        </dl>
+        <p>C’est beaucoup pour un téléphone qui en garde des centaines. <strong>Les formats comme le MP3 retirent donc surtout ce que l’oreille remarque peu</strong>, et le même morceau tient alors dans 3 à 7 Mo.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Pourquoi une voix sonne-t-elle étouffée au téléphone&nbsp;?</summary>
+      <div>
+        <p>Le téléphone numérique classique ne prend que 8&nbsp;000 mesures par seconde. Il ne peut donc rien transmettre au-dessus de 4&nbsp;000 vibrations par seconde, et il s’arrête même un peu avant.</p>
+        <p>On comprend très bien les mots, mais les sons les plus aigus, comme le «&nbsp;s&nbsp;» et le «&nbsp;f&nbsp;», se ressemblent. C’est pourquoi on épelle si souvent «&nbsp;S comme Simone&nbsp;»&nbsp;! Les appels en «&nbsp;voix HD&nbsp;» doublent le nombre de mesures.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Peut-on noter une musique sans l’enregistrer&nbsp;?</summary>
+      <div>
+        <p>Oui, avec le MIDI, une norme de 1983 qui relie les instruments électroniques. <strong>Au lieu de mesurer le son, on note les gestes du musicien</strong>&nbsp;: quelle touche, quand, et avec quelle force. Le la qui sert à accorder un orchestre y porte par exemple le numéro 69.</p>
+        <p>C’est une partition en nombres. Elle pèse très peu, mais elle ne contient aucun son&nbsp;: un piano et une trompette électroniques la joueront chacun à leur façon.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Pourquoi 44&nbsp;100 exactement, et pas 44&nbsp;000&nbsp;?</summary>
+      <div>
+        <p>À la fin des années 1970, on enregistrait le son numérique sur des cassettes vidéo, car elles seules offraient assez de place. On logeait trois mesures sur chaque ligne de l’image.</p>
+        <p>Une image européenne utilisait 294 lignes, 50 fois par seconde, et une image américaine ou japonaise 245 lignes, 60 fois par seconde. <strong>Dans les deux cas, on trouve 44&nbsp;100</strong>, et le CD a gardé ce nombre.</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Chapitre suivant">
+  <a class="porte" data-chapitre="fichier" href="fichier.html"><span>Continuer avec le fichier</span><strong>Entrez dans un fichier image</strong></a>
+</nav>
+</body>
+</html>
