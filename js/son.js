@@ -233,7 +233,7 @@
     function dessiner() {
       const { g, l, h } = toile(canevas), marge = Math.min(24, l * 0.04);
       const t = Math.min(h * 0.5, l * 0.3), x = marge + t * 0.54, y = marge + t * 0.52;
-      const longueur = (l - x) * 0.55 * 220 / rythme(), k = TOUR / longueur; // un son aigu serre ses vagues
+      const longueur = (l - x) * 0.42 * 220 / rythme(), k = TOUR / longueur; // un son aigu serre ses vagues
       const ampleur = force() * Math.min(l * 0.03, 0.75 / k);
       const position = d => Math.sin(phase - k * d); // l'air éloigné répète, plus tard, ce qu'a fait la membrane
       dessinerHautParleur(g, x, y, t, force() * t * 0.09 * position(0));
@@ -246,15 +246,35 @@
         g.fillRect(repos + ampleur * position(repos - x) - cote / 2, haut + (j + 0.5 + hasardFixe(j, i) * 0.7) * pas - cote / 2, cote, cote);
       }
       // Sous l'air, la même vibration en courbe, avec la même échelle horizontale.
-      const milieu = (haut + t * 1.04 + h) / 2, demi = Math.max(10, (h - haut - t * 1.04) / 2 - marge * 0.8), taille = borne(l / 34, 13, 20);
+      const taille = borne(l / 34, 13, 20), sommet = haut + t * 1.04 + taille * 2.6;
+      const demi = Math.max(10, (h - sommet) / 2 - marge * 0.5), milieu = sommet + demi;
       tracerAxe(g, x, milieu, l - x);
       tracerCourbe(g, { x, y: milieu, l: l - x, demi }, p => force() * position(p * (l - x)), SAFRAN, 4);
       g.fillStyle = BLANC;
-      g.font = `500 ${taille}px ${POLICE}`;
-      g.textAlign = 'right';
       g.textBaseline = 'middle';
-      g.fillText('en avant', x - 10, milieu - demi * 0.7);
-      g.fillText('en arrière', x - 10, milieu + demi * 0.7);
+      /* Deux cotes, comme sur un plan. La largeur d'une vibration dépend de la fréquence, et la hauteur
+         de la courbe de l'intensité : chaque curseur change la sienne. Elles restent en place pendant
+         que l'onde passe, pour qu'on puisse les lire. */
+      const cote = sommet - taille * 0.7;
+      tracerCote(g, x, cote, x + longueur, cote);
+      g.font = `600 ${taille}px ${POLICE}`;
+      const texte = '1 vibration', dedans = g.measureText(texte).width < longueur;
+      g.textAlign = dedans ? 'center' : 'left';
+      g.fillText(texte, dedans ? x + longueur / 2 : x + longueur + 10, dedans ? cote - taille * 0.8 : cote);
+      tracerCote(g, x - 8, milieu - force() * demi, x - 8, milieu + force() * demi);
+      g.textAlign = 'right';
+      g.font = `600 condensed ${taille}px ${POLICE}`;
+      g.fillText('intensité', x - 18, milieu);
+    }
+    /* Un trait terminé par deux petites barres. */
+    function tracerCote(g, x1, y1, x2, y2) {
+      const bout = 5, [dx, dy] = y1 === y2 ? [0, bout] : [bout, 0];
+      g.strokeStyle = BLANC;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x1, y1); g.lineTo(x2, y2);
+      for (const [x, y] of [[x1, y1], [x2, y2]]) { g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); }
+      g.stroke();
     }
     function boucle(maintenant) {
       phase += Math.min(100, Math.max(0, maintenant - avant)) / 1000 * TOUR * rythme() / RALENTI;
@@ -275,7 +295,7 @@
       { surLecture(oui) { ecoutee = oui; animer(); } });
     function afficher() {
       const f = rythme();
-      $('v-rythme-v').textContent = nombre(f);
+      $('v-rythme-v').textContent = `${nombre(f)}\u00a0Hz`;
       $('v-rythme').setAttribute('aria-valuetext', `${nombre(f)} par seconde`);
       $('v-force-v').textContent = `${$('v-force').value}\u00a0%`;
       $('v-texte').textContent = `${nombre(f)} vibrations par seconde\u00a0: ${f < 260 ? 'c’est grave' : f < 600 ? 'ni grave, ni aigu' : 'c’est aigu'}. Le dessin est ralenti ${RALENTI} fois.`;

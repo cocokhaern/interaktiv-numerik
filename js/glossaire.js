@@ -43,6 +43,7 @@
     son: {
       onde: ['Onde acoustique', 'Une vibration de l’air qui se transmet de proche en proche. C’est ce que notre oreille perçoit comme un son.'],
       frequence: ['Fréquence', 'Le nombre de vibrations par seconde, compté en hertz (Hz). Plus elle est élevée, plus le son est aigu.'],
+      intensite: ['Intensité', 'L’ampleur des vibrations d’un son. Plus elles sont amples, plus le son est fort.'],
       mesure: ['Mesure d’un son', 'La position de la membrane d’un micro à un instant précis, notée par un nombre. On dit aussi échantillon.'],
       rythme: ['Fréquence d’échantillonnage', 'Le nombre de mesures prises en une seconde. Un CD en compte 44\u00a0100.'],
       faussenote: ['Repliement', 'La fausse note qui apparaît quand un son est mesuré moins de deux fois par vibration. En anglais, aliasing.'],

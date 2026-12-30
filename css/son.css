@@ -15,6 +15,8 @@
 .apercu:has(:focus-visible){outline:3px solid var(--texte);outline-offset:-3px}
 
 #vibration{--commandes:14.25rem;--ideale:78vw}
+/* La valeur va sous son nom : à côté, « 1 000 Hz » passerait à la ligne et décalerait les deux curseurs. */
+#vibration output{display:block;margin:0}
 #mesures{--commandes:14.25rem;--ideale:88vw}
 #rythme{--commandes:14.25rem;--ideale:64vw}
 #fausse-note{--commandes:17rem;--ideale:60vw}

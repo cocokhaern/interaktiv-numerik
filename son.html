@@ -36,14 +36,15 @@
 <section class="sous-chapitre" id="vibration" aria-labelledby="t-vibration">
   <div class="texte">
     <h2 id="t-vibration">L’air qui vibre</h2>
-    <p>Un haut-parleur contient une membrane qui avance et qui recule. En avançant, elle pousse l’air, qui pousse l’air voisin, et ainsi de suite jusqu’à votre oreille. <strong>Un son est ce va-et-vient, qui se transmet de proche en proche</strong>, alors que l’air, lui, reste à peu près sur place.</p>
+    <p>Un haut-parleur contient une membrane qui avance et qui recule. En avançant, elle pousse l’air, qui pousse l’air voisin, et ainsi de suite jusqu’à votre oreille. <strong>Ce va-et-vient qui se transmet de proche en proche est une onde acoustique.</strong> L’air, lui, reste à peu près sur place.</p>
+    <p>Le nombre de vibrations par seconde est sa <strong>fréquence</strong>, comptée en hertz (Hz)&nbsp;: plus elle est élevée, plus le son est aigu. Leur ampleur donne son <strong>intensité</strong>&nbsp;: plus elle est grande, plus le son est fort.</p>
   </div>
   <div class="atelier">
-    <div class="scene"><canvas class="plein" id="v-dessin" role="img" aria-label="La membrane d’un haut-parleur va et vient, et l’air se serre puis s’écarte devant elle. Dessous, une courbe donne la position de l’air."></canvas></div>
+    <div class="scene"><canvas class="plein" id="v-dessin" role="img" aria-label="La membrane d’un haut-parleur va et vient, et l’air se serre puis s’écarte devant elle. Dessous, une courbe donne la position de l’air. Sa largeur montre la fréquence, et sa hauteur l’intensité."></canvas></div>
     <div class="commandes">
       <div class="paire">
-        <div class="champ"><label for="v-rythme">Vibrations <output id="v-rythme-v" for="v-rythme"></output></label><input type="range" id="v-rythme" min="100" max="1000" step="10" value="220"></div>
-        <div class="champ"><label for="v-force">Force <output id="v-force-v" for="v-force"></output></label><input type="range" id="v-force" min="20" max="100" step="10" value="70"></div>
+        <div class="champ"><label for="v-rythme">Fréquence <output id="v-rythme-v" for="v-rythme"></output></label><input type="range" id="v-rythme" min="100" max="1000" step="10" value="220"></div>
+        <div class="champ"><label for="v-force">Intensité <output id="v-force-v" for="v-force"></output></label><input type="range" id="v-force" min="20" max="100" step="10" value="70"></div>
       </div>
       <div class="legende"><p class="cle" id="v-texte" aria-live="polite"></p><button type="button" class="btn ecoute" id="v-ecouter">Écouter</button></div>
     </div>
