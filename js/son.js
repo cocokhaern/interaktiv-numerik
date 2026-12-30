@@ -693,22 +693,30 @@
     const moitie = (avant, i) => Math.round((avant[i - ECHO] ?? 0) / 2);
     /* Chaque effet donne : « calcul », la mesure « i » du nouveau son à partir de la liste « avant » ;
        « source », la première des quatre mesures à montrer ; « etape », ce qui arrive à chacune.
-       « debut » est l'instant, en millièmes de seconde, avant lequel l'effet n'a encore rien changé. */
+       « montrer » déplace le cadre, en millièmes de seconde, là où l'effet se voit : un écho n'a rien
+       changé avant sa première répétition, et seuls les passages forts sont coupés. */
     const memePlace = i => i;
+    const placeDe = instant => Math.min(RYTHME - COLONNES, Math.round(instant / 1000 * RYTHME));
+    function passageLePlusFort() {
+      const force = instant => Math.min(...Array.from({ length: COLONNES }, (_, c) => avant[placeDe(instant) + c]));
+      let meilleur = 0;
+      for (let t = 1; t <= 1000; t++) if (force(t) > force(meilleur)) meilleur = t;
+      return meilleur;
+    }
     const EFFETS = [
-      { nom: 'Plus fort', fichier: 'plus-fort', source: memePlace, calcul: (avant, i) => borne(avant[i] * 2, MIN, MAX), etape: () => '× 2',
-        texte: 'On double chaque mesure. Au-delà de 32\u00a0767, il n’y a plus de nombre\u00a0: la vibration est coupée, et le son grésille.' },
+      { nom: 'Plus fort', fichier: 'plus-fort', montrer: passageLePlusFort, source: memePlace, calcul: (avant, i) => borne(avant[i] * 2, MIN, MAX), etape: () => '× 2',
+        texte: 'On double chaque mesure. Mais aucune ne peut dépasser 32\u00a0767\u00a0: c’est la saturation, et le son grésille.' },
       { nom: 'À l’envers', fichier: 'a-l-envers', source: i => RYTHME - COLONNES - i, calcul: (avant, i) => avant[RYTHME - 1 - i], phrase: 'lus de droite à gauche',
         texte: 'Aucun nombre ne change. On les lit simplement du dernier au premier, et le son commence par sa fin.' },
       { nom: 'Plus aigu', fichier: 'plus-aigu', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
         texte: 'On ne garde qu’une mesure sur deux. Tout va deux fois plus vite\u00a0: le son est plus aigu, et deux fois plus court.' },
-      { nom: 'Écho', fichier: 'echo', debut: 300, source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(avant, i), MIN, MAX), etape: (avant, i) => ajout(moitie(avant, i)),
+      { nom: 'Écho', fichier: 'echo', montrer: actuel => Math.max(actuel, 300), source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(avant, i), MIN, MAX), etape: (avant, i) => ajout(moitie(avant, i)),
         texte: 'À chaque mesure, on ajoute la moitié de celle d’un quart de seconde plus tôt. Le son se répète donc, en plus faible.' },
       { nom: 'Silence', fichier: 'silence', source: memePlace, calcul: () => 0, etape: (avant, i) => ajout(sansSigne(-avant[i])),
         texte: 'On ajoute à chaque mesure le nombre opposé. La somme vaut toujours zéro\u00a0: deux sons réunis donnent le silence\u00a0!' },
     ];
     let effet = EFFETS[1], avant, apres, mesures, surChange = () => {};
-    const instant = () => Math.min(RYTHME - COLONNES, Math.round($('e-instant').value / 1000 * RYTHME));
+    const instant = () => placeDe($('e-instant').value);
 
     function montrerCalcul(i) {
       const source = effet.source(i), rangs = Array.from({ length: COLONNES }, (_, c) => c);
@@ -745,7 +753,7 @@
     }
     const actif = choix($('e-effets'), EFFETS.map(e => e.nom), i => {
       effet = EFFETS[i];
-      $('e-instant').value = Math.max($('e-instant').value, effet.debut ?? 0);
+      if (effet.montrer) $('e-instant').value = effet.montrer(+$('e-instant').value);
       calculer();
     });
     $('e-instant').addEventListener('input', observer);

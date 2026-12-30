@@ -49,6 +49,7 @@
       rythme: ['Fréquence d’échantillonnage', 'Le nombre de mesures prises en une seconde. Un CD en compte 44\u00a0100.'],
       faussenote: ['Repliement', 'La fausse note qui apparaît quand un son est mesuré moins de deux fois par vibration. En anglais, aliasing.'],
       profondeurson: ['Profondeur du son', 'Le nombre de bits donnés à chaque mesure\u00a0: 16 sur un CD, souvent 24 en studio. On dit aussi résolution.'],
+      ecretage: ['Écrêtage', 'La saturation d’un son trop fort\u00a0: ses mesures dépassent le plus grand nombre possible, et ses sommets sont coupés. En anglais, clipping.'],
       wav: ['WAV', 'Un format de son simple, qui range en général les mesures telles quelles.'],
       analogique: ['Analogique', 'Qui varie de façon continue, sans marches, comme une vibration ou un courant électrique. Le contraire de numérique.'],
       adc: ['ADC', 'Le convertisseur analogique-numérique\u00a0: il mesure un courant électrique et en fait des nombres. En français, on écrit aussi CAN.'],
