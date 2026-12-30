@@ -202,7 +202,7 @@
 
   /* ============================================================ L'air qui vibre */
   function atelierVibration() {
-    const RALENTI = 400;
+    const RALENTI = 100;
     const canevas = $('v-dessin');
     let phase = 1, id = 0, avant = 0;
     const rythme = () => +$('v-rythme').value, force = () => +$('v-force').value / 100;
