@@ -705,15 +705,15 @@
       return meilleur;
     }
     const EFFETS = [
-      { nom: 'Plus fort', fichier: 'plus-fort', montrer: passageLePlusFort, source: memePlace, calcul: (avant, i) => borne(avant[i] * 2, MIN, MAX), etape: () => '× 2',
+      { nom: 'Plus fort', fichier: 'plus-fort', suite: 'en plus fort', montrer: passageLePlusFort, source: memePlace, calcul: (avant, i) => borne(avant[i] * 2, MIN, MAX), etape: () => '× 2',
         texte: 'On double chaque mesure. Mais aucune ne peut dépasser 32\u00a0767\u00a0: c’est la saturation, et le son grésille.' },
-      { nom: 'À l’envers', fichier: 'a-l-envers', source: i => RYTHME - COLONNES - i, calcul: (avant, i) => avant[RYTHME - 1 - i], phrase: 'lus de droite à gauche',
+      { nom: 'À l’envers', fichier: 'a-l-envers', suite: 'à l’envers', source: i => RYTHME - COLONNES - i, calcul: (avant, i) => avant[RYTHME - 1 - i], phrase: 'lus de droite à gauche',
         texte: 'Aucun nombre ne change. On les lit simplement du dernier au premier, et le son commence par sa fin.' },
-      { nom: 'Accéléré', fichier: 'accelere', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
+      { nom: 'Accéléré', fichier: 'accelere', suite: 'en accéléré', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
         texte: 'On ne garde qu’une mesure sur deux. Le son passe deux fois plus vite, ce qui le rend aussi plus aigu.' },
-      { nom: 'Écho', fichier: 'echo', montrer: actuel => Math.max(actuel, 300), source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(i), MIN, MAX), etape: (avant, i) => ajout(moitie(i)),
+      { nom: 'Écho', fichier: 'echo', suite: 'avec écho', montrer: actuel => Math.max(actuel, 300), source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(i), MIN, MAX), etape: (avant, i) => ajout(moitie(i)),
         texte: 'On ajoute à chaque mesure la moitié de ce qu’on entendait un quart de seconde avant\u00a0: le son se répète.' },
-      { nom: 'Silence', fichier: 'silence', source: memePlace, calcul: () => 0, etape: (avant, i) => ajout(sansSigne(-avant[i])),
+      { nom: 'Silence', fichier: 'silence', suite: '+ son opposé', source: memePlace, calcul: () => 0, etape: (avant, i) => ajout(sansSigne(-avant[i])),
         texte: 'On ajoute à chaque mesure le nombre opposé. La somme vaut toujours zéro\u00a0: deux sons réunis donnent le silence\u00a0!' },
     ];
     let effet = EFFETS[1], avant, apres, mesures, surChange = () => {};
@@ -762,7 +762,7 @@
     surSon.suivi.push(calculer);
     calculer();
     redessiner($('e-avant'), dessiner);
-    return { mesures: () => mesures, fichier: () => `${choisi.suivi.fichier}-${effet.fichier}`, surChange(f) { surChange = f; } };
+    return { mesures: () => mesures, nom: () => `${choisi.suivi.nom} ${effet.suite}`, fichier: () => `${choisi.suivi.fichier}-${effet.fichier}`, surChange(f) { surChange = f; } };
   }
 
   /* ============================================================ Le fichier WAV */
@@ -794,9 +794,10 @@
   function atelierFichier(retouche) {
     const FINESSES = [8, 16];
     let b = 16, octets, adresse = '';
-    /* On retrouve le son de l'atelier précédent, avant ou après sa retouche. */
-    const ORIGINE = { mesures: () => choisi.suivi.mesures, fichier: () => choisi.suivi.fichier };
-    const SOURCES = [['Son d’origine', ORIGINE], ['Son retouché', retouche]];
+    /* On retrouve le son de l'atelier précédent, avant ou après sa retouche. Chaque bouton porte le nom
+       exact de son contenu, comme « Cloche à l'envers », qui change donc avec les choix du visiteur. */
+    const ORIGINE = { mesures: () => choisi.suivi.mesures, nom: () => choisi.suivi.nom, fichier: () => choisi.suivi.fichier };
+    const SOURCES = [ORIGINE, retouche];
     let source = ORIGINE;
     const position = () => +$('w-position').value; // le numéro de la mesure lue, ou −1 pour l'en-tête
     const placeDe = i => ENTETE + i * b / 8;
@@ -848,7 +849,8 @@
     function changerFichier() {
       octets = ecrireWav(source.mesures(), b);
       actif(FINESSES.indexOf(b));
-      actifSource(SOURCES.findIndex(([, s]) => s === source));
+      [...$('w-sons').children].forEach((bouton, i) => { bouton.textContent = SOURCES[i].nom(); });
+      actifSource(SOURCES.indexOf(source));
       URL.revokeObjectURL(adresse);
       adresse = URL.createObjectURL(new Blob([octets], { type: 'audio/wav' }));
       const lien = $('w-telecharger');
@@ -861,7 +863,7 @@
     $('w-position').max = RYTHME - 1;
     $('w-position').value = 1000; // le HTML ne pouvait pas dépasser le maximum par défaut, qui est 100
     $('w-position').addEventListener('input', afficher);
-    const actifSource = choix($('w-sons'), SOURCES.map(([nom]) => nom), i => { source = SOURCES[i][1]; changerFichier(); });
+    const actifSource = choix($('w-sons'), SOURCES.map(s => s.nom()), i => { source = SOURCES[i]; changerFichier(); });
     for (const bouton of $('w-sons').children) bouton.className = 'btn';
     surSon.suivi.push(changerFichier);
     retouche.surChange(changerFichier);
