@@ -190,11 +190,11 @@
   const mesure = (mesures, i) => mesures[i] ?? 0; // avant le début et après la fin, le silence
 
   /* La seconde entière, avec un cadre autour du passage agrandi. */
-  function tracerEnsemble(canevas, mesures, debut, n, lecture = null) {
+  function tracerEnsemble(canevas, mesures, debut, n, lecture = null, couleur = '#ffffffb3') {
     const { g, l, h } = toile(canevas);
-    tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 3, debut: 0, n: mesures.length, valeur: i => mesure(mesures, i), couleur: () => '#ffffffb3' });
+    tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 3, debut: 0, n: mesures.length, valeur: i => mesure(mesures, i), couleur: () => couleur });
     const large = Math.max(6, n / mesures.length * l), x = borne(debut / mesures.length * l + (n / mesures.length * l - large) / 2, 0, l - large);
-    g.strokeStyle = SAFRAN;
+    g.strokeStyle = couleur === SAFRAN ? BLANC : SAFRAN; // le cadre tranche toujours sur le son
     g.lineWidth = 3;
     g.strokeRect(x + 1.5, 1.5, large - 3, h - 3);
     if (lecture !== null) { g.fillStyle = BLANC; g.fillRect(lecture * l - 1, 0, 2, h); }
@@ -462,82 +462,46 @@
   function atelierRythme() {
     const DUREE = 0.006, DEBUT = 2205, COTE = 128; // un vingtième de seconde après l'attaque
     const saut = () => 2 ** (5 - $('r-rythme').value); // on garde une mesure sur 32, 16, 8, 4, 2 ou 1
+    let rejoue; // le son que l'on entend, calculé à partir des seules mesures gardées
     function dessiner() {
       const k = saut(), { g, l, h } = toile($('r-son')), n = Math.round(DUREE * RYTHME), depart = Math.floor(DEBUT / k) * k;
-      const place = { x: 0, y: h / 2, l, demi: h / 2 - 10 };
-      tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: i => mesure(choisi.rythme.mesures, depart + i * k) });
+      const { mesures } = choisi.rythme, place = { x: 0, y: h / 2, l, demi: h / 2 - 10 };
+      tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: i => mesure(mesures, depart + i * k), couleur: () => k > 1 ? '#f4ab2573' : SAFRAN });
       tracerAxe(g, 0, h / 2, l);
-      if (k > 1) tracerCourbe(g, place, p => mesure(choisi.rythme.mesures, Math.round(depart + p * n - k / 2)), BLANC, 2);
+      if (k > 1) { // en blanc, le vrai son ; en jaune, celui que l'on rejoue en reliant les mesures gardées
+        const courbe = source => p => mesure(source, Math.round(depart + p * n - k / 2));
+        tracerCourbe(g, place, courbe(mesures), BLANC, 2);
+        tracerCourbe(g, place, courbe(rejoue), SAFRAN, 4);
+      }
       const canevas = $('r-image'), cote = COTE / k;
       canevas.width = canevas.height = cote; // c'est le CSS qui l'agrandit, en répétant les pixels
       canevas.getContext('2d').putImageData(new ImageData(Images.peindreToucan(cote), cote), 0, 0);
       $('r-pixels').textContent = `${cote} × ${cote} pixels`;
     }
-    const ecoute = brancherEcoute($('r-ecouter'), () => rejouer(choisi.rythme.mesures, saut()));
+    const ecoute = brancherEcoute($('r-ecouter'), () => rejoue);
     function decrire(k) {
       if (k === 1) return 'C’est le son d’origine. On n’a retiré aucune mesure.';
-      const debut = `On garde une mesure sur ${k}.`, { aigu, vibrations } = choisi.rythme, limite = RYTHME / k / 2;
+      const debut = `On garde une mesure sur ${k}.`, { aigu, vibrations, voix } = choisi.rythme, limite = RYTHME / k / 2;
       if (aigu < limite) return `${debut} ${vibrations ? 'Tous les harmoniques sont encore là.' : 'Ce son vibre assez lentement\u00a0: il reste intact.'}`;
-      if (!vibrations) return `${debut} ${k < 8 ? 'Les harmoniques les plus aigus disparaissent.' : k < 32 ? 'Les harmoniques aigus ont disparu, et la voix est étouffée.' : 'Il ne reste presque rien de la voix.'}`;
+      /* Avec R mesures par seconde, une note de f vibrations donne les mêmes mesures qu'une note de
+         R − f. L'appareil rejoue toujours la plus lente des deux. */
+      if (!vibrations && !voix) return `Fausse note\u00a0! On entend ${nombre(Math.round(limite * 2 - aigu))} vibrations par seconde, au lieu de ${nombre(aigu)}.`;
+      if (voix) return `${debut} ${k < 8 ? 'Les harmoniques les plus aigus disparaissent.' : k < 32 ? 'Les harmoniques aigus ont disparu, et la voix est étouffée.' : 'Il ne reste presque rien de la voix.'}`;
       const reste = vibrations.filter(([f]) => f < limite).length;
-      return `${debut} Les harmoniques aigus disparaissent\u00a0: il reste ${reste} vibrations sur ${vibrations.length}.`;
+      return `Une mesure sur ${k}\u00a0: il reste ${reste} vibrations sur ${vibrations.length}.`;
     }
     function afficher() {
       const k = saut(), n = nombre(Math.round(RYTHME / k));
       $('r-rythme-v').textContent = n;
       $('r-rythme').setAttribute('aria-valuetext', `${n} mesures par seconde`);
       $('r-texte').textContent = decrire(k);
+      rejoue = rejouer(choisi.rythme.mesures, k);
       dessiner();
     }
     const changer = () => { afficher(); ecoute.rafraichir(); };
     $('r-rythme').addEventListener('input', changer);
     surSon.rythme.push(changer);
     redessiner($('r-son'), afficher);
-  }
-
-  /* ============================================================ La fausse note */
-  function atelierFausseNote() {
-    const NOTE = 1000, DUREE = 0.01;
-    const rythme = () => +$('n-rythme').value;
-    /* Avec R mesures par seconde, une note de f vibrations donne les mêmes mesures qu'une note de
-       R − f. L'appareil choisit toujours la plus lente des deux. */
-    const rejouee = () => rythme() > 2 * NOTE ? NOTE : rythme() - NOTE;
-    function position(t) {
-      const r = rythme();
-      if (r === 2 * NOTE) return 0; // chaque mesure tombe au passage par le milieu
-      return r > 2 * NOTE ? Math.sin(TOUR * NOTE * t) : -Math.sin(TOUR * (r - NOTE) * t);
-    }
-    const note = f => Float32Array.from({ length: RYTHME }, (_, i) => 0.9 * f(i / RYTHME));
-    function dessiner() {
-      const { g, l, h } = toile($('n-dessin')), place = { x: 0, y: h / 2, l, demi: h / 2 * 0.8 };
-      tracerAxe(g, 0, h / 2, l);
-      tracerCourbe(g, place, p => Math.sin(TOUR * NOTE * p * DUREE), DISCRET, 2);
-      tracerCourbe(g, place, p => position(p * DUREE), SAFRAN, 5);
-      const cote = borne(l / 60, 9, 16);
-      for (let i = 0; i <= rythme() * DUREE; i++) {
-        const t = i / rythme(), x = t / DUREE * l, y = h / 2 - Math.sin(TOUR * NOTE * t) * place.demi;
-        g.fillStyle = '#43113a';
-        g.fillRect(x - cote / 2 - 2, y - cote / 2 - 2, cote + 4, cote + 4);
-        g.fillStyle = BLANC;
-        g.fillRect(x - cote / 2, y - cote / 2, cote, cote);
-      }
-    }
-    brancherEcoute($('n-vraie'), () => note(t => Math.sin(TOUR * NOTE * t)));
-    const ecoute = brancherEcoute($('n-mesuree'), () => note(position));
-    function afficher() {
-      const r = rythme(), f = rejouee(), parVibration = (r / NOTE).toLocaleString('fr-FR');
-      $('n-rythme-v').textContent = nombre(r);
-      $('n-rythme').setAttribute('aria-valuetext', `${nombre(r)} mesures par seconde`);
-      $('n-titre').textContent = r === 2 * NOTE ? 'On n’entend plus rien'
-        : r < 2 * NOTE ? `Fausse note\u00a0: ${nombre(f)} vibrations par seconde` : 'La note est la bonne\u00a0!';
-      $('n-texte').textContent = r === 2 * NOTE ? 'Avec deux mesures par vibration, elles tombent ici toutes au milieu.'
-        : `La vraie note en compte ${nombre(NOTE)}, et on prend ${parVibration} mesure${r / NOTE >= 2 ? 's' : ''} par vibration.`;
-      dessiner();
-      ecoute.rafraichir();
-    }
-    $('n-rythme').addEventListener('input', afficher);
-    redessiner($('n-dessin'), dessiner);
-    afficher();
   }
 
   /* ============================================================ La finesse */
@@ -603,102 +567,6 @@
     surSon.finesse.push(afficher);
     afficher();
     redessiner($('p-detail'), dessiner);
-  }
-
-  /* ============================================================ Le fichier WAV */
-  const ENTETE = 44;
-  /* Un vrai fichier : le bouton « Télécharger » donne ces octets, et l'atelier lit les mêmes. */
-  function ecrireWav(mesures, b) {
-    const parMesure = b / 8, taille = mesures.length * parMesure;
-    const octets = new Uint8Array(ENTETE + taille), v = new DataView(octets.buffer);
-    const lettres = (place, texte) => octets.set([...texte].map(c => c.charCodeAt(0)), place);
-    lettres(0, 'RIFF');
-    v.setUint32(4, ENTETE - 8 + taille, true);        // « true » : le plus petit d'abord, comme dans un BMP
-    lettres(8, 'WAVEfmt ');
-    v.setUint32(16, 16, true);                        // taille de la description qui suit
-    v.setUint16(20, 1, true);                         // mesures écrites telles quelles
-    v.setUint16(22, 1, true);                         // un seul son : ni gauche, ni droite
-    v.setUint32(24, RYTHME, true);
-    v.setUint32(28, RYTHME * parMesure, true);        // octets par seconde
-    v.setUint16(32, parMesure, true);
-    v.setUint16(34, b, true);
-    lettres(36, 'data');
-    v.setUint32(40, taille, true);
-    mesures.forEach((m, i) => {
-      const n = arrondir(m, b) * 2 ** (b - 1);
-      // Le format veut des nombres positifs en 8 bits (128 est le silence), et avec un signe en 16 bits.
-      if (b === 8) octets[ENTETE + i] = n + 128; else v.setInt16(ENTETE + i * 2, n, true);
-    });
-    return octets;
-  }
-  function atelierFichier() {
-    const FINESSES = [8, 16];
-    let b = 16, octets, adresse = '';
-    const position = () => +$('w-position').value; // le numéro de la mesure lue, ou −1 pour l'en-tête
-    const placeDe = i => ENTETE + i * b / 8;
-    const valeur = i => b === 8 ? octets[placeDe(i)] : new DataView(octets.buffer).getInt16(placeDe(i), true);
-
-    /* Quatre octets se suivent toujours à l'écran : quatre mesures en 8 bits, deux en 16 bits. */
-    function groupes(p) {
-      if (p < 0) return [{ titre: '« RIFF »', octets: [...octets.subarray(0, 4)] }];
-      const parMesure = b / 8, premiere = Math.min(p, RYTHME - 4 / parMesure);
-      return Array.from({ length: 4 / parMesure }, (_, i) => {
-        const debut = placeDe(premiere + i);
-        return { titre: `Mesure ${nombre(premiere + i + 1)}`, octets: [...octets.subarray(debut, debut + parMesure)], lue: premiere + i === p };
-      });
-    }
-    function montrerOctets(p) {
-      $('w-octets').replaceChildren(...groupes(p).map(({ titre, octets: contenu, lue }) => {
-        const cases = contenu.map(o => creer('div', {}, creer('b', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('small', { textContent: bits(o) })));
-        const groupe = creer('div', { className: lue === false ? 'groupe' : 'groupe lu' }, creer('p', { textContent: titre }), ...cases);
-        groupe.style.setProperty('--octets', contenu.length);
-        return groupe;
-      }));
-    }
-    function dessiner() {
-      const p = position(), { g, l, h } = toile($('w-detail'));
-      const visibles = Math.floor(l / 14), debut = Math.max(p, 0) - Math.floor(visibles / 2);
-      const silence = b === 8 ? 128 : 0, demi = 2 ** (b - 1);
-      tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 4, debut, n: visibles, couleur: i => i === p ? BLANC : SAFRAN,
-        valeur: i => i < 0 || i >= RYTHME ? 0 : (valeur(i) - silence) / demi });
-      tracerAxe(g, 0, h / 2, l);
-      tracerEnsemble($('w-ensemble'), choisi.suivi.mesures, debut, visibles);
-    }
-    function decrire(p) {
-      if (p < 0) return ['L’en-tête, 44 octets', 'Il commence par quatre lettres de la table ASCII, et donne les deux réglages\u00a0: les mesures par seconde et les bits.'];
-      const v = valeur(p), [o1, o2] = octets.subarray(placeDe(p), placeDe(p) + 2);
-      const cote = n => n > 0 ? 'vers l’avant' : n < 0 ? 'vers l’arrière' : 'au milieu';
-      const titre = `Mesure ${nombre(p + 1)}\u00a0: ${nombre(v)}`;
-      if (b === 8) return [titre, `L’octet est la mesure elle-même. Le milieu est à 128\u00a0: la membrane est donc ${cote(v - 128)}.`];
-      const somme = o1 + 256 * o2;
-      return [titre, `${o1} + 256 × ${o2} = ${nombre(somme)}${v < 0 ? `. Au-delà de 32\u00a0767, on retire 65\u00a0536\u00a0: le nombre est négatif, et la membrane ${cote(v)}` : `, et la membrane est ${cote(v)}`}.`];
-    }
-    function afficher() {
-      const p = position(), [titre, texte] = decrire(p);
-      $('w-titre').textContent = titre;
-      $('w-texte').textContent = texte;
-      $('w-position').setAttribute('aria-valuetext', titre);
-      montrerOctets(p);
-      dessiner();
-    }
-    function changerFichier() {
-      octets = ecrireWav(choisi.suivi.mesures, b);
-      actif(FINESSES.indexOf(b));
-      URL.revokeObjectURL(adresse);
-      adresse = URL.createObjectURL(new Blob([octets], { type: 'audio/wav' }));
-      const lien = $('w-telecharger');
-      lien.href = adresse;
-      lien.download = `${choisi.suivi.fichier}-${b}-bits.wav`;
-      lien.setAttribute('aria-label', `Télécharger ${lien.download}, ${nombre(octets.length)} octets`);
-      afficher();
-    }
-    const actif = choix($('w-bits'), FINESSES.map(n => `${n} bits`), i => { b = FINESSES[i]; changerFichier(); });
-    $('w-position').max = RYTHME - 1;
-    $('w-position').value = 1000; // le HTML ne pouvait pas dépasser le maximum par défaut, qui est 100
-    $('w-position').addEventListener('input', afficher);
-    surSon.suivi.push(changerFichier);
-    changerFichier();
-    redessiner($('w-detail'), dessiner);
   }
 
   /* ============================================================ Du micro au casque */
@@ -792,47 +660,189 @@
     redessiner(vues[0].canevas, dessiner);
   }
 
-  /* ============================================================ Complément : volume et mélange */
-  function complementMelange() {
-    const A = 220, B = 550, DUREE = 0.02, INSTANT = 0.0062;
-    const forces = () => ['m-a', 'm-b'].map(c => $(c).value / 100);
-    const notes = t => [A, B].map(f => 0.5 * Math.sin(TOUR * f * t));
+  /* ============================================================ Retoucher */
+  /* L'état est l'effet choisi et l'instant observé. Les calculs portent sur les nombres entiers du
+     fichier, de −32 768 à 32 767 : ceux que l'on lit dans la scène sont donc exactement ceux que l'on
+     entend. L'atelier rend de quoi écrire le son retouché dans le fichier WAV. */
+  function atelierRetouche() {
+    const MIN = -32768, MAX = 32767, ECHO = RYTHME / 4, COLONNES = 4, RIEN = '\u00a0';
+    const sansSigne = n => n || 0; // en JavaScript, −0 existe, et s'écrirait « −0 »
+    const entier = v => sansSigne(borne(Math.round(v * 32768), MIN, MAX));
+    const ajout = n => n < 0 ? `−\u00a0${nombre(-n)}` : `+\u00a0${nombre(n)}`;
+    const moitie = (avant, i) => Math.round((avant[i - ECHO] ?? 0) / 2);
+    /* Chaque effet donne : « calcul », la mesure « i » du nouveau son à partir de la liste « avant » ;
+       « source », la première des quatre mesures à montrer ; « etape », ce qui arrive à chacune.
+       « debut » est l'instant, en millièmes de seconde, avant lequel l'effet n'a encore rien changé. */
+    const memePlace = i => i;
+    const EFFETS = [
+      { nom: 'Plus fort', fichier: 'plus-fort', source: memePlace, calcul: (avant, i) => borne(avant[i] * 2, MIN, MAX), etape: () => '× 2',
+        texte: 'On double chaque mesure. Au-delà de 32\u00a0767, il n’y a plus de nombre\u00a0: la vibration est coupée, et le son grésille.' },
+      { nom: 'À l’envers', fichier: 'a-l-envers', source: i => RYTHME - COLONNES - i, calcul: (avant, i) => avant[RYTHME - 1 - i], phrase: 'lus de droite à gauche',
+        texte: 'Aucun nombre ne change. On les lit simplement du dernier au premier, et le son commence par sa fin.' },
+      { nom: 'Plus aigu', fichier: 'plus-aigu', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
+        texte: 'On ne garde qu’une mesure sur deux. Tout va deux fois plus vite\u00a0: le son est plus aigu, et deux fois plus court.' },
+      { nom: 'Écho', fichier: 'echo', debut: 300, source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(avant, i), MIN, MAX), etape: (avant, i) => ajout(moitie(avant, i)),
+        texte: 'À chaque mesure, on ajoute la moitié de celle d’un quart de seconde plus tôt. Le son se répète donc, en plus faible.' },
+      { nom: 'Silence', fichier: 'silence', source: memePlace, calcul: () => 0, etape: (avant, i) => ajout(sansSigne(-avant[i])),
+        texte: 'On ajoute à chaque mesure le nombre opposé. La somme vaut toujours zéro\u00a0: deux sons réunis donnent le silence\u00a0!' },
+    ];
+    let effet = EFFETS[1], avant, apres, mesures, surChange = () => {};
+    const instant = () => Math.min(RYTHME - COLONNES, Math.round($('e-instant').value / 1000 * RYTHME));
+
+    function montrerCalcul(i) {
+      const source = effet.source(i), rangs = Array.from({ length: COLONNES }, (_, c) => c);
+      const existe = place => place < RYTHME;
+      const rangee = (titre, ...cases) => creer('tr', {}, creer('th', { scope: 'row', textContent: titre }), ...cases);
+      const etapes = effet.phrase ? [creer('td', { colSpan: COLONNES, textContent: effet.phrase })]
+        : rangs.map(c => creer('td', { textContent: effet.etape(avant, source + c) }));
+      $('e-calcul').replaceChildren(
+        rangee('Avant', ...rangs.map(c => creer('td', { className: effet.saute && c % 2 ? 'saute' : '', textContent: existe(source + c) ? nombre(avant[source + c]) : RIEN }))),
+        rangee('Calcul', ...etapes),
+        rangee('Après', ...rangs.map(c => creer('td', { textContent: effet.saute && c >= COLONNES / 2 ? RIEN : nombre(apres[i + c]) }))));
+    }
     function dessiner() {
-      const { g, l, h } = toile($('m-dessin')), rang = h / 3, [a, b] = forces();
-      const trait = (k, f, couleur) => {
-        const y = rang * (k + 0.5);
-        tracerAxe(g, 0, y, l);
-        tracerCourbe(g, { x: 0, y, l, demi: rang * 0.46 }, p => f(notes(p * DUREE)), couleur, 3);
-        g.fillStyle = BLANC;
-        g.fillRect(INSTANT / DUREE * l - 5, y - f(notes(INSTANT)) * rang * 0.46 - 5, 10, 10);
-      };
-      trait(0, ([n]) => n * a * 2, BLANC);
-      trait(1, ([, n]) => n * b * 2, BLANC);
-      trait(2, ([n, m]) => n * a + m * b, SAFRAN);
+      const i = instant();
+      tracerEnsemble($('e-avant'), choisi.suivi.mesures, Math.min(effet.source(i), RYTHME - COLONNES), COLONNES);
+      tracerEnsemble($('e-apres'), mesures, i, COLONNES, null, SAFRAN);
     }
-    const ecoute = brancherEcoute($('m-ecouter'), () => {
-      const [a, b] = forces();
-      return Float32Array.from({ length: RYTHME }, (_, i) => { const [n, m] = notes(i / RYTHME); return n * a + m * b; });
-    });
-    function afficher() {
-      const [a, b] = forces(), [n, m] = notes(INSTANT).map((v, i) => Math.round(v * [a, b][i] * 32768));
-      for (const c of ['m-a', 'm-b']) $(`${c}-v`).textContent = `×\u00a0${($(c).value / 100).toLocaleString('fr-FR')}`;
-      $('m-texte').textContent = `Aux carrés blancs\u00a0: ${nombre(n)} + ${m < 0 ? `(${nombre(m)})` : nombre(m)} = ${nombre(n + m)}.`;
+    function observer() {
+      const i = instant();
+      $('e-instant').setAttribute('aria-valuetext', `${$('e-instant').value} millièmes de seconde, mesure ${nombre(apres[i])}`);
+      montrerCalcul(i);
       dessiner();
-      ecoute.rafraichir();
     }
-    for (const c of ['m-a', 'm-b']) $(c).addEventListener('input', afficher);
-    new ResizeObserver(dessiner).observe($('m-dessin'));
-    afficher();
+    const ecoutes = [brancherEcoute($('e-ecouter-avant'), () => choisi.suivi.mesures), brancherEcoute($('e-ecouter-apres'), () => mesures)];
+    function calculer() {
+      avant = Array.from(choisi.suivi.mesures, entier);
+      apres = avant.map((_, i) => effet.calcul(avant, i));
+      mesures = Float32Array.from(apres, n => n / 32768);
+      actif(EFFETS.indexOf(effet));
+      $('e-texte').textContent = effet.texte;
+      observer();
+      ecoutes.forEach(e => e.rafraichir());
+      surChange();
+    }
+    const actif = choix($('e-effets'), EFFETS.map(e => e.nom), i => {
+      effet = EFFETS[i];
+      $('e-instant').value = Math.max($('e-instant').value, effet.debut ?? 0);
+      calculer();
+    });
+    $('e-instant').addEventListener('input', observer);
+    surSon.suivi.push(calculer);
+    calculer();
+    redessiner($('e-avant'), dessiner);
+    return { mesures: () => mesures, fichier: () => `${choisi.suivi.fichier}-${effet.fichier}`, surChange(f) { surChange = f; } };
+  }
+
+  /* ============================================================ Le fichier WAV */
+  const ENTETE = 44;
+  /* Un vrai fichier : le bouton « Télécharger » donne ces octets, et l'atelier lit les mêmes. */
+  function ecrireWav(mesures, b) {
+    const parMesure = b / 8, taille = mesures.length * parMesure;
+    const octets = new Uint8Array(ENTETE + taille), v = new DataView(octets.buffer);
+    const lettres = (place, texte) => octets.set([...texte].map(c => c.charCodeAt(0)), place);
+    lettres(0, 'RIFF');
+    v.setUint32(4, ENTETE - 8 + taille, true);        // « true » : le plus petit d'abord, comme dans un BMP
+    lettres(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true);                        // taille de la description qui suit
+    v.setUint16(20, 1, true);                         // mesures écrites telles quelles
+    v.setUint16(22, 1, true);                         // un seul son : ni gauche, ni droite
+    v.setUint32(24, RYTHME, true);
+    v.setUint32(28, RYTHME * parMesure, true);        // octets par seconde
+    v.setUint16(32, parMesure, true);
+    v.setUint16(34, b, true);
+    lettres(36, 'data');
+    v.setUint32(40, taille, true);
+    mesures.forEach((m, i) => {
+      const n = arrondir(m, b) * 2 ** (b - 1);
+      // Le format veut des nombres positifs en 8 bits (128 est le silence), et avec un signe en 16 bits.
+      if (b === 8) octets[ENTETE + i] = n + 128; else v.setInt16(ENTETE + i * 2, n, true);
+    });
+    return octets;
+  }
+  function atelierFichier(retouche) {
+    const FINESSES = [8, 16];
+    let b = 16, octets, adresse = '';
+    /* On retrouve le son de l'atelier précédent, avant ou après sa retouche. */
+    const ORIGINE = { mesures: () => choisi.suivi.mesures, fichier: () => choisi.suivi.fichier };
+    const SOURCES = [['Son d’origine', ORIGINE], ['Son retouché', retouche]];
+    let source = ORIGINE;
+    const position = () => +$('w-position').value; // le numéro de la mesure lue, ou −1 pour l'en-tête
+    const placeDe = i => ENTETE + i * b / 8;
+    const valeur = i => b === 8 ? octets[placeDe(i)] : new DataView(octets.buffer).getInt16(placeDe(i), true);
+
+    /* Quatre octets se suivent toujours à l'écran : quatre mesures en 8 bits, deux en 16 bits. */
+    function groupes(p) {
+      if (p < 0) return [{ titre: '« RIFF »', octets: [...octets.subarray(0, 4)] }];
+      const parMesure = b / 8, premiere = Math.min(p, RYTHME - 4 / parMesure);
+      return Array.from({ length: 4 / parMesure }, (_, i) => {
+        const debut = placeDe(premiere + i);
+        return { titre: `Mesure ${nombre(premiere + i + 1)}`, octets: [...octets.subarray(debut, debut + parMesure)], lue: premiere + i === p };
+      });
+    }
+    function montrerOctets(p) {
+      $('w-octets').replaceChildren(...groupes(p).map(({ titre, octets: contenu, lue }) => {
+        const cases = contenu.map(o => creer('div', {}, creer('b', { textContent: hexa(o) }), creer('span', { textContent: o }), creer('small', { textContent: bits(o) })));
+        const groupe = creer('div', { className: lue === false ? 'groupe' : 'groupe lu' }, creer('p', { textContent: titre }), ...cases);
+        groupe.style.setProperty('--octets', contenu.length);
+        return groupe;
+      }));
+    }
+    function dessiner() {
+      const p = position(), { g, l, h } = toile($('w-detail'));
+      const visibles = Math.floor(l / 14), debut = Math.max(p, 0) - Math.floor(visibles / 2);
+      const silence = b === 8 ? 128 : 0, demi = 2 ** (b - 1);
+      tracerMesures(g, { x: 0, y: h / 2, l, demi: h / 2 - 4, debut, n: visibles, couleur: i => i === p ? BLANC : SAFRAN,
+        valeur: i => i < 0 || i >= RYTHME ? 0 : (valeur(i) - silence) / demi });
+      tracerAxe(g, 0, h / 2, l);
+      tracerEnsemble($('w-ensemble'), source.mesures(), debut, visibles);
+    }
+    function decrire(p) {
+      if (p < 0) return ['L’en-tête, 44 octets', 'Il commence par quatre lettres de la table ASCII, et donne les deux réglages\u00a0: les mesures par seconde et les bits.'];
+      const v = valeur(p), [o1, o2] = octets.subarray(placeDe(p), placeDe(p) + 2);
+      const cote = n => n > 0 ? 'vers l’avant' : n < 0 ? 'vers l’arrière' : 'au milieu';
+      const titre = `Mesure ${nombre(p + 1)}\u00a0: ${nombre(v)}`;
+      if (b === 8) return [titre, `L’octet est la mesure elle-même. Le milieu est à 128\u00a0: la membrane est donc ${cote(v - 128)}.`];
+      const somme = o1 + 256 * o2;
+      return [titre, `${o1} + 256 × ${o2} = ${nombre(somme)}${v < 0 ? `. Au-delà de 32\u00a0767, on retire 65\u00a0536\u00a0: le nombre est négatif, et la membrane ${cote(v)}` : `, et la membrane est ${cote(v)}`}.`];
+    }
+    function afficher() {
+      const p = position(), [titre, texte] = decrire(p);
+      $('w-titre').textContent = titre;
+      $('w-texte').textContent = texte;
+      $('w-position').setAttribute('aria-valuetext', titre);
+      montrerOctets(p);
+      dessiner();
+    }
+    function changerFichier() {
+      octets = ecrireWav(source.mesures(), b);
+      actif(FINESSES.indexOf(b));
+      actifSource(SOURCES.findIndex(([, s]) => s === source));
+      URL.revokeObjectURL(adresse);
+      adresse = URL.createObjectURL(new Blob([octets], { type: 'audio/wav' }));
+      const lien = $('w-telecharger');
+      lien.href = adresse;
+      lien.download = `${source.fichier()}-${b}-bits.wav`;
+      lien.setAttribute('aria-label', `Télécharger ${lien.download}, ${nombre(octets.length)} octets`);
+      afficher();
+    }
+    const actif = choix($('w-bits'), FINESSES.map(n => `${n} bits`), i => { b = FINESSES[i]; changerFichier(); });
+    $('w-position').max = RYTHME - 1;
+    $('w-position').value = 1000; // le HTML ne pouvait pas dépasser le maximum par défaut, qui est 100
+    $('w-position').addEventListener('input', afficher);
+    const actifSource = choix($('w-sons'), SOURCES.map(([nom]) => nom), i => { source = SOURCES[i][1]; changerFichier(); });
+    for (const bouton of $('w-sons').children) bouton.className = 'btn';
+    surSon.suivi.push(changerFichier);
+    retouche.surChange(changerFichier);
+    changerFichier();
+    redessiner($('w-detail'), dessiner);
   }
 
   remplirChoix();
   atelierVibration();
   brancherMicro(atelierZoom());
   atelierRythme();
-  atelierFausseNote();
   atelierFinesse();
-  atelierFichier();
   atelierTrajet();
-  complementMelange();
+  atelierFichier(atelierRetouche());
 })();

@@ -5,7 +5,7 @@
 .legende{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--e2)}
 .ecoutes .btn{flex:1 1 0}
 
-[data-sons] [aria-pressed=true]{background:var(--texte);color:var(--mur)}
+:is([data-sons],#w-sons) [aria-pressed=true]{background:var(--texte);color:var(--mur)}
 @media(min-width:1000px){
   /* Une seule ligne, même quand la voix du visiteur ajoute un cinquième bouton. */
   [data-sons]{flex-wrap:nowrap;gap:6px}
@@ -24,10 +24,10 @@
 #vibration output{display:block;margin:0}
 #mesures{--commandes:14.25rem;--ideale:88vw}
 #rythme{--commandes:14.25rem;--ideale:64vw}
-#fausse-note{--commandes:17rem;--ideale:60vw}
 #finesse{--commandes:14rem;--ideale:88vw}
-#wav{--commandes:13.25rem;--ideale:100vw}
 #trajet{--commandes:12rem;--ideale:100vw}
+#retoucher{--commandes:14rem;--ideale:100vw}
+#wav{--commandes:13.25rem;--ideale:100vw}
 
 .plongee{display:grid;grid-template-rows:min(26cqh,150px) minmax(0,1fr);gap:4px;width:100cqw;height:100cqh}
 .plongee canvas{height:100%}
@@ -57,6 +57,18 @@
 .maillon.abime span{color:var(--safran)}
 .maillon.abime span::before{background:linear-gradient(var(--safran),var(--safran)) left/12px 100% no-repeat}
 
+/* ---------- Retoucher ----------
+   En haut, le son d'origine, et sous lui le nouveau. Dessous, quatre mesures prises dans les cadres : chaque
+   colonne est un calcul posé, comme à l'école. */
+.retouche{display:grid;grid-template-rows:repeat(2,minmax(0,1fr)) auto;gap:4px;width:100cqw;height:100cqh}
+.retouche canvas{height:100%}
+.calcul{width:100%;table-layout:fixed;border-collapse:collapse;font-size:calc(min(4.4cqw,5cqh,1.9rem)/var(--echelle));font-stretch:75%;font-variant-numeric:tabular-nums;line-height:1.5;text-align:right}
+.calcul th{width:19%;padding-left:10px;font-weight:400;text-align:left}
+.calcul td{padding-right:10px;font-weight:600;white-space:nowrap}
+.calcul td[colspan]{text-align:center;font-weight:400}
+.calcul .saute{opacity:.6;text-decoration:line-through}
+.calcul tr:last-child{border-top:2px solid var(--texte);color:var(--safran)}
+
 /* ---------- Le fichier ----------
    Les chiffres font partie du dessin : ils suivent la largeur de la scène, et non la taille du texte. */
 .fichier{display:grid;grid-template-rows:min(16cqh,110px) minmax(0,1fr) auto;gap:var(--e1);width:100cqw;height:100cqh}
@@ -74,13 +86,15 @@
 
 .finesses{font-size:var(--t-petit)}
 .finesses td{padding:6px 4px;vertical-align:top}
-#m-dessin{height:210px;background:var(--scene)}
 
 @media(min-width:1000px){
-  :is(#vibration,#mesures,#rythme,#fausse-note,#finesse,#wav,#trajet) .scene{padding:0} /* le son traverse toute la scène */
+  :is(#vibration,#mesures,#rythme,#finesse,#trajet,#retoucher,#wav) .scene{padding:0} /* le son traverse toute la scène */
   .parallele{padding-right:var(--e4);gap:var(--e4)}
   .parallele figcaption{font-size:var(--t-sous)}
   .fichier{grid-template-rows:min(16cqh,110px) minmax(0,1fr) auto;padding-bottom:var(--e2)}
+  .retouche{padding-bottom:var(--e2)}
+  .calcul th{padding-left:var(--marge)}
+  .calcul td{padding-right:var(--marge)}
   .maillon{padding-inline:var(--marge)}
   .maillon b{font-size:1.35rem}
   .maillon span{font-size:1rem}
