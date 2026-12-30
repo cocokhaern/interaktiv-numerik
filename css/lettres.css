@@ -3,7 +3,7 @@
 /* ---------- Tableaux de caractères ----------
    Les signes et leurs numéros font partie du dessin : ils suivent la taille des cases. */
 #ascii{--commandes:15.5rem;--ideale:85vw}
-#accents{--commandes:18.6rem;--ideale:85vw}
+#accents{--commandes:19.6rem;--ideale:85vw}
 /* Le caractère choisi, en grand au-dessus du tableau. Le téléphone n'en a pas la place : son nom et
    son numéro y sont dans la fiche, avec les mêmes mots. */
 .vedette{display:none}

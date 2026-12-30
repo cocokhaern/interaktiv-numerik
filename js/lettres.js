@@ -1,7 +1,7 @@
 /* Chapitre des lettres. Tout repose sur des tables : une liste de signes, où la place de chacun est
    son numéro. Encoder et décoder ne font que chercher dans ces listes. */
 (() => {
-  const { $, hasard, milliers, pluriel, bits, hexa, creer, remplirCodes, choix, inactif } = Commun;
+  const { $, POLICE, hasard, milliers, pluriel, bits, hexa, creer, remplirCodes, choix, inactif } = Commun;
   const enHexa = octets => octets.map(hexa).join(' ');
 
   const ERREUR = String.fromCodePoint(0xfffd); // un losange avec « ? », signe officiel d'un octet illisible
@@ -280,13 +280,25 @@
       const c = [...$('v-libre').value.normalize('NFC')].filter(x => !/[\u{fe0f}\u{200d}]/u.test(x)).at(-1);
       if (c) afficher(c, SIGNES.find(([signe]) => signe === c)?.[1]);
     });
+    /* Aucun appareil n'a de police pour tout Unicode. Affiché en très grand, un caractère manquant ne
+       montrerait qu'un petit carré, ou rien : on le compare donc à un numéro qui n'en désigne aucun. */
+    const essai = creer('canvas', { width: 40, height: 40 }).getContext('2d', { willReadFrequently: true });
+    function dessin(c) {
+      essai.clearRect(0, 0, 40, 40);
+      essai.font = `24px ${POLICE}`;
+      essai.fillText(c, 4, 28);
+      return essai.getImageData(0, 0, 40, 40).data.join();
+    }
+    const VIDE = dessin(''), MANQUANT = dessin('\u{10ffff}');
+    const seDessine = c => ![VIDE, MANQUANT].includes(dessin(c));
     /* On tire d'abord l'écriture, puis le caractère : un tirage direct ne donnerait presque que du
        chinois et du coréen, qui occupent la plus grande part de la table. */
     $('v-hasard').addEventListener('click', () => {
-      const { premier, dernier } = ECRITURES[hasard(ECRITURES.length)];
       let c;
-      do c = String.fromCodePoint(premier + hasard(dernier - premier + 1));
-      while (estLibre(c) || /\p{Z}/u.test(c));
+      do {
+        const { premier, dernier } = ECRITURES[hasard(ECRITURES.length)];
+        c = String.fromCodePoint(premier + hasard(dernier - premier + 1));
+      } while (estLibre(c) || /\p{Z}/u.test(c) || !seDessine(c));
       $('v-libre').value = c;
       afficher(c);
     });
