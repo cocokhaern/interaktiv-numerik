@@ -8,6 +8,7 @@
    la place pour ce grand caractère : la fiche y reste sous les boutons. */
 .vedette{display:none}
 .glyphe{display:grid;place-content:center;max-width:none;overflow:hidden;line-height:1.25;font-weight:550;white-space:nowrap;text-align:center}
+.glyphe span{width:max-content} /* sa vraie largeur, même s'il dépasse : lettres.js s'en sert pour le réduire */
 .table{--hauteur:100cqh;--colonnes:8;--rangees:8;display:grid;grid-template-columns:repeat(var(--colonnes),1fr);grid-auto-rows:1fr;gap:1px;padding:1px;background:#ffffff59}
 .scene .table{width:100cqw;height:var(--hauteur);--taille:min(var(--hauteur)/var(--rangees)/2.1,100cqw/var(--colonnes)/2.1)}
 .table button{position:relative;display:grid;place-content:end center;padding:0 0 .1em;border:0;background:var(--mur);font-size:calc(var(--taille)/var(--echelle));line-height:1.3;font-weight:550;overflow:hidden}

@@ -106,12 +106,13 @@
     const actif = choix(boutons, [`${debut} à ${debut + 63}`, `${debut + 64} à ${debut + 127}`], m => surChoix(m));
     return m => { actif(m); table.dataset.moitie = m; };
   }
-  /* Écrit un caractère en très grand. La plupart tiennent dans leur case, mais certains, comme des
-     signes cunéiformes, sont bien plus larges que hauts : on réduit seulement ceux-là. */
+  /* Écrit un caractère en très grand, et le réduit seulement s'il dépasse de sa case, en largeur (un
+     emoji, un signe cunéiforme) ou en hauteur. La case change avec la fenêtre et le zoom du
+     navigateur, et la largeur d'un caractère avec la police de l'appareil : on mesure donc. */
   function agrandir(hote, texte) {
     const signe = creer('span', { textContent: texte });
     hote.replaceChildren(signe);
-    const trop = signe.offsetWidth / (hote.clientWidth * 0.92);
+    const trop = Math.max(signe.offsetWidth / (hote.clientWidth * 0.92), signe.offsetHeight / hote.clientHeight);
     if (trop > 1) signe.style.fontSize = `${1 / trop}em`;
   }
   /* La fiche d'identité d'un caractère : son nom, ses nombres, son histoire. Elle n'existe qu'une fois
