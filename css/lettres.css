@@ -2,10 +2,10 @@
 
 /* ---------- Tableaux de caractères ----------
    Les signes et leurs numéros font partie du dessin : ils suivent la taille des cases. */
-#ascii{--commandes:15.5rem;--ideale:85vw}
+#ascii{--commandes:16.1rem;--ideale:85vw}
 #accents{--commandes:19.6rem;--ideale:85vw}
-/* Le caractère choisi, en grand au-dessus du tableau. Le téléphone n'en a pas la place : son nom et
-   son numéro y sont dans la fiche, avec les mêmes mots. */
+/* Le caractère choisi, en grand au-dessus du tableau, et sa fiche à côté de lui. Le téléphone n'a pas
+   la place pour ce grand caractère : la fiche y reste sous les boutons. */
 .vedette{display:none}
 .glyphe{display:grid;place-content:center;max-width:none;overflow:hidden;line-height:1.25;font-weight:550;white-space:nowrap;text-align:center}
 .table{--hauteur:100cqh;--colonnes:8;--rangees:8;display:grid;grid-template-columns:repeat(var(--colonnes),1fr);grid-auto-rows:1fr;gap:1px;padding:1px;background:#ffffff59}
@@ -30,7 +30,7 @@
 
 /* ---------- Unicode et UTF-8 ----------
    Le caractère en très grand, et sous lui les octets qui l'écrivent, une case chacun. */
-#unicode{--commandes:17rem;--ideale:80vw}
+#unicode{--commandes:18.7rem;--ideale:80vw}
 .portrait{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2cqh;width:min(100cqw - 2*var(--marge),1000px);height:calc(100cqh - 24px)}
 .portrait .glyphe{font-size:calc(min(50cqh,60cqw)/var(--echelle))}
 .octets-utf8{display:grid;grid-template-columns:repeat(4,min(22cqw,190px));justify-content:center;gap:4px}
@@ -92,16 +92,26 @@
 
 @media(min-width:1000px){
   .scene .table{--colonnes:16;width:min(100cqw,1200px)}
-  :is(#ascii,#accents) .scene{--vedette:min(32cqh,300px);gap:var(--e2)}
+  :is(#ascii,#accents) .scene{gap:var(--e2)}
+  :is(#ascii,#accents) :is(.vedette,.table){--vedette:clamp(13rem,34cqh,300px)} /* 13rem : la fiche la plus longue */
+  #accents :is(.vedette,.table){--vedette:clamp(10.5rem,32cqh,300px)} /* une seule ligne de nombres : le tableau y gagne */
+  #accents .table button{padding-left:.7em} /* un accent haut ne doit pas toucher le numéro de sa case */
   :is(#ascii,#accents) .table{--hauteur:min(100cqh - var(--vedette) - var(--e2),700px)}
-  .vedette{display:grid;grid-template-columns:calc(var(--vedette)*1.35) minmax(0,1fr);align-items:center;gap:var(--e3);width:min(100cqw,1200px);height:var(--vedette)}
+  .vedette{display:grid;grid-template-columns:min(var(--vedette)*1.2,30cqw) minmax(0,1fr);align-items:center;gap:var(--e3);width:min(100cqw,1200px);height:var(--vedette)}
   .vedette .glyphe{height:100%;background:var(--safran);color:var(--encre);font-size:calc(var(--vedette)*.76)}
-  .vedette div{display:grid;gap:var(--e1)}
-  .vedette p{max-width:none}
-  .vedette .nom-signe{font-size:clamp(1.5rem,2.4cqw + .6rem,2.4rem);font-weight:650;font-stretch:85%;line-height:1.1}
-  .vedette .rang-table{font-size:var(--t-sous);font-variant-numeric:tabular-nums}
-  #x-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* déjà écrit dans la scène : ne reste que pour les lecteurs d'écran */
   .moities{display:none}
+  /* La fiche se lit d'un coup d'œil avec le caractère : le nom d'abord, puis les nombres. */
+  .scene .fiche p{max-width:54ch}
+  .scene .fiche .cle{font-size:clamp(1.5rem,2.4cqw + .6rem,2.4rem);font-weight:650;font-stretch:85%;line-height:1.1}
+  .scene .fiche table{width:auto}
+  .scene .fiche :is(th,td){padding-right:var(--e3)}
+  .scene .fiche td{font-size:clamp(1.2rem,1rem + 1cqw,1.6rem);line-height:1.25}
+  #v-numero::first-letter{text-transform:uppercase}
+  .rappel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #unicode .portrait{grid-template-columns:minmax(0,6fr) minmax(0,5fr);column-gap:var(--e4);align-items:center}
+  #unicode .portrait .glyphe{height:100%;font-size:calc(min(56cqh,44cqw)/var(--echelle))}
+  .octets-utf8{grid-column:1/-1}
+  @container(max-width:680px){:is(#ascii,#accents) :is(.vedette,.table){--vedette:17rem}} /* la fiche, plus étroite, passe à la ligne */
   .fiche{gap:var(--e1)}
   .octets{--cote-max:110}
   /* Une phrase se lit mieux sur une seule ligne : lettres.js réduit les cases jusqu'à cette largeur

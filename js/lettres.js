@@ -114,19 +114,23 @@
     const trop = signe.offsetWidth / (hote.clientWidth * 0.92);
     if (trop > 1) signe.style.fontSize = `${1 / trop}em`;
   }
-  /* Le caractère choisi, au-dessus de son tableau. */
-  function creerVedette(hote) {
-    const glyphe = creer('p', { className: 'glyphe' }), nom = creer('p', { className: 'nom-signe' }), numero = creer('p', { className: 'rang-table' });
-    hote.append(glyphe, creer('div', {}, nom, numero));
+  /* La fiche d'identité d'un caractère : son nom, ses nombres, son histoire. Elle n'existe qu'une fois
+     dans la page, et change de place selon l'écran : sous les boutons au téléphone, à côté du grand
+     caractère sur PC. Le CSS ne sait pas faire passer un élément d'une boîte à une autre. */
+  const GRAND_ECRAN = matchMedia('(min-width:1000px)'); // la même limite que dans le CSS
+  function creerFiche(glyphe) {
+    const fiche = glyphe.closest('.atelier').querySelector('.fiche'), commandes = fiche.parentElement;
+    const placer = () => GRAND_ECRAN.matches ? glyphe.after(fiche) : commandes.append(fiche);
+    GRAND_ECRAN.addEventListener('change', placer);
+    placer();
     let montre = '';
-    // Sur téléphone la vedette n'a pas de taille : on la mesure à nouveau si la fenêtre s'agrandit.
+    // La place du caractère change avec la fenêtre : on le mesure alors à nouveau.
     new ResizeObserver(() => agrandir(glyphe, montre)).observe(glyphe);
-    return (signe, sonNom, n) => {
-      agrandir(glyphe, montre = signe);
-      nom.textContent = sonNom;
-      numero.textContent = `Numéro ${n}`;
-    };
+    return signe => agrandir(glyphe, montre = signe);
   }
+  /* Le titre d'une fiche. Sur PC, le caractère est déjà écrit en grand à côté : son rappel n'y reste
+     que pour les lecteurs d'écran. */
+  const titrer = (hote, signe, texte) => hote.replaceChildren(creer('span', { className: 'rappel', textContent: signe && `${signe}\u00a0: ` }), texte);
   const ligneTable = valeurs => creer('tr', {}, ...valeurs.map(textContent => creer('td', { textContent })));
 
   /* ---------- La table ASCII ---------- */
@@ -150,7 +154,7 @@
     COMMANDES[127] = ['DEL', 'effacement', 'Sur un ruban perforé, percer les sept trous rayait un caractère. 127 est justement le numéro dont les sept bits valent 1.'];
 
     const signe = k => k === 32 ? 'espace' : COMMANDES[k]?.[0] ?? String.fromCharCode(k);
-    const { touches, marquer } = creerTable($('c-table'), 128, afficher), montrerVedette = creerVedette($('c-vedette'));
+    const { touches, marquer } = creerTable($('c-table'), 128, afficher), montrerSigne = creerFiche($('c-glyphe'));
     const montrerMoitie = creerMoities($('c-moities'), $('c-table'), 0, m => afficher([48, 65][m])); // le 0, ou le A
     touches.forEach((b, k) => {
       remplirCase(b, k, k === 32 ? '␣' : signe(k), COMMANDES[k]?.[1] ?? signe(k));
@@ -165,12 +169,13 @@
       const lignes = lettre ? [n & ~32, n | 32] : [n];
       $('c-code').replaceChildren(...lignes.map(k => ligneTable([signe(k), k, hexa(k), bits(k)])));
       const commande = COMMANDES[n];
-      montrerVedette(n === 32 ? '␣' : c, commande?.[1] ?? Noms.de(String.fromCharCode(n)), n);
-      $('c-fiche').textContent = commande ? `Commande «\u00a0${commande[1]}\u00a0». ${commande[2] ?? 'Elle réglait le dialogue entre deux téléscripteurs, et on ne la croise presque plus.'}`
+      montrerSigne(n === 32 ? '␣' : c);
+      $('c-nom').textContent = commande ? `Commande ${cite(commande[1])}` : Noms.de(String.fromCharCode(n));
+      $('c-texte').textContent = commande ? commande[2] ?? 'Elle réglait le dialogue entre deux téléscripteurs, et on ne la croise presque plus.'
         : lettre ? `${lignes[0]} + 32 = ${lignes[1]}\u00a0: pour passer en minuscule, l’ordinateur fait une simple addition. Un seul bit change, celui qui vaut 32.`
         : n >= 48 && n <= 57 ? `Attention, le caractère «\u00a0${c}\u00a0» n’est pas le nombre ${c}\u00a0: c’est un signe, qui porte le numéro ${n}.`
         : n === 32 ? 'Même l’espace a son numéro, le 32. Pour un ordinateur, c’est un caractère comme un autre.'
-        : `Ce signe se nomme «\u00a0${Noms.de(c)}\u00a0». La ponctuation a elle aussi ses numéros.`;
+        : 'La ponctuation et les symboles ont eux aussi leurs numéros.';
     }
     afficher(65);
   }
@@ -180,7 +185,7 @@
     const noms = Object.keys(TABLES).filter(t => TABLES[t].signes);
     let jeu = 0, n = 233;
     const changer = k => { n = k + 128; afficher(); };
-    const { touches, marquer } = creerTable($('x-table'), 128, changer), montrerVedette = creerVedette($('x-vedette'));
+    const { touches, marquer } = creerTable($('x-table'), 128, changer), montrerSigne = creerFiche($('x-glyphe'));
     const nommer = c => c === ERREUR ? 'numéro sans caractère' : Noms.de(c);
     const montrerMoitie = creerMoities($('x-moities'), $('x-table'), 128, m => changer([0, 105][m])); // le €, ou le é
     // Chaque bouton montre ce que devient le même numéro dans sa table.
@@ -212,8 +217,9 @@
       });
       $('x-code').replaceChildren(ligneTable([noms[jeu], n, hexa(n), bits(n)]));
       const c = signes[n];
-      $('x-nom').textContent = c === ERREUR ? nommer(c) : `${montrer(c)}\u00a0: ${nommer(c)}`;
-      montrerVedette(c === ERREUR ? '' : montrer(c), nommer(c), n);
+      const dessine = c === ERREUR ? '' : montrer(c);
+      titrer($('x-nom'), dessine, nommer(c));
+      montrerSigne(dessine);
       $('x-texte').textContent = constat();
     }
     afficher();
@@ -261,17 +267,16 @@
       ['😀', 'Un emoji est un caractère comme un autre. Son numéro est si grand qu’il lui faut quatre octets, le maximum.'],
     ];
     const actif = choix($('v-signes'), SIGNES.map(([c]) => c), i => { $('v-libre').value = ''; afficher(...SIGNES[i]); });
-    let montre = '';
-    // Pour un caractère sans histoire préparée, on dit d'où il vient et combien de place il prend.
-    function decrire(c) {
-      const ecriture = ecritureDe(c.codePointAt(0));
-      return `${ecriture ? `Famille\u00a0: ${ecriture.nom}. ` : ''}UTF-8 l’écrit en ${pluriel(TABLES['UTF-8'].ecrire(c).length, 'octet')}.`;
-    }
+    const montrerSigne = creerFiche($('v-glyphe'));
+    // Un caractère sans histoire préparée : on dit seulement combien de place il prend.
+    const decrire = c => `UTF-8 l’écrit en ${pluriel(TABLES['UTF-8'].ecrire(c).length, 'octet')}.`;
     function afficher(c, texte = decrire(c)) {
+      const numero = c.codePointAt(0), famille = ecritureDe(numero);
       actif(SIGNES.findIndex(([signe]) => signe === c));
-      agrandir($('v-glyphe'), montrer(montre = c));
+      montrerSigne(montrer(c));
       $('v-octets').replaceChildren(...TABLES['UTF-8'].ecrire(c).map(caseOctet));
-      $('v-titre').textContent = `${montrer(c)} porte le numéro ${milliers(c.codePointAt(0))}`;
+      titrer($('v-numero'), montrer(c), `numéro ${milliers(numero)}`);
+      $('v-famille').textContent = famille ? `Famille\u00a0: ${famille.nom}` : '';
       $('v-texte').textContent = texte;
     }
     $('v-libre').addEventListener('input', () => {
@@ -305,7 +310,6 @@
       afficher(c);
     });
     afficher(...SIGNES[1]);
-    new ResizeObserver(() => agrandir($('v-glyphe'), montrer(montre))).observe($('v-glyphe'));
   }
 
   /* ---------- Complément : UTF-8, UTF-16 et UTF-32 ---------- */

@@ -40,7 +40,8 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | Texte | Ce qu'il faut savoir avant de manipuler. | `.texte` |
 | Atelier | L'élément interactif qui explique une notion : un visuel, un geste et l'explication de l'effet, visibles ensemble. | `.atelier` |
 | Scène | Le visuel de l'atelier, fixe à droite sur grand écran. | `.scene` |
-| Vedette | Le caractère choisi dans une table, affiché en très grand au-dessus d'elle, avec son nom. Sur grand écran seulement : la fiche dit la même chose au téléphone. | `.vedette` |
+| Vedette | Le caractère choisi dans une table, affiché en très grand au-dessus d'elle. Sur grand écran seulement. | `.vedette` |
+| Fiche | La fiche d'identité du caractère choisi : son nom, ses nombres, son histoire. À côté du grand caractère sur PC, sous les boutons au téléphone. | `.fiche` |
 | Essai | Un petit dessin à manipuler dans un complément replié. | `.essai` |
 | Commandes | Les gestes de l'atelier et le texte qui explique leur effet. | `.commandes` |
 | Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le sous-chapitre. | `.cle` |

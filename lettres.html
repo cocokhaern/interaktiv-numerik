@@ -39,15 +39,16 @@
   </div>
   <div class="atelier">
     <div class="scene">
-      <!-- Sur grand écran seulement. Cachée aux lecteurs d'écran, car la fiche leur dit déjà la même chose. -->
-      <div class="vedette" id="c-vedette" aria-hidden="true"></div>
+      <!-- Sur grand écran seulement : lettres.js y place la fiche du caractère, à côté de lui. -->
+      <div class="vedette"><p class="glyphe" id="c-glyphe" aria-hidden="true"></p></div>
       <div class="table" id="c-table" role="group" aria-label="Les 128 numéros de la table ASCII"></div>
     </div>
     <div class="commandes">
       <div class="vues moities" id="c-moities" role="group" aria-label="Moitié affichée"></div>
       <div class="fiche" aria-live="polite">
+        <p class="cle" id="c-nom"></p>
         <table><thead><tr><th scope="col">Signe</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="c-code"></tbody></table>
-        <p id="c-fiche"></p>
+        <p id="c-texte"></p>
       </div>
     </div>
   </div>
@@ -60,15 +61,15 @@
   </div>
   <div class="atelier">
     <div class="scene">
-      <div class="vedette" id="x-vedette" aria-hidden="true"></div>
+      <div class="vedette"><p class="glyphe" id="x-glyphe" aria-hidden="true"></p></div>
       <div class="table" id="x-table" role="group" aria-label="Caractères de 128 à 255"></div>
     </div>
     <div class="commandes">
       <div class="vues moities" id="x-moities" role="group" aria-label="Moitié affichée"></div>
       <div class="regions" id="x-jeux" role="group" aria-label="Table utilisée"></div>
       <div class="fiche" aria-live="polite">
-        <table><thead><tr><th scope="col">Table</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="x-code"></tbody></table>
         <p class="cle" id="x-nom"></p>
+        <table><thead><tr><th scope="col">Table</th><th scope="col">Décimal</th><th scope="col">Hexa</th><th scope="col">Binaire</th></tr></thead><tbody id="x-code"></tbody></table>
         <p id="x-texte"></p>
       </div>
     </div>
@@ -97,8 +98,11 @@
         <div class="votre-texte"><label for="v-libre">Le vôtre</label><input class="saisie" id="v-libre" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <button type="button" class="btn" id="v-hasard">Au hasard</button>
       </div>
-      <p class="cle" id="v-titre" aria-live="polite"></p>
-      <p id="v-texte"></p>
+      <div class="fiche" aria-live="polite">
+        <p class="cle" id="v-numero"></p>
+        <p id="v-famille"></p>
+        <p id="v-texte"></p>
+      </div>
     </div>
   </div>
 </section>
