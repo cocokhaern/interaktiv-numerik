@@ -445,9 +445,10 @@
      par ces mesures. Chaque point est une moyenne des mesures voisines, dont les poids (dits de
      Lanczos) s'approchent de ceux d'un vrai lecteur. On ne filtre rien avant de retirer des
      mesures : c'est ce qui laisse apparaître les fausses notes. */
+  const sinc = x => x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
   function rejouer(mesures, k) {
     if (k === 1) return mesures;
-    const PORTEE = 12, sinc = x => x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    const PORTEE = 12;
     // Les poids ne dépendent que de la place entre deux mesures gardées : k places possibles.
     const poids = Array.from({ length: k }, (_, p) => Array.from({ length: PORTEE * 2 }, (_, m) => {
       const x = p / k - (m - PORTEE + 1);
@@ -586,8 +587,15 @@
   /* L'état est la liste des étapes abîmées. Chaque étape reçoit le son de la précédente et lui ajoute son
      défaut : une perte se transmet donc d'elle-même à toutes les suivantes, comme dans la réalité. */
   function atelierTrajet() {
-    const DUREE = 0.006, DEBUT = 2205, SAUT = 8, GRAVES = 700, LOUPE = 1.3; // la cloche a déjà faibli : on l'agrandit un peu
+    const DUREE = 0.006, DEBUT = 662, SAUT = 8, GRAVES = 700, APPEL = RYTHME / 8000, LOUPE = 1.3; // juste après l'attaque, quand les harmoniques aigus sonnent encore
     const souffle = Float32Array.from({ length: RYTHME }, () => (Math.random() - 0.5) * 0.12);
+    /* Un appareil qui réduit lui-même le nombre de mesures retire d'abord les vibrations trop rapides : il
+       ne crée donc pas de fausse note. « k » dit combien de fois il y a moins de mesures. */
+    function limiter(mesures, k) {
+      const PORTEE = 6, bord = Math.ceil(PORTEE * k);
+      const poids = Array.from({ length: bord * 2 + 1 }, (_, j) => sinc((j - bord) / k) * sinc((j - bord) / (bord + 1)) / k);
+      return mesures.map((_, i) => poids.reduce((s, w, j) => s + w * mesure(mesures, i + j - bord), 0));
+    }
     /* Un petit haut-parleur suit mal les vibrations lentes. Ce calcul classique les affaiblit : chaque
        mesure ne garde que ce qui vient de changer. On le fait deux fois, pour que la perte soit nette. */
     function sansGraves(mesures) {
@@ -599,7 +607,7 @@
     const ETAPES = [
       { nom: 'Micro', etats: ['fidèle', 'il souffle'], perte: 'Le micro souffle, et ce souffle est devenu des nombres comme le reste. Les étapes suivantes ne savent pas le distinguer du son.' },
       { nom: 'ADC', etats: ['44\u00a0100 × 16 bits', '5\u00a0513 × 8 bits'], perte: 'Avec si peu de mesures, les harmoniques aigus ne sont pas enregistrés. Le DAC ne peut donc pas les rejouer.' },
-      { nom: 'DAC', etats: ['fidèle', 'il siffle'], perte: 'Les nombres sont intacts, mais ce DAC laisse passer un sifflement électrique. Avec un autre, il disparaîtrait.' },
+      { nom: 'DAC', etats: ['toutes les mesures', 'mode appel'], perte: 'Pendant un appel, un casque Bluetooth peut descendre à 8\u00a0000 mesures par seconde, et sa musique devient sourde. Tout revient en raccrochant.' },
       { nom: 'Casque', etats: ['fidèle', 'sans graves'], perte: 'Les graves sont toujours dans les nombres, mais ce casque ne sait pas les jouer. Avec un autre, ils reviendraient.' },
     ];
     const abimee = [false, true, false, false];
@@ -618,7 +626,7 @@
       const capte = micro ? original.map((v, i) => v + souffle[i]) : original;
       const nombres = capte.map(v => arrondir(v, adc ? 8 : 16));
       const courant = rejouer(nombres, adc ? SAUT : 1);
-      const sorti = dac ? courant.map((v, i) => v + 0.07 * Math.sin(TOUR * 3000 * i / RYTHME)) : courant;
+      const sorti = dac ? limiter(courant, APPEL) : courant;
       sorties = [capte, nombres, sorti, casque ? sansGraves(sansGraves(sorti)) : sorti];
     }
     /* Sous les barres, les nombres eux-mêmes : c'est tout ce qui passe d'un convertisseur à l'autre. */
