@@ -2,8 +2,8 @@
    « afficher » redessine tout à partir de lui. Les gestes du visiteur modifient l'état, jamais
    l'affichage directement. */
 (() => {
-  const { $, borner, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration } = Commun;
-  const { TOUCAN, PAYSAGE, BALLON } = Images;
+  const { $, borner, rgb, codeHexa, couleurEnLettres, chiffrer, creer, remplirCodes, inactif, lieu, creerGrille, toile, carre, transition, demonstration, choix, pluriel, milliers } = Commun;
+  const { TOUCAN, PAYSAGE, BALLON, peindreToucan } = Images;
 
   /* Dessine des pixels les uns à côté des autres, sur toute la largeur du canevas. */
   function dessinerFile(canevas, pixels) {
@@ -308,7 +308,122 @@
     afficher();
   }
 
+  /* ============================================================ Compléments */
+  /* Un canevas dont chaque point est un pixel de l'image : c'est le CSS qui l'agrandit. « pixelated »
+     lui fait répéter les pixels, au lieu de les adoucir. « octets » : rouge, vert, bleu, opacité. */
+  function poserImage(canevas, octets, cote) {
+    canevas.width = canevas.height = cote;
+    canevas.style.imageRendering = 'pixelated';
+    canevas.getContext('2d').putImageData(new ImageData(octets, cote), 0, 0);
+  }
+
+  function complementAgrandir() {
+    const COTE = 144, CENTRE = [0.5, 0.31]; // entre l'œil et le bec
+    const original = creer('canvas');
+    poserImage(original, peindreToucan(COTE), COTE);
+    const FACONS = [
+      ['Répéter', 'chaque pixel est recopié tel quel. À force d’agrandir, on voit des marches d’escalier.'],
+      ['Adoucir', 'les couleurs passent doucement d’un pixel à l’autre. Les marches disparaissent, mais l’image devient floue.'],
+    ];
+    let facon = 1;
+    function afficher() {
+      const canevas = $('z-image'), { g, l } = toile(canevas), zoom = +$('z-zoom').value, vus = COTE / zoom;
+      const coin = part => Math.min(COTE - vus, Math.max(0, part * COTE - vus / 2));
+      g.imageSmoothingEnabled = facon === 1;
+      if (l) g.drawImage(original, coin(CENTRE[0]), coin(CENTRE[1]), vus, vus, 0, 0, l, l);
+      $('z-valeur').textContent = `× ${zoom}`;
+      $('z-zoom').setAttribute('aria-valuetext', `${zoom} fois`);
+      $('z-texte').textContent = zoom === 1 ? `Voici l’image entière, avec ses ${COTE} pixels de côté.`
+        : `Il ne reste que ${pluriel(Math.round(vus), 'pixel')} de large pour remplir la même place\u00a0: ${FACONS[facon][1]}`;
+    }
+    const actif = choix($('z-facon'), FACONS.map(([nom]) => nom), i => { actif(facon = i); afficher(); });
+    actif(facon);
+    $('z-zoom').addEventListener('input', afficher);
+    new ResizeObserver(afficher).observe($('z-image')); // la taille est nulle tant que le complément est replié
+    afficher();
+  }
+
+  function complementVoisins() {
+    const COTE = 72, original = peindreToucan(COTE);
+    /* Neuf multiplicateurs, dans l'ordre de lecture : le cinquième est celui du pixel lui-même. */
+    const FILTRES = [
+      { nom: 'Original', poids: [0, 0, 0, 0, 1, 0, 0, 0, 0], texte: 'On garde le pixel, et on ignore ses voisins\u00a0: rien ne change.' },
+      { nom: 'Flou', poids: Array(9).fill(1), diviseur: 9, texte: 'On additionne les neuf pixels et on divise par 9. Chacun devient la moyenne de ses voisins, et les différences s’estompent.' },
+      { nom: 'Netteté', poids: [0, -1, 0, -1, 5, -1, 0, -1, 0], texte: 'On compte le pixel cinq fois, puis on retire quatre de ses voisins. La moindre différence entre eux est donc exagérée.' },
+      { nom: 'Contours', poids: [0, 1, 0, 1, -4, 1, 0, 1, 0], absolu: true, texte: 'Si le pixel ressemble à ses voisins, le total est proche de 0, donc noir. Seuls les bords restent visibles.' },
+    ];
+    function filtrer({ poids, diviseur = 1, absolu }) {
+      const sortie = new Uint8ClampedArray(original.length);
+      const dedans = v => Math.min(COTE - 1, Math.max(0, v)); // au bord, on reprend le dernier pixel connu
+      for (let y = 0; y < COTE; y++) for (let x = 0; x < COTE; x++) {
+        const i = (y * COTE + x) * 4;
+        for (let k = 0; k < 3; k++) {
+          const total = poids.reduce((s, p, n) => s + p * original[(dedans(y + Math.floor(n / 3) - 1) * COTE + dedans(x + n % 3 - 1)) * 4 + k], 0) / diviseur;
+          sortie[i + k] = absolu ? Math.abs(total) : total; // ce tableau borne lui-même entre 0 et 255
+        }
+        sortie[i + 3] = 255;
+      }
+      return sortie;
+    }
+    function afficher(i) {
+      const filtre = FILTRES[i];
+      actif(i);
+      poserImage($('v-image'), filtrer(filtre), COTE);
+      $('v-poids').tBodies[0].replaceChildren(...[0, 3, 6].map(debut => creer('tr', {}, ...filtre.poids.slice(debut, debut + 3).map((p, k) =>
+        creer('td', { textContent: String(p).replace('-', '−'), className: debut + k === 4 ? 'centre' : '' })))));
+      $('v-texte').textContent = filtre.texte;
+    }
+    const actif = choix($('v-filtres'), FILTRES.map(f => f.nom), afficher);
+    afficher(3);
+  }
+
+  function complementMessage() {
+    const COTE = 32, original = peindreToucan(COTE);
+    const couleurs = Array.from(original.keys()).filter(i => i % 4 < 3); // les octets de couleur, sans l'opacité
+    function afficher() {
+      const octets = new TextEncoder().encode($('s-message').value);
+      const bitsDuMessage = [...octets].flatMap(o => [...o.toString(2).padStart(8, '0')].map(Number));
+      const image = original.slice(), derniers = original.slice();
+      couleurs.forEach((place, i) => {
+        const bit = bitsDuMessage[i] ?? 0;
+        image[place] = image[place] & ~1 | bit; // efface le dernier bit, puis écrit celui du message
+        derniers[place] = bit * 255; // rendu visible : 0 reste noir, 1 devient une lumière au maximum
+      });
+      poserImage($('s-image'), image, COTE);
+      poserImage($('s-bits'), derniers, COTE);
+      $('s-texte').textContent = octets.length
+        ? `En UTF-8, votre message occupe ${pluriel(octets.length, 'octet')}, donc ${milliers(bitsDuMessage.length)} bits. Il en reste ${milliers(couleurs.length - bitsDuMessage.length)} de libres dans cette toute petite image.`
+        : 'Écrivez un message pour voir ses bits apparaître en haut de la seconde image.';
+    }
+    $('s-message').addEventListener('input', afficher);
+    afficher();
+  }
+
+  function complementSeuil() {
+    const COTE = 176, original = peindreToucan(COTE);
+    function afficher() {
+      const seuil = +$('k-seuil').value, sortie = original.slice();
+      let blancs = 0;
+      for (let i = 0; i < sortie.length; i += 4) {
+        // La clarté d'un pixel, avec les mêmes poids que le filtre noir et blanc.
+        const blanc = original[i] * 0.3 + original[i + 1] * 0.59 + original[i + 2] * 0.11 > seuil;
+        sortie[i] = sortie[i + 1] = sortie[i + 2] = blanc ? 255 : 0;
+        blancs += blanc;
+      }
+      poserImage($('k-image'), sortie, COTE);
+      const part = Math.round(blancs / COTE ** 2 * 100);
+      $('k-valeur').textContent = seuil;
+      $('k-texte').textContent = `${milliers(COTE ** 2)} pixels, un bit chacun\u00a0: ${part}\u00a0% sont blancs, et le reste est noir.`;
+    }
+    $('k-seuil').addEventListener('input', afficher);
+    afficher();
+  }
+
   partieLargeur();
   partieCreer();
   partieRetoucher();
+  complementAgrandir();
+  complementVoisins();
+  complementMessage();
+  complementSeuil();
 })();

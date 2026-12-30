@@ -40,6 +40,8 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 | Texte | Ce qu'il faut savoir avant de manipuler. | `.texte` |
 | Atelier | L'élément interactif qui explique une notion : un visuel, un geste et l'explication de l'effet, visibles ensemble. | `.atelier` |
 | Scène | Le visuel de l'atelier, fixe à droite sur grand écran. | `.scene` |
+| Vedette | Le caractère choisi dans une table, affiché en très grand au-dessus d'elle, avec son nom. Sur grand écran seulement : la fiche dit la même chose au téléphone. | `.vedette` |
+| Essai | Un petit dessin à manipuler dans un complément replié. | `.essai` |
 | Commandes | Les gestes de l'atelier et le texte qui explique leur effet. | `.commandes` |
 | Phrase clé | La phrase à garder si l'on n'en lit qu'une dans le sous-chapitre. | `.cle` |
 | Suites | Un complément court, après l'atelier. | `.suites` |
@@ -57,8 +59,8 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 
 - Une page HTML par chapitre, à la racine. Elle s'ouvre d'un double-clic, hors ligne, et GitHub Pages la sert telle quelle : ni build, ni dépendance.
 - Les liens et les ressources sont en chemins relatifs, car le site vit sous `/interaktiv-numerik/`.
-- Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`, `Fuseaux`).
-- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`), et au besoin un fichier de données, comme `js/fuseaux.js`. Pas de duplication ni de code mort.
+- Les scripts sont classiques, chargés avec `defer`. Les modules externes sont bloqués en `file://`. Chaque fichier est enfermé dans une fonction et n'expose au plus qu'un nom (`Commun`, `Images`, `Fuseaux`, `Noms`).
+- Ce qui sert à plusieurs pages est dans `css/commun.css`, `css/sommaire.css`, `js/commun.js`, `js/sommaire.js`, `js/glossaire.js` et `js/images.js`. Une page n'a en propre que `css/<page>.css` et `js/<page>.js` (`accueil` pour `index.html`), et au besoin un fichier de données, comme `js/fuseaux.js` ou `js/noms.js`. Pas de duplication ni de code mort.
 - Couleurs, espacements et tailles de texte viennent des variables de `css/commun.css`. HTML sémantique, petites fonctions à un seul rôle, noms explicites.
 - Le sommaire se construit à partir de la liste `CHAPITRES` de `js/sommaire.js` : ajoute-y tout nouveau chapitre et tout nouveau sous-chapitre. Ajoute aussi le chapitre au parcours d'`index.html`, et mets à jour la `porte` du chapitre précédent.
 - Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre chapitre devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouveau chapitre complète la liste.

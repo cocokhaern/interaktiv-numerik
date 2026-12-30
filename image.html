@@ -135,6 +135,69 @@
   <h2 id="t-plus-loin">Pour aller plus loin</h2>
   <div>
     <details>
+      <summary>Pourquoi une image agrandie devient floue</summary>
+      <div>
+        <p>Une image ne contient que les pixels qu’on y a notés. Si on l’agrandit, il faut donc remplir les places vides, et un logiciel a deux façons simples de le faire&nbsp;: <strong>répéter chaque pixel, ou calculer des couleurs intermédiaires entre deux voisins</strong>.</p>
+        <div class="essai">
+          <canvas id="z-image" role="img" aria-label="La tête d’un toucan, agrandie"></canvas>
+          <div>
+            <div class="champ"><label for="z-zoom">Agrandissement <output id="z-valeur" for="z-zoom"></output></label><input type="range" id="z-zoom" min="1" max="12" value="6"></div>
+            <div class="vues" id="z-facon" role="group" aria-label="Façon de remplir"></div>
+            <p id="z-texte" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>C’est aussi pour cela qu’une petite image s’imprime mal. Pour une feuille que l’on regarde de près, on compte souvent 300 pixels par pouce, soit environ 118 par centimètre&nbsp;:</p>
+        <table class="codages">
+          <tr><th scope="col">Image</th><th scope="col">Taille imprimée</th></tr>
+          <tr><td>4&nbsp;000 × 3&nbsp;000 pixels</td><td>34 × 25 cm</td></tr>
+          <tr><td>800 × 600 pixels</td><td>7 × 5 cm</td></tr>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>Flou, netteté, contours&nbsp;: un pixel et ses voisins</summary>
+      <div>
+        <p>Pour éclaircir une photo, on calcule chaque pixel tout seul. D’autres filtres regardent aussi les huit pixels qui l’entourent&nbsp;: <strong>on multiplie chacun des neuf par un petit nombre, puis on additionne le tout</strong>.</p>
+        <div class="essai">
+          <canvas id="v-image" role="img" aria-label="Le toucan, après le filtre choisi"></canvas>
+          <div>
+            <div class="vues serrees" id="v-filtres" role="group" aria-label="Filtre"></div>
+            <table class="voisins" id="v-poids"><caption>Multiplier par</caption><tbody></tbody></table>
+            <p id="v-texte" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>Et pour reconnaître un visage&nbsp;? Beaucoup de logiciels enchaînent des milliers de calculs de ce genre. Les premiers font ressortir des bords, et les suivants les combinent en formes de plus en plus complexes. Personne ne choisit ces petits nombres à la main&nbsp;: <strong>on les ajuste automatiquement, à partir d’un très grand nombre de photos d’exemple</strong>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Un message caché dans une image</summary>
+      <div>
+        <p>Entre un rouge de 230 et un rouge de 231, personne ne voit la différence. <strong>On peut donc remplacer le dernier bit de chaque octet par un bit d’un message secret</strong>, et l’image paraît intacte. Cela s’appelle la stéganographie.</p>
+        <div class="votre-message"><label class="nom" for="s-message">Votre message secret</label><input class="saisie" id="s-message" maxlength="40" value="Rendez-vous à midi" autocomplete="off" spellcheck="false"></div>
+        <div class="duo">
+          <figure><canvas id="s-image" role="img" aria-label="Le toucan, avec le message caché"></canvas><figcaption>L’image, avec le message</figcaption></figure>
+          <figure><canvas id="s-bits" role="img" aria-label="Les derniers bits de l’image : le message y occupe les premières lignes"></canvas><figcaption>Ses derniers bits seulement</figcaption></figure>
+        </div>
+        <p id="s-texte" aria-live="polite"></p>
+        <p>Le message est fragile, car il suffit de retoucher l’image, ou de l’enregistrer dans un format qui la simplifie, comme le JPEG, pour l’effacer.</p>
+      </div>
+    </details>
+    <details>
+      <summary>1957, la première photo numérisée</summary>
+      <div>
+        <p>Aux États-Unis, Russell Kirsch et ses collègues font lire une photo par un ordinateur&nbsp;: celle de Walden, son fils de trois mois. L’image mesure 5 centimètres de côté, et <strong>elle devient un carré de 176 pixels sur 176, avec un seul bit pour chacun, noir ou blanc</strong>.</p>
+        <p>Voici un toucan traité de la même façon. Au-dessus d’une certaine clarté, que l’on appelle le seuil, le pixel est blanc, et en dessous il est noir.</p>
+        <div class="essai">
+          <canvas id="k-image" role="img" aria-label="Un toucan en noir et blanc, sans aucun gris"></canvas>
+          <div>
+            <div class="champ"><label for="k-seuil">Seuil <output id="k-valeur" for="k-seuil"></output></label><input type="range" id="k-seuil" min="0" max="255" value="110"></div>
+            <p id="k-texte" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>Pour obtenir des gris, l’équipe a eu une idée simple&nbsp;: numériser plusieurs fois la même photo avec des seuils différents, puis combiner les résultats.</p>
+      </div>
+    </details>
+    <details>
       <summary>Pourquoi une photo trop éclaircie ne se rattrape pas</summary>
       <div>
         <p>Prenez deux pixels voisins, à 230 et 250, et ajoutez 30. Ils devraient passer à 260 et 280, mais un octet s’arrête à 255, et ils se retrouvent donc tous les deux à 255.</p>

@@ -65,6 +65,26 @@
 @media(hover:hover){.observation .btn:hover:not([aria-disabled=true]){background:var(--encre)}}
 .calcul{display:grid;gap:4px;align-content:start}
 
+/* ---------- Compléments ----------
+   Le dessin et ses réglages tiennent ensemble à l'écran, comme dans un atelier : l'un sous l'autre
+   au téléphone, côte à côte dès que la place le permet. */
+.essai{display:grid;gap:var(--e2);grid-template-columns:minmax(0,1fr)}
+.essai>div{display:grid;gap:var(--e1);align-content:start}
+.essai canvas,.duo canvas{aspect-ratio:1}
+.essai canvas{width:min(100%,42svh)}
+#z-texte,#v-texte{min-height:6.2em} /* quatre lignes, le texte le plus long */
+#k-texte{min-height:3.1em}
+.serrees button{padding-inline:2px;font-stretch:80%}
+.voisins{width:9rem;border-collapse:collapse;table-layout:fixed;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.voisins caption{padding-bottom:4px;text-align:left;font-weight:400}
+.voisins td{height:2rem;border:1px solid var(--texte)}
+.voisins .centre{background:var(--safran)}
+.votre-message{max-width:420px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--e1);max-width:640px}
+.duo figure{margin:0}
+.duo figcaption{margin-top:4px;line-height:1.3}
+@media(min-width:600px){.essai{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
 @media(min-width:1000px){
   .pliage,.chevalet{--bandeau:40px;--ecart:24px}
   .filtres{display:grid;grid-template-columns:1fr 1fr}
