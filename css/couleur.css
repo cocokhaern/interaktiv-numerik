@@ -12,24 +12,23 @@
 .melanges i{display:inline-block;width:1.1em;height:1.1em;margin-right:10px;border:1px solid var(--texte);vertical-align:-.2em}
 
 /* ---------- Doser ----------
-   La couleur et ses trois lampes en haut, une rangée de réglages par lumière en dessous. Les
-   interrupteurs montrent le binaire, et le code complet s'écrit sur la couleur. */
-#doser{--commandes:18.75rem;--ideale:max(60vw,212px)}
-.ecran{display:grid;grid-template-columns:5fr 2fr;width:100cqw;height:100cqh}
-#p-couleur{display:grid;place-content:center start;grid-template-columns:minmax(0,max-content);padding:0 var(--marge)}
-#p-couleur .saisie{max-width:17rem;margin-bottom:6px;border-color:currentColor} /* le blanc de la page se perdrait sur une couleur claire */
-/* Les trois octets en binaire se lisent d'un trait. Dans une scène étroite, ils passent sous leur nom et prennent toute la largeur. */
+   Un aplat, comme un nuancier d'imprimeur : la couleur prend toute la scène, et son code est posé en
+   bas à gauche. Dans les commandes, chaque curseur a sous lui son sous-pixel, couché, qui s'éclaire
+   avec lui. */
+#doser{--commandes:16rem;--ideale:max(62vw,212px)}
+#p-couleur{display:grid;align-content:end;width:100cqw;height:100cqh;padding:var(--marge)}
+#p-couleur label{font-weight:600}
+/* Le code est le nom de la couleur : il s'écrit en grand. Un trait suffit à dire qu'on peut le modifier. */
+#p-hex{display:block;width:4.9em;min-height:48px;margin-bottom:6px;padding:0;border:0;border-bottom:2px solid;border-radius:0;background:none;color:inherit;font:650 calc(min(15cqw,24cqh,6rem)/var(--echelle))/1.1 "Instrument Sans",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.02em}
 #p-codes dd{white-space:nowrap}
-@container(max-width:680px){#p-codes dd:last-child{grid-column:1/-1}}
 #p-hex-t{max-width:17rem}
 #p-hex-t:not(:empty){margin-bottom:0}
 #p-codes:has(+:not(:empty)){display:none} /* un code incomplet n'a pas de couleur : l'explication prend la place des nombres */
-.lampes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000}
+.sous-pixel{height:30px;border:1px solid var(--texte)}
 .dosage{display:grid;grid-template-columns:3.4rem minmax(0,1fr) 3.1rem;align-items:center;gap:0 12px}
 .dosage label{font-weight:600}
 .dosage output{font-size:1.5rem;font-weight:650;font-stretch:80%;text-align:right}
 .canaux .dosage output{color:var(--allume)}
-.canaux .inter button{height:44px}
 
 /* ---------- La profondeur ---------- */
 #profondeur{--commandes:14.25rem;--ideale:85vw}
@@ -69,9 +68,10 @@
 
 @media(min-width:1000px){
   :is(#lumieres,#doser,#profondeur,#defi) .scene{padding:0} /* la couleur remplit toute la scène */
+  #p-couleur{padding:var(--e4)}
   #p-couleur .codes{font-size:1.4rem}
   .atelier .commandes.canaux{gap:var(--e3)}
-  .canaux .inter button{height:64px}
+  .sous-pixel{height:52px}
   .echelles h3{font-size:var(--t-sous-chapitre)}
   .echelles .codes{font-size:1.4rem;line-height:1.5}
   :is(.echelles,#p-couleur) .codes dd{font-size:1em}

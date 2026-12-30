@@ -59,10 +59,10 @@ const Commun = (() => {
   }
   /* Crée un interrupteur par poids, huit par défaut. Quand on en bascule un, « surChange » reçoit
      le nouveau nombre. La fonction renvoyée met les interrupteurs à jour. */
-  function creerInterrupteurs(hote, surChange, { poids = POIDS, etiquettes = true, nom = '' } = {}) {
+  function creerInterrupteurs(hote, surChange, { poids = POIDS, nom = '' } = {}) {
     let valeur = 0;
     const boutons = poids.map(p => {
-      const b = creer('button', { type: 'button', innerHTML: `${etiquettes ? `<span>${p}</span>` : ''}<span class="corps"></span>` });
+      const b = creer('button', { type: 'button', innerHTML: `<span>${p}</span><span class="corps"></span>` });
       b.setAttribute('aria-label', `${nom}Interrupteur qui vaut ${p}`);
       b.addEventListener('click', () => surChange(valeur ^ p)); // ^ bascule ce seul bit
       return b;

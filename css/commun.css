@@ -184,8 +184,7 @@ input[type=range]:focus-visible{outline-offset:0}
    En bas pour 0, en haut pour 1. La position double la couleur : l'état reste lisible sans
    distinguer les teintes. */
 .inter{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,1cqw,12px)}
-.inter button{display:grid;grid-template-rows:1fr;gap:4px;padding:0;border:0;background:none;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-.inter button:has(span+.corps){grid-template-rows:auto 1fr}
+.inter button{display:grid;grid-template-rows:auto 1fr;gap:4px;padding:0;border:0;background:none;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .inter .corps{position:relative;display:block;border:1px solid var(--texte);transition:background-color .15s}
 .inter .corps::after{content:"0";position:absolute;inset:auto 3px 3px;height:calc(50% - 4px);display:grid;place-items:center;background:var(--texte);color:var(--mur);font-weight:700;line-height:1;transition:transform .15s}
 .inter [aria-pressed=true] .corps{background:var(--allume,var(--safran))}

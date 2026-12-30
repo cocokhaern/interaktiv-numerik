@@ -2,7 +2,7 @@
 (() => {
   const {
     $, hasard, milliers, bits, hexa, rgb, codeHexa, couleurEnLettres, encreSur,
-    creer, remplirCodes, creerInterrupteurs, inactif, toile,
+    creer, remplirCodes, inactif, toile,
   } = Commun;
   const CANAUX = [['Rouge', '--rouge'], ['Vert', '--vert'], ['Bleu', '--bleu']];
 
@@ -94,29 +94,25 @@
   function doser() {
     let pixel = [255, 140, 40];
     const vues = CANAUX.map(([nom, teinte], k) => {
-      const canal = creer('div'), hoteInter = creer('div', { className: 'inter' });
+      const canal = creer('div'), lampe = creer('div', { className: 'sous-pixel' });
       canal.style.setProperty('--allume', `var(${teinte})`);
-      const changer = v => { pixel = pixel.with(k, v); afficher(); };
       const { curseur, sortie } = creerDosage(canal, nom, `p-${k}`, 255);
-      curseur.addEventListener('input', () => changer(+curseur.value));
-      hoteInter.setAttribute('role', 'group');
-      hoteInter.setAttribute('aria-label', `${nom}\u00a0: huit interrupteurs`);
-      canal.append(hoteInter);
+      curseur.addEventListener('input', () => { pixel = pixel.with(k, +curseur.value); afficher(); });
+      canal.append(lampe);
       $('p-canaux').append(canal);
-      return { curseur, sortie, basculer: creerInterrupteurs(hoteInter, changer, { etiquettes: false, nom: `${nom}. ` }) };
+      return { curseur, sortie, lampe };
     });
 
     function afficher(saisie = false) {
-      vues.forEach(({ curseur, sortie, basculer }, k) => {
+      vues.forEach(({ curseur, sortie, lampe }, k) => {
         curseur.value = pixel[k];
         curseur.style.setProperty('--piste', piste(pixel, k));
         sortie.textContent = pixel[k];
-        basculer(pixel[k]);
-        $('p-lampes').children[k].style.background = rgb([0, 0, 0].with(k, pixel[k]));
+        lampe.style.background = rgb([0, 0, 0].with(k, pixel[k]));
       });
       $('p-couleur').style.background = rgb(pixel);
       $('p-couleur').style.color = encreSur(pixel);
-      remplirCodes($('p-codes'), couleurEnLettres(pixel));
+      remplirCodes($('p-codes'), couleurEnLettres(pixel).filter(([ecriture]) => ecriture !== 'Hexadécimal')); // il est déjà écrit en grand
       if (!saisie) { $('p-hex').value = codeHexa(pixel); $('p-hex-t').textContent = ''; }
     }
     $('p-hex').addEventListener('input', () => {

@@ -65,14 +65,13 @@
   </div>
   <div class="atelier">
     <div class="scene">
-      <div class="ecran">
-        <div id="p-couleur">
-          <label class="nom" for="p-hex">Votre code hexadécimal</label>
-          <input class="saisie" id="p-hex" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="p-hex-t">
+      <div id="p-couleur">
+        <div>
+          <label for="p-hex">Votre code hexadécimal</label>
+          <input id="p-hex" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="p-hex-t">
           <dl class="codes" id="p-codes"></dl>
           <p id="p-hex-t" aria-live="polite"></p>
         </div>
-        <div class="lampes" id="p-lampes" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
     </div>
     <div class="commandes canaux" id="p-canaux"></div>
