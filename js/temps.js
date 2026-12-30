@@ -459,18 +459,18 @@
      La table entière est dans fuseaux.js, et l'on en montre une seule zone à la fois : son nom, puis
      ses lignes. L'état est le rang du changement choisi dans cette
      zone : le passage de la ligne « rang - 1 » à la ligne « rang ». */
-  const HISTOIRES = [
-    { nom: 'Samoa, 2011', lieu: 'Pacific/Apia', rang: 4,
+  const HISTOIRES = [ // le nom vaut pour toute la zone : il reste juste quand on déplace le curseur
+    { nom: 'Samoa', lieu: 'Pacific/Apia', rang: 4,
       texte: 'Le pays rejoint ceux qui ont un jour d’avance. On était jeudi, nous voilà samedi\u00a0: 24 heures ont sauté\u00a0!' },
-    { nom: 'Alaska, 1867', lieu: 'America/Sitka', rang: 1,
+    { nom: 'Alaska', lieu: 'America/Sitka', rang: 1,
       texte: 'La Russie remet l’Alaska aux États-Unis, qui l’ont acheté. On prend la date de l’Amérique\u00a0: le même jour recommence.' },
-    { nom: 'Paris, 1940', lieu: 'Europe/Paris', rang: 3,
+    { nom: 'Paris', lieu: 'Europe/Paris', rang: 3,
       texte: 'L’armée allemande occupe la ville et lui impose l’heure de Berlin, soit une heure de plus.' },
-    { nom: 'Népal, 1986', lieu: 'Asia/Kathmandu', rang: 2,
+    { nom: 'Népal', lieu: 'Asia/Kathmandu', rang: 2,
       texte: 'Le Népal quitte l’heure de l’Inde et ajoute un quart d’heure\u00a0: 5 h 45 d’avance sur UTC.' },
-    { nom: 'Kiribati, 1994', lieu: 'Pacific/Kiritimati', rang: 3,
+    { nom: 'Kiribati', lieu: 'Pacific/Kiritimati', rang: 3,
       texte: 'Une partie du pays avait un jour de retard sur l’autre. Pour la rattraper, elle saute le 31 décembre 1994.' },
-    { nom: 'Corée du Nord, 2015', lieu: 'Asia/Pyongyang', rang: 4,
+    { nom: 'Corée du Nord', lieu: 'Asia/Pyongyang', rang: 4,
       texte: 'On recule d’une demi-heure, pour effacer l’heure héritée de l’occupation japonaise.' },
   ];
   const CONTINENTS = {
@@ -552,10 +552,7 @@
       menu.value = vers;
       aller(vers, sauts.length ? sauts[hasard(sauts.length)] : 1);
     });
-    curseur.addEventListener('input', () => {
-      if (HISTOIRES[menu.value]) menu.value = lieu; // on quitte l'histoire, le menu redonne le nom du lieu
-      aller(lieu, +curseur.value);
-    });
+    curseur.addEventListener('input', () => aller(lieu, +curseur.value));
     /* La place dépend de l'écran : on compte combien de rangées y tiennent. */
     function mesurer() {
       const rangee = table.tHead.offsetHeight; // toutes les rangées ont la même hauteur que celle des titres
