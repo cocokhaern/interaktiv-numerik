@@ -690,7 +690,8 @@
     const sansSigne = n => n || 0; // en JavaScript, −0 existe, et s'écrirait « −0 »
     const entier = v => sansSigne(borne(Math.round(v * 32768), MIN, MAX));
     const ajout = n => n < 0 ? `−\u00a0${nombre(-n)}` : `+\u00a0${nombre(n)}`;
-    const moitie = (avant, i) => Math.round((avant[i - ECHO] ?? 0) / 2);
+    /* L'écho repart du son déjà retouché : chaque répétition se répète donc à son tour, en plus faible. */
+    const moitie = i => Math.round((apres[i - ECHO] ?? 0) / 2);
     /* Chaque effet donne : « calcul », la mesure « i » du nouveau son à partir de la liste « avant » ;
        « source », la première des quatre mesures à montrer ; « etape », ce qui arrive à chacune.
        « montrer » déplace le cadre, en millièmes de seconde, là où l'effet se voit : un écho n'a rien
@@ -708,10 +709,10 @@
         texte: 'On double chaque mesure. Mais aucune ne peut dépasser 32\u00a0767\u00a0: c’est la saturation, et le son grésille.' },
       { nom: 'À l’envers', fichier: 'a-l-envers', source: i => RYTHME - COLONNES - i, calcul: (avant, i) => avant[RYTHME - 1 - i], phrase: 'lus de droite à gauche',
         texte: 'Aucun nombre ne change. On les lit simplement du dernier au premier, et le son commence par sa fin.' },
-      { nom: 'Plus aigu', fichier: 'plus-aigu', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
-        texte: 'On ne garde qu’une mesure sur deux. Tout va deux fois plus vite\u00a0: le son est plus aigu, et deux fois plus court.' },
-      { nom: 'Écho', fichier: 'echo', montrer: actuel => Math.max(actuel, 300), source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(avant, i), MIN, MAX), etape: (avant, i) => ajout(moitie(avant, i)),
-        texte: 'À chaque mesure, on ajoute la moitié de celle d’un quart de seconde plus tôt. Le son se répète donc, en plus faible.' },
+      { nom: 'Accéléré', fichier: 'accelere', source: i => i * 2, calcul: (avant, i) => avant[i * 2] ?? 0, saute: true, phrase: 'une mesure sur deux',
+        texte: 'On ne garde qu’une mesure sur deux. Le son passe deux fois plus vite, ce qui le rend aussi plus aigu.' },
+      { nom: 'Écho', fichier: 'echo', montrer: actuel => Math.max(actuel, 300), source: memePlace, calcul: (avant, i) => borne(avant[i] + moitie(i), MIN, MAX), etape: (avant, i) => ajout(moitie(i)),
+        texte: 'On ajoute à chaque mesure la moitié de ce qu’on entendait un quart de seconde avant\u00a0: le son se répète.' },
       { nom: 'Silence', fichier: 'silence', source: memePlace, calcul: () => 0, etape: (avant, i) => ajout(sansSigne(-avant[i])),
         texte: 'On ajoute à chaque mesure le nombre opposé. La somme vaut toujours zéro\u00a0: deux sons réunis donnent le silence\u00a0!' },
     ];
@@ -743,7 +744,8 @@
     const ecoutes = [brancherEcoute($('e-ecouter-avant'), () => choisi.suivi.mesures), brancherEcoute($('e-ecouter-apres'), () => mesures)];
     function calculer() {
       avant = Array.from(choisi.suivi.mesures, entier);
-      apres = avant.map((_, i) => effet.calcul(avant, i));
+      apres = [];
+      for (let i = 0; i < RYTHME; i++) apres.push(effet.calcul(avant, i)); // dans l'ordre : l'écho relit ce qui précède
       mesures = Float32Array.from(apres, n => n / 32768);
       actif(EFFETS.indexOf(effet));
       $('e-texte').textContent = effet.texte;
