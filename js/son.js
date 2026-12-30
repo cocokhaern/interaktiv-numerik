@@ -598,7 +598,7 @@
     /* Pour chaque étape : son nom, ses deux états, et l'explication de sa perte. */
     const ETAPES = [
       { nom: 'Micro', etats: ['fidèle', 'il souffle'], perte: 'Le micro souffle, et ce souffle est devenu des nombres comme le reste. Les étapes suivantes ne savent pas le distinguer du son.' },
-      { nom: 'ADC', etats: ['44\u00a0100 × 16 bits', '5\u00a0513 × 8 bits'], perte: 'Avec si peu de mesures, les vibrations rapides ne sont jamais devenues des nombres. Le DAC ne peut pas les deviner.' },
+      { nom: 'ADC', etats: ['44\u00a0100 × 16 bits', '5\u00a0513 × 8 bits'], perte: 'Avec si peu de mesures, les harmoniques aigus ne sont pas enregistrés. Le DAC ne peut donc pas les rejouer.' },
       { nom: 'DAC', etats: ['fidèle', 'il siffle'], perte: 'Les nombres sont intacts, mais ce DAC laisse passer un sifflement électrique. Avec un autre, il disparaîtrait.' },
       { nom: 'Casque', etats: ['fidèle', 'sans graves'], perte: 'Les graves sont toujours dans les nombres, mais ce casque ne sait pas les jouer. Avec un autre, ils reviendraient.' },
     ];
