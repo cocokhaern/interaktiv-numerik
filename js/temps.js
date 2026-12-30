@@ -456,8 +456,8 @@
   }
 
   /* ---------- La grande table des fuseaux ----------
-     La table entière est dans fuseaux.js, et l'on en montre une seule zone à la fois : son nom sur la
-     première rangée, ses lignes sur les suivantes. L'état est le rang du changement choisi dans cette
+     La table entière est dans fuseaux.js, et l'on en montre une seule zone à la fois : son nom, puis
+     ses lignes. L'état est le rang du changement choisi dans cette
      zone : le passage de la ligne « rang - 1 » à la ligne « rang ». */
   const HISTOIRES = [
     { nom: 'Samoa, 2011', lieu: 'Pacific/Apia', rang: 4,
@@ -479,8 +479,8 @@
   };
   function fuseaux() {
     const { LIEUX } = Fuseaux;
-    const menu = $('f-lieu'), curseur = $('f-change'), scene = $('f-scene'), corps = $('f-table').tBodies[0];
-    let lieu, rang, haut = 0, rangees = 5; // « haut » : la première ligne visible, quand la zone est trop longue
+    const menu = $('f-lieu'), curseur = $('f-change'), scene = $('f-scene'), table = $('f-table'), corps = table.tBodies[0];
+    let lieu, rang, haut = 0, rangees = 4; // « haut » : la première ligne visible, quand la zone est trop longue
 
     const zone = () => LIEUX.get(lieu);
     const ville = nom => nom.split('/').at(-1).replaceAll('_', ' ');
@@ -509,12 +509,12 @@
     /* La table reste immobile, et c'est la ligne en couleur qui s'y déplace. Si la zone est trop longue
        pour l'écran, on la fait glisser juste assez pour que les deux lignes du changement se voient. */
     function dessinerTable() {
-      const { nom, lignes } = zone(), visibles = Math.min(lignes.length, rangees - 1); // une rangée pour le nom
+      const { nom, lignes } = zone(), visibles = Math.min(lignes.length, rangees);
       haut = Math.min(Math.max(haut, rang + 1 - visibles), rang - 1, lignes.length - visibles);
       // Certains lieux partagent la zone d'un autre : sans un mot, on croirait que la table s'est trompée de ville.
       const partage = lieu === nom ? '' : `, et ${ville(lieu)} depuis 1970`;
-      corps.replaceChildren(creer('tr', {}, creer('th', { scope: 'rowgroup', colSpan: 4 }, `Zone ${nom}`, creer('span', { textContent: partage }))),
-        ...lignes.slice(haut, haut + visibles).map(({ cases }, i) =>
+      table.caption.replaceChildren(`Zone ${nom}`, creer('span', { textContent: partage }));
+      corps.replaceChildren(...lignes.slice(haut, haut + visibles).map(({ cases }, i) =>
           creer('tr', { className: { [rang - 1]: 'avant', [rang]: 'apres' }[haut + i] ?? '' }, ...cases.map(textContent => creer('td', { textContent })))));
     }
     function afficher() {
@@ -558,9 +558,10 @@
     });
     /* La place dépend de l'écran : on compte combien de rangées y tiennent. */
     function mesurer() {
-      const occupe = [...scene.children].reduce((h, e) => h + (e === corps.parentNode ? corps.parentNode.tHead.offsetHeight : e.offsetHeight), 0);
+      const rangee = table.tHead.offsetHeight; // toutes les rangées ont la même hauteur que celle des titres
+      const occupe = [...scene.children].reduce((h, e) => h + (e === table ? table.caption.offsetHeight + rangee : e.offsetHeight), 0);
       const libre = scene.clientHeight - occupe - 2 * parseFloat(getComputedStyle(scene).rowGap);
-      rangees = Math.max(3, Math.floor(libre / corps.parentNode.tHead.offsetHeight));
+      rangees = Math.max(2, Math.floor(libre / rangee));
       dessinerTable();
     }
     aller(HISTOIRES[0].lieu, HISTOIRES[0].rang);

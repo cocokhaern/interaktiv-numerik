@@ -157,7 +157,8 @@
         </div>
         <div class="bascule" id="f-bascule"></div>
         <table id="f-table">
-          <thead><tr><th scope="col">Décalage</th><th scope="col">Heure d’été</th><th scope="col">Nom</th><th scope="col">Jusqu’au</th></tr></thead>
+          <caption></caption>
+          <thead><tr><th scope="col">Décalage</th><th scope="col">Règles d’été</th><th scope="col">Nom</th><th scope="col">Jusqu’au</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -169,6 +170,7 @@
   </div>
   <div class="suites">
     <p class="cle"><strong>Un décalage horaire ne se calcule pas, il se lit dans une table.</strong></p>
+    <p>Chaque ligne de la table décrit une période&nbsp;: le décalage avec UTC, les règles d’heure d’été suivies (EU pour celles de l’Union européenne, un tiret s’il n’y en a pas), et la date de fin.</p>
     <p>Vous venez de parcourir la vraie table, et ses bénévoles la mettent à jour plusieurs fois par an. Quand une ligne n’a pas de date de fin, c’est qu’aucun autre changement n’est encore décidé.</p>
     <p>Ses auteurs préviennent toutefois que <strong>les dates d’avant 1970 sont moins sûres</strong>, car les archives manquent ou se contredisent.</p>
     <p>Il y en a une copie dans presque tous les téléphones, les navigateurs et les serveurs. Les développeurs n’ont donc rien à recalculer&nbsp;: ils donnent un temps absolu et un nom de fuseau, comme <code>Europe/Paris</code>, et <strong>c’est la table qui donne l’heure</strong>.</p>
