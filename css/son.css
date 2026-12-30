@@ -27,6 +27,7 @@
 #fausse-note{--commandes:17rem;--ideale:60vw}
 #finesse{--commandes:14rem;--ideale:88vw}
 #wav{--commandes:13.25rem;--ideale:100vw}
+#trajet{--commandes:12rem;--ideale:100vw}
 
 .plongee{display:grid;grid-template-rows:min(26cqh,150px) minmax(0,1fr);gap:4px;width:100cqw;height:100cqh}
 .plongee canvas{height:100%}
@@ -41,6 +42,20 @@
 #r-son{height:100%}
 #r-image{aspect-ratio:1;image-rendering:pixelated}
 .parallele figcaption{padding-top:6px;font-size:calc(1rem/var(--echelle));font-weight:600;font-stretch:80%;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- Du micro au casque ----------
+   Une rangée par étape : son bouton, puis le son tel qu'il en sort. L'œil descend avec le signal, et voit
+   donc une perte passer d'une étape à toutes les suivantes. */
+.trajet{display:grid;grid-template-columns:min(38cqw,15rem) minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr));width:100cqw;height:100cqh}
+.trajet canvas{height:100%}
+.trajet>*{border-bottom:1px solid #ffffff38}
+.maillon{display:grid;align-content:center;gap:2px;padding:4px 10px;border:0;border-bottom:1px solid #ffffff38;background:#ffffff14;color:var(--texte);text-align:left;line-height:1.15}
+.maillon b{font-size:calc(1.1rem/var(--echelle))}
+.maillon span{display:flex;align-items:center;gap:6px;font-size:calc(.9rem/var(--echelle));font-stretch:80%}
+/* Un vrai petit interrupteur : on voit qu'il se bascule, et dans quel état il est. */
+.maillon span::before{content:'';flex:none;width:26px;height:14px;border:1px solid;background:linear-gradient(var(--texte),var(--texte)) right/12px 100% no-repeat}
+.maillon.abime span{color:var(--safran)}
+.maillon.abime span::before{background:linear-gradient(var(--safran),var(--safran)) left/12px 100% no-repeat}
 
 /* ---------- Le fichier ----------
    Les chiffres font partie du dessin : ils suivent la largeur de la scène, et non la taille du texte. */
@@ -62,9 +77,12 @@
 #m-dessin{height:210px;background:var(--scene)}
 
 @media(min-width:1000px){
-  :is(#vibration,#mesures,#rythme,#fausse-note,#finesse,#wav) .scene{padding:0} /* le son traverse toute la scène */
+  :is(#vibration,#mesures,#rythme,#fausse-note,#finesse,#wav,#trajet) .scene{padding:0} /* le son traverse toute la scène */
   .parallele{padding-right:var(--e4);gap:var(--e4)}
   .parallele figcaption{font-size:var(--t-sous)}
   .fichier{grid-template-rows:min(16cqh,110px) minmax(0,1fr) auto;padding-bottom:var(--e2)}
+  .maillon{padding-inline:var(--marge)}
+  .maillon b{font-size:1.35rem}
+  .maillon span{font-size:1rem}
   .octets{gap:var(--e1);padding-inline:var(--marge)}
 }

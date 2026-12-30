@@ -67,7 +67,7 @@ Le site est fait de chapitres, chaque chapitre de sous-chapitres, et un sous-cha
 - Les définitions sont écrites une seule fois, dans `js/glossaire.js`. Un mot expliqué dans un autre chapitre devient un mot à toucher, à sa première apparition seulement : `<button type="button" class="mot" data-mot="octet">`. Un nouveau chapitre complète la liste.
 - Chaque sous-chapitre donne deux mesures en CSS : `--commandes`, la hauteur réservée à ses commandes et à leur texte le plus long, et `--ideale`, la hauteur du visuel quand la place ne manque pas.
 - Un téléphone peut agrandir tout le texte sans prévenir le CSS : `--echelle` mesure cet agrandissement. Les caractères qui font partie d'un dessin sont divisés par `--echelle`, ceux du texte suivent le choix du lecteur.
-- Un dessin se mesure à sa scène, en `cqw` et `cqh`, et non à l'écran.
+- Un dessin se mesure à sa scène, en `cqw` et `cqh`, et non à l'écran. Un canevas en `height:100%` a besoin d'une rangée de hauteur imposée (`grid-template-rows:minmax(0,1fr)`), sinon il grandit à chaque rafraîchissement : contrôle-le en redimensionnant la fenêtre.
 - La police (`css/police.css`) occupe des lignes très longues : cherche avec `grep -n` et lis par plages, sans charger ces lignes.
 - Aucune bibliothèque graphique pour l'instant. p5.js reste une option, à décider avec le mainteneur.
 - Dans chaque atelier, l'état est un nombre ou un tableau de nombres, et `afficher()` redessine tout à partir de lui.

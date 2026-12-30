@@ -46,12 +46,12 @@
     { nom: 'Cloche', fichier: 'cloche', aigu: 8800, discret: true, vibrations: VIBRATIONS_CLOCHE, mesures: adoucir(composer(VIBRATIONS_CLOCHE), 0.001, 0.02) },
   ];
 
-  /* Le zoom et le fichier suivent un même son, du premier au dernier atelier. Les deux ateliers entre eux
+  /* Le zoom et le fichier suivent un même son, du premier au dernier atelier. Les autres ateliers
      ont leur propre choix et partent toujours de la cloche : ses nombreux harmoniques et sa fin très
      faible rendent la perte évidente, alors qu'une note pure n'y perdrait rien. */
   const CLOCHE = SONS[3];
-  const choisi = { suivi: CLOCHE, rythme: CLOCHE, finesse: CLOCHE };
-  const surSon = { suivi: [], rythme: [], finesse: [] }; // ce qu'il faut redessiner quand un choix change
+  const choisi = { suivi: CLOCHE, rythme: CLOCHE, finesse: CLOCHE, trajet: CLOCHE };
+  const surSon = { suivi: [], rythme: [], finesse: [], trajet: [] }; // ce qu'il faut redessiner quand un choix change
   let activer = [];
   function choisirSon(atelier, son) {
     choisi[atelier] = son;
@@ -61,7 +61,7 @@
   function remplirChoix() {
     activer = [...document.querySelectorAll('[data-sons]')].map(hote => {
       const atelier = hote.dataset.sons;
-      const liste = atelier === 'finesse' ? SONS.filter(s => s.discret) : SONS;
+      const liste = ['finesse', 'trajet'].includes(atelier) ? SONS.filter(s => s.discret) : SONS;
       hote.replaceChildren();
       const actif = choix(hote, liste.map(s => s.nom), i => choisirSon(atelier, liste[i]));
       for (const b of hote.children) b.className = 'btn';
@@ -337,7 +337,7 @@
       g.globalAlpha = 1;
     }
     function decrire(n) {
-      if (n > 9000) return 'On reconnaît la forme du son, du plus fort au plus faible.';
+      if (n > 9000) return `On reconnaît la forme du son. Elle tient en ${nombre(n)} nombres.`;
       if (n > 700) return 'La vibration apparaît\u00a0: ce sont les allers-retours de la membrane.';
       if (n > 90) return 'La courbe semble encore lisse, et pourtant…';
       if (n > 24) return 'Elle est faite de petits pas\u00a0! Chaque barre est une mesure.';
@@ -594,7 +594,7 @@
       arrondies = mesures.map(v => arrondir(v, b));
       depart = chercherFaible(mesures);
       actif(BITS.indexOf(b));
-      $('p-titre').textContent = `${nombre(2 ** b)} hauteurs possibles`;
+      $('p-titre').textContent = `${nombre(2 ** b)} nombres${b === 1 ? '\u00a0: 0 et 1' : `, de ${nombre(-(2 ** (b - 1)))} à ${nombre(2 ** (b - 1) - 1)}`}`;
       $('p-texte').textContent = TEXTES[b];
       dessiner();
       ecoute.rafraichir();
@@ -701,6 +701,97 @@
     redessiner($('w-detail'), dessiner);
   }
 
+  /* ============================================================ Du micro au casque */
+  /* L'état est la liste des étapes abîmées. Chaque étape reçoit le son de la précédente et lui ajoute son
+     défaut : une perte se transmet donc d'elle-même à toutes les suivantes, comme dans la réalité. */
+  function atelierTrajet() {
+    const DUREE = 0.006, DEBUT = 2205, SAUT = 8, GRAVES = 700, LOUPE = 1.3; // la cloche a déjà faibli : on l'agrandit un peu
+    const souffle = Float32Array.from({ length: RYTHME }, () => (Math.random() - 0.5) * 0.12);
+    /* Un petit haut-parleur suit mal les vibrations lentes. Ce calcul classique les affaiblit : chaque
+       mesure ne garde que ce qui vient de changer. On le fait deux fois, pour que la perte soit nette. */
+    function sansGraves(mesures) {
+      const part = 1 / (1 + TOUR * GRAVES / RYTHME);
+      let avant = 0, sortie = 0;
+      return mesures.map(v => { sortie = part * (sortie + v - avant); avant = v; return sortie; });
+    }
+    /* Pour chaque étape : son nom, ses deux états, et l'explication de sa perte. */
+    const ETAPES = [
+      { nom: 'Micro', etats: ['fidèle', 'il souffle'], perte: 'Le micro souffle, et ce souffle est devenu des nombres comme le reste. Les étapes suivantes ne savent pas le distinguer du son.' },
+      { nom: 'ADC', etats: ['44\u00a0100 × 16 bits', '5\u00a0513 × 8 bits'], perte: 'Avec si peu de mesures, les vibrations rapides ne sont jamais devenues des nombres. Le DAC ne peut pas les deviner.' },
+      { nom: 'DAC', etats: ['fidèle', 'il siffle'], perte: 'Les nombres sont intacts, mais ce DAC laisse passer un sifflement électrique. Avec un autre, il disparaîtrait.' },
+      { nom: 'Casque', etats: ['fidèle', 'sans graves'], perte: 'Les graves sont toujours dans les nombres, mais ce casque ne sait pas les jouer. Avec un autre, ils reviendraient.' },
+    ];
+    const abimee = [false, true, false, false];
+    let sorties; // le son à la sortie de chaque étape
+
+    const vues = ETAPES.map((e, i) => {
+      const etat = creer('span'), bouton = creer('button', { type: 'button', className: 'maillon' }, creer('b', { textContent: e.nom }), etat);
+      const canevas = creer('canvas');
+      canevas.setAttribute('aria-hidden', 'true'); // le texte de l'atelier dit la même chose
+      bouton.addEventListener('click', () => { abimee[i] = !abimee[i]; afficher(); });
+      $('d-trajet').append(bouton, canevas);
+      return { bouton, etat, canevas };
+    });
+    function calculer() {
+      const [micro, adc, dac, casque] = abimee, original = choisi.trajet.mesures;
+      const capte = micro ? original.map((v, i) => v + souffle[i]) : original;
+      const nombres = capte.map(v => arrondir(v, adc ? 8 : 16));
+      const courant = rejouer(nombres, adc ? SAUT : 1);
+      const sorti = dac ? courant.map((v, i) => v + 0.07 * Math.sin(TOUR * 3000 * i / RYTHME)) : courant;
+      sorties = [capte, nombres, sorti, casque ? sansGraves(sansGraves(sorti)) : sorti];
+    }
+    /* Sous les barres, les nombres eux-mêmes : c'est tout ce qui passe d'un convertisseur à l'autre. */
+    function ecrireNombres(g, l, h, taille, depart, k, demi) {
+      g.font = `600 condensed ${taille}px ${POLICE}`;
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = BLANC;
+      for (let x = 6, i = 0; x < l; i++) {
+        const texte = nombre(Math.round(mesure(sorties[1], depart + i * k) * demi));
+        g.fillText(texte, x, h - taille * 0.45);
+        x += g.measureText(texte).width + taille * 0.8;
+      }
+    }
+    function dessiner() {
+      const n = Math.round(DUREE * RYTHME), k = abimee[1] ? SAUT : 1, depart = Math.floor(DEBUT / k) * k;
+      vues.forEach(({ canevas }, i) => {
+        const { g, l, h } = toile(canevas), taille = borne(h / 6, 11, 18), bas = i === 1 ? taille * 1.5 : 0;
+        const place = { x: 0, y: (h - bas) / 2, l, demi: ((h - bas) / 2 - 3) * LOUPE };
+        tracerAxe(g, 0, place.y, l);
+        if (i === 1) {
+          tracerMesures(g, { ...place, debut: 0, n: n / k, valeur: j => mesure(sorties[1], depart + j * k) });
+          return ecrireNombres(g, l, h, taille, depart, k, abimee[1] ? 128 : 32768);
+        }
+        // En gris, le son d'origine : l'écart avec la courbe jaune est ce qui a été perdu ou ajouté.
+        const courbe = mesures => p => mesure(mesures, Math.round(depart + p * n));
+        tracerCourbe(g, place, courbe(choisi.trajet.mesures), '#ffffff8c', 2);
+        tracerCourbe(g, place, courbe(sorties[i]), SAFRAN, 2.5);
+      });
+    }
+    function decrire() {
+      const pertes = ETAPES.filter((_, i) => abimee[i]);
+      if (!pertes.length) return ['Rien ne s’est perdu', 'De l’air à l’air, la courbe est restée la même. Entre les deux, le son n’était pourtant qu’une liste de nombres\u00a0!'];
+      if (pertes.length === 1) return [`La perte vient d${pertes[0].nom === 'ADC' ? 'e l’ADC' : `u ${pertes[0].nom === 'DAC' ? 'DAC' : pertes[0].nom.toLowerCase()}`}`, pertes[0].perte];
+      const avant = abimee[0] || abimee[1], apres = abimee[2] || abimee[3];
+      return [`${pertes.length} pertes s’ajoutent`, avant && apres ? 'Un meilleur casque ou un meilleur DAC ne corrigerait que la fin du trajet. Ce qui s’est perdu à l’enregistrement ne reviendra pas.'
+        : avant ? 'Tout s’est joué à l’enregistrement. Même le meilleur casque du monde rejouera ces défauts.'
+          : 'L’enregistrement est intact. Il suffirait de changer de matériel pour le retrouver en entier.'];
+    }
+    const ecoute = brancherEcoute($('d-ecouter'), () => sorties[3]);
+    function afficher() {
+      calculer();
+      vues.forEach(({ bouton, etat }, i) => {
+        etat.textContent = ETAPES[i].etats[+abimee[i]];
+        bouton.classList.toggle('abime', abimee[i]);
+      });
+      [$('d-titre').textContent, $('d-texte').textContent] = decrire();
+      dessiner();
+      ecoute.rafraichir();
+    }
+    surSon.trajet.push(afficher);
+    afficher();
+    redessiner(vues[0].canevas, dessiner);
+  }
+
   /* ============================================================ Complément : volume et mélange */
   function complementMelange() {
     const A = 220, B = 550, DUREE = 0.02, INSTANT = 0.0062;
@@ -742,5 +833,6 @@
   atelierFausseNote();
   atelierFinesse();
   atelierFichier();
+  atelierTrajet();
   complementMelange();
 })();

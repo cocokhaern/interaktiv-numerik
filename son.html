@@ -57,7 +57,7 @@
 <section class="sous-chapitre" id="mesures" aria-labelledby="t-mesures">
   <div class="texte">
     <h2 id="t-mesures">Zoomer dans un son</h2>
-    <p>Voici une seconde de son. De loin, sa forme paraît lisse, comme une photo. Mais de près, <strong>on découvre qu’elle est faite de 44&nbsp;100 petites mesures</strong>, comme une photo est faite de pixels.</p>
+    <p>Voici une seconde de son. De loin, sa forme paraît lisse, comme une photo. Mais de près, <strong>elle est faite de 44&nbsp;100 petites mesures, et chacune n’est qu’un nombre</strong>. Ces mesures sont au son ce que les pixels sont à la photo.</p>
     <div class="glissiere" data-sons="suivi" role="group" aria-label="Son à observer"></div>
   </div>
   <div class="atelier">
@@ -180,10 +180,32 @@
   </div>
 </section>
 
+<section class="sous-chapitre" id="trajet" aria-labelledby="t-trajet">
+  <div class="texte">
+    <h2 id="t-trajet">D’où vient la qualité d’un son&nbsp;?</h2>
+    <p>Un micro transforme la vibration de l’air en un courant électrique, continu lui aussi&nbsp;: on dit qu’il est <button type="button" class="mot" data-mot="analogique">analogique</button>. Un premier convertisseur, <span class="entier">l’<button type="button" class="mot" data-mot="adc">ADC</button>,</span> le mesure et en fait des nombres. À l’écoute, un second convertisseur, le fameux <button type="button" class="mot" data-mot="dac">DAC</button>, refait un courant à partir de ces nombres, et votre casque le transforme en vibration.</p>
+    <p class="cle"><strong>Ce qui n’est pas devenu un nombre est perdu pour toujours. Ce qui se perd ensuite ne gâche que cette écoute.</strong></p>
+    <div class="glissiere" data-sons="trajet" role="group" aria-label="Son à transmettre" hidden></div>
+  </div>
+  <div class="atelier">
+    <div class="scene"><div class="trajet" id="d-trajet"></div></div>
+    <div class="commandes">
+      <div class="legende"><p class="cle" id="d-titre"></p><button type="button" class="btn ecoute" id="d-ecouter">Écouter</button></div>
+      <p id="d-texte" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="suites">
+    <h3>Où se trouve le DAC&nbsp;?</h3>
+    <p>Il y en a un dans tout ce qui joue un son numérique&nbsp;: un téléphone, un ordinateur, un téléviseur, et même des écouteurs sans fil. Ceux-ci reçoivent des nombres par Bluetooth, et les convertissent eux-mêmes.</p>
+    <h3>Faut-il en acheter un meilleur&nbsp;?</h3>
+    <p>Rarement&nbsp;! Un petit adaptateur à une dizaine d’euros peut déjà être si fidèle que l’oreille n’entend plus ses défauts. <strong>L’enregistrement et le casque comptent bien davantage.</strong> Un DAC séparé devient utile si l’on entend un souffle ou un sifflement dès que l’ordinateur travaille.</p>
+  </div>
+</section>
+
 <section class="logiciels" id="logiciels" aria-labelledby="t-logiciels">
   <h2 id="t-logiciels">Dans vos logiciels&nbsp;: les réglages du son</h2>
   <dl>
-    <div><dt>Windows</dt><dd>Ouvrez Paramètres, Système, puis Son, et choisissez votre casque ou vos haut-parleurs. Le réglage Format réunit les deux nombres de ce chapitre&nbsp;: <strong>la finesse et les mesures par seconde</strong>, par exemple 24 bits et 48&nbsp;000 Hz.</dd></div>
+    <div><dt>Windows</dt><dd>Ouvrez Paramètres, Système, puis Son, et choisissez votre casque ou vos haut-parleurs. Le réglage Format réunit les deux nombres de ce chapitre&nbsp;: <strong>la finesse et les mesures par seconde</strong>, par exemple 24 bits et 48&nbsp;000 Hz. C’est sous cette forme que le son est envoyé au DAC.</dd></div>
     <div><dt>macOS</dt><dd>Ouvrez Configuration audio et MIDI et choisissez votre appareil. Le menu Format propose les mêmes réglages.</dd></div>
   </dl>
 </section>
@@ -191,7 +213,7 @@
 <section class="conclusion" id="a-retenir" aria-labelledby="t-retenir">
   <h2 id="t-retenir">À retenir</h2>
   <p>Un son est une vibration, et <strong>l’enregistrer revient à mesurer sa position des milliers de fois par seconde</strong>. Le résultat est une simple liste de nombres.</p>
-  <p>Deux réglages décident de sa qualité&nbsp;: <strong>le nombre de mesures par seconde, et la finesse de chacune</strong>. Si les deux suffisent, l’oreille n’entend plus la différence.</p>
+  <p><strong>Le nombre de mesures par seconde et la finesse de chacune</strong> décident de ce que l’on garde du son. À l’écoute, <strong>un DAC refait une vibration à partir de ces nombres</strong>&nbsp;: on entend donc le travail de toute la chaîne, du micro jusqu’au casque.</p>
 </section>
 
 <section class="plus-loin" id="plus-loin" aria-labelledby="t-plus-loin">

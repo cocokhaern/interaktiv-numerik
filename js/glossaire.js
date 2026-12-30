@@ -50,6 +50,9 @@
       faussenote: ['Repliement', 'La fausse note qui apparaît quand un son est mesuré moins de deux fois par vibration. En anglais, aliasing.'],
       profondeurson: ['Profondeur du son', 'Le nombre de bits donnés à chaque mesure\u00a0: 16 sur un CD, souvent 24 en studio. On dit aussi résolution.'],
       wav: ['WAV', 'Un format de son simple, qui range en général les mesures telles quelles.'],
+      analogique: ['Analogique', 'Qui varie de façon continue, sans marches, comme une vibration ou un courant électrique. Le contraire de numérique.'],
+      adc: ['ADC', 'Le convertisseur analogique-numérique\u00a0: il mesure un courant électrique et en fait des nombres. En français, on écrit aussi CAN.'],
+      dac: ['DAC', 'Le convertisseur numérique-analogique\u00a0: il refait un courant électrique à partir de nombres. En français, on écrit aussi CNA.'],
       midi: ['MIDI', 'Une norme qui note les gestes d’un musicien, touche par touche, au lieu du son lui-même.'],
     },
     fichier: {
