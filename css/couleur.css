@@ -18,8 +18,10 @@
 #doser{--commandes:16rem;--ideale:max(62vw,212px)}
 #p-couleur{display:grid;align-content:end;width:100cqw;height:100cqh;padding:var(--marge)}
 #p-couleur label{font-weight:600}
-/* Le code est le nom de la couleur : il s'écrit en grand. Un trait suffit à dire qu'on peut le modifier. */
-#p-hex{display:block;width:4.9em;min-height:48px;margin-bottom:6px;padding:0;border:0;border-bottom:2px solid;border-radius:0;background:none;color:inherit;font:650 calc(min(15cqw,24cqh,6rem)/var(--echelle))/1.1 "Instrument Sans",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.02em}
+/* Le code est le nom de la couleur : il s'écrit en grand. Un trait suffit à dire qu'on peut le modifier.
+   Avec un interligne plus serré, le texte dépasserait du champ, qui se mettrait à défiler tout seul et
+   bloquerait le doigt. */
+#p-hex{display:block;width:4.9em;min-height:48px;margin-bottom:6px;padding:0;border:0;border-bottom:2px solid;border-radius:0;background:none;color:inherit;font:650 calc(min(15cqw,24cqh,6rem)/var(--echelle))/1.3 "Instrument Sans",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.02em}
 #p-codes dd{white-space:nowrap}
 #p-hex-t{max-width:17rem}
 #p-hex-t:not(:empty){margin-bottom:0}
